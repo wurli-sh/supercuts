@@ -1,0 +1,44 @@
+{
+  "FIXED_AMOUNTS_USDC": [1, 5, 10, 50, 100],
+  "MAX_HSP_FEE_USDC": "0.05",
+  "networks": {
+    "local": {
+      "chainId": 31337,
+      "rpc": "http://127.0.0.1:8545",
+      "explorer": null,
+      "asset": "mock",
+      "decimals": 6,
+      "fundingRail": "eip3009",
+      "SELLER_CONFIRMATIONS": 1
+    },
+    "hsk-testnet": {
+      "chainId": 133,
+      "rpc": "https://testnet.hsk.xyz",
+      "explorer": null,
+      "asset": "mock",
+      "decimals": 6,
+      "fundingRail": "eip3009",
+      "SELLER_CONFIRMATIONS": 3,
+      "note": "explorer URL unverified (testnet-explorer.hsk.xyz did not resolve on 2026-11-23); mock EIP-3009 token"
+    },
+    "hsp-testnet": {
+      "chainId": 11155111,
+      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+      "explorer": "https://eth-sepolia.blockscout.com",
+      "asset": "UNRESOLVED: set from get_chain_config (U-1)",
+      "decimals": 6,
+      "fundingRail": "hsp",
+      "SELLER_CONFIRMATIONS": 1,
+      "note": "default per D-31; confirm via live get_chain_config in P1.0"
+    },
+    "hsk-mainnet": {
+      "chainId": 177,
+      "rpc": "https://mainnet.hsk.xyz",
+      "explorer": "https://hashkey.blockscout.com",
+      "asset": "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
+      "decimals": 6,
+      "fundingRail": "eip3009",
+      "SELLER_CONFIRMATIONS": 3
+    }
+  }
+}

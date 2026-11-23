@@ -1,0 +1,48 @@
+// Wraps `forge script Deploy`. Usage: bun scripts/deploy.ts <network> [--rpc <url>]
+// env: DEPLOYER_KEY (hex, never logged) or --unlocked for anvil's first account; RELAYER (attester address).
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createPublicClient, http } from "viem";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const [network, ...rest] = process.argv.slice(2);
+const networks = JSON.parse(readFileSync(resolve(root, "config/networks.json"), "utf8")).networks;
+const net = networks[network];
+if (!net) throw new Error(`unknown network ${network}`);
+const rpc = rest.includes("--rpc") ? rest[rest.indexOf("--rpc") + 1] : net.rpc;
+const anvil = rest.includes("--anvil");
+if (net.chainId === 177 && net.asset === "mock") throw new Error("mock token refused on chain 177");
+const relayer = process.env.RELAYER;
+if (!relayer) throw new Error("RELAYER (attester address) required");
+const asset = net.asset === "mock" ? "0x0000000000000000000000000000000000000000" : net.asset;
+if (!/^0x[0-9a-fA-F]{40}$/.test(asset)) throw new Error(`asset for ${network} unresolved: ${asset}`);
+
+const evm = resolve(root, "contracts/evm");
+const out = resolve(root, `build/deploy-${network}.json`);
+mkdirSync(resolve(root, "build"), { recursive: true });
+const args = ["script", "script/Deploy.s.sol:Deploy", "--rpc-url", rpc, "--broadcast", "--slow"];
+if (anvil) args.push("--unlocked", "--sender", "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266");
+else if (!process.env.DEPLOYER_PK) throw new Error("DEPLOYER_PK (0x-hex, read from env by the forge script, never argv) required");
+execFileSync("forge", args, {
+  cwd: evm, stdio: ["ignore", "inherit", "inherit"],
+  env: { ...process.env, ASSET: asset, RELAYER: relayer, POSEIDON_HEX_PATH: resolve(root, "circuits/fixtures/poseidon2.creation.hex"), DEPLOY_OUT: out },
+});
+const addrs = JSON.parse(readFileSync(out, "utf8"));
+const client = createPublicClient({ transport: http(rpc) });
+const block = await client.getBlockNumber();
+const sha = (p: string) => createHash("sha256").update(readFileSync(resolve(root, p))).digest("hex");
+const artifacts = JSON.parse(readFileSync(resolve(root, "config/artifacts.json"), "utf8"));
+const deployment = {
+  network, chainId: net.chainId, ...addrs, verifierVersion: 1, deployedAtOrBeforeBlock: Number(block),
+  compiler: { solc: "0.8.24", optimizer: true, runs: 200, evmVersion: "paris" },
+  artifactHashes: Object.fromEntries(Object.entries(artifacts.circuits).map(([k, v]: any) => [k, { zkey: v.zkeySha256, vkey: v.vkeySha256, verifier: v.verifierSha256 }])),
+  sourceHashes: { pool: sha("contracts/evm/src/SupercutsShieldedPool.sol"), passport: sha("contracts/evm/src/SupercutsPassport.sol") },
+  date: new Date().toISOString(),
+};
+mkdirSync(resolve(root, "config/deployments"), { recursive: true });
+const file = resolve(root, `config/deployments/${network}.json`);
+writeFileSync(file, JSON.stringify(deployment, null, 2) + "\n");
+console.log("wrote", file);
