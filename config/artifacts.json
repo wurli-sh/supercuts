@@ -63,5 +63,58 @@
         "binarySha256": "aed22c2bf396333360edcb977740e7298df26a2cbcb9ac0612634af82bf927fd"
       }
     }
+  },
+  "release": {
+    "tag": "circuits-v1",
+    "repo": "wurli-sh/supercuts-seoul",
+    "private": true,
+    "manifestSha256": "512b90db6f0eee9b02cf8fd44d3c1420fa0450d45aed21fd2f0d53c6a1e4af13",
+    "assets": {
+      "deposit.wasm": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/deposit.wasm",
+        "size": 2974412,
+        "sha256": "c278e74abca24edcdf398c70c133fa88b5ab92ed10648747906847a920c76a2b"
+      },
+      "deposit.zkey": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/deposit.zkey",
+        "size": 1141698,
+        "sha256": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077"
+      },
+      "deposit.vkey.json": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/deposit.vkey.json",
+        "size": 4135,
+        "sha256": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59"
+      },
+      "transfer.wasm": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/transfer.wasm",
+        "size": 5972138,
+        "sha256": "1d8b807380aa17e679ccdb6d7e8f6d3c308cd373187d2a00ff3517b8d348c98d"
+      },
+      "transfer.zkey": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/transfer.zkey",
+        "size": 24110246,
+        "sha256": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30"
+      },
+      "transfer.vkey.json": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/transfer.vkey.json",
+        "size": 5117,
+        "sha256": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d"
+      },
+      "withdraw.wasm": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/withdraw.wasm",
+        "size": 4104194,
+        "sha256": "d85b069e9fec354d594275d45b68975c6ceb3db495fdd84f8a872adc55823d0b"
+      },
+      "withdraw.zkey": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/withdraw.zkey",
+        "size": 6934230,
+        "sha256": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0"
+      },
+      "withdraw.vkey.json": {
+        "url": "https://github.com/wurli-sh/supercuts-seoul/releases/download/circuits-v1/withdraw.vkey.json",
+        "size": 4725,
+        "sha256": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304"
+      }
+    }
   }
 }

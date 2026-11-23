@@ -96,3 +96,9 @@ trusting the file for anything beyond the hackathon; a failure means redo setup 
 5. Network smoke scripts assume an empty pool (the scenario proofs use an empty tree) and say so; redeploy before re-running.
 6. `setup.mjs` beacon uses a finalized block (the recorded 2026-11-23 setup used `latest`; see docs/security.md). `prover.mjs` RapidSnark timing includes witness time.
 7. Added `docs/security.md`.
+
+## Proving-key release (D-29), 2026-11-23
+Published GitHub Release `circuits-v1` on `wurli-sh/supercuts-seoul` (9 artifacts + `manifest.json`), approved by the owner; every asset was
+re-downloaded and its SHA-256 matched. URLs and hashes are in `config/artifacts.json` (`release`). **The repo is private**, so
+`supercuts proofs install` must download with an authenticated `gh` (wurli-sh) or a token; anonymous download fails. If the repo goes public
+later nothing changes. Script: `pnpm --filter @supercuts/circuits publish:artifacts`.
