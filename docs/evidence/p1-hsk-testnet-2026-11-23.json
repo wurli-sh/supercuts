@@ -1,20 +1,21 @@
 {
   "network": "hsk-testnet",
-  "date": "2026-11-23T16:16:59.639Z",
+  "date": "2026-11-23T16:25:16.795Z",
   "deployment": {
     "network": "hsk-testnet",
     "chainId": 133,
-    "asset": "0x177FDb3db55BEeBb82E57D195DedaE8FD876c123",
+    "asset": "0xA4d8E18FBD100b96f50CB97253752e7F6D183b69",
     "deployer": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
-    "depositVerifier": "0x8E155Ae286aBcea240EFDd01f40BC2Dc0D3D067f",
-    "passport": "0x5A583aBDd97F4C11B1512b2c29d7dcF3C0ddD95e",
-    "pool": "0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e",
-    "poseidon": "0xE5948E08AE46e001B163E22f20236677094b479F",
-    "transferVerifier": "0xCe7b178017D43C2AB8553ef6b59eba8e8406D9b9",
-    "vaultImplementation": "0x215E476B0CD83460d308f9bE576A3CB616c48372",
-    "withdrawVerifier": "0x07c52D39d3F1314EeF00d9B4562BAf0e928F5e32",
+    "depositVerifier": "0xA47a8Fd7e5E612A545EA82c9bDe8340FE4aCcBb9",
+    "passport": "0xeed9c7d7955Ba5883931f80B552FE4915f8A301d",
+    "pool": "0x9b2112F02503DBC42B75F4C40B92548d7D946eC7",
+    "poseidon": "0x1F22Eb3839968189210F49Edb841e5747e813ccd",
+    "transferVerifier": "0x005B58e682207dFFdA1DE52F4A2A79C586b2664b",
+    "vaultImplementation": "0xc365E6e9a5C4e4c996F5d35D5B828D227e985B91",
+    "withdrawVerifier": "0x172a4a9A456098BD24B61e18177B96250607bE9a",
+    "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
     "verifierVersion": 1,
-    "deployedAtOrBeforeBlock": 36131969,
+    "deployedAtOrBeforeBlock": 36132225,
     "compiler": {
       "solc": "0.8.24",
       "optimizer": true,
@@ -40,49 +41,49 @@
     },
     "sourceHashes": {
       "pool": "8fc93468fce47449eba4fb3ef9521b1e575d6d72c284f4c2f4346a58e2fa2351",
-      "passport": "8971fc8803f331eed7f22da7952adca8acdebe452bfffa1cafa42906c91e30e8"
+      "passport": "8430712dd015554f3890211a598ecc148dda53e232a79f5444c164191f4b09e8"
     },
-    "date": "2026-11-23T16:16:35.426Z"
+    "date": "2026-11-23T16:25:07.985Z"
   },
   "steps": {
     "prove-deposit": {
-      "ms": 1144
+      "ms": 712
     },
     "prove-transfer": {
-      "ms": 4289
+      "ms": 3063
     },
     "prove-withdraw": {
-      "ms": 5795
+      "ms": 4038
     },
     "mint-payer": {
-      "tx": "0x39cd4f94a6db069e781e1be49d4a0170bbda93a9b75dd5282ce7bd7e99954ca7",
-      "block": 36131987,
+      "tx": "0x1e9b862f1291b1cbea6e201287029926e8cf6c42e5ceb2cbb6edd2551dcf470b",
+      "block": 36132234,
       "gasUsed": 68351,
-      "confirmMs": 4083
+      "confirmMs": 2251
     },
     "fund-vault-eip3009": {
-      "tx": "0x3eb8819ec443a32a65cfcebb3929a558e5f70b1b5857f41bd90a58a81cef1de8",
-      "block": 36131989,
-      "gasUsed": 77442,
-      "confirmMs": 2703
+      "tx": "0x81051b312de97c7b92969969be33f09acb8e421a92b19ad491eae12b8f707aa6",
+      "block": 36132235,
+      "gasUsed": 77466,
+      "confirmMs": 1390
     },
     "claimDeposit": {
-      "tx": "0x4a351066881700f3ed018fecd0502960dce3cdbf82b9276c98ae4c86fb245449",
-      "block": 36131990,
-      "gasUsed": 1192910,
-      "confirmMs": 1875
+      "tx": "0x30dd919ca67998ef6907be34f8fb31c92da96602ea984fcc83017886df770d1a",
+      "block": 36132236,
+      "gasUsed": 1192886,
+      "confirmMs": 1525
     },
     "transferPrivate": {
-      "tx": "0xd59fde6f1fa9b410d21c749ebb790a1a50540bc1c9515e2168196a0755315e08",
-      "block": 36131992,
-      "gasUsed": 1788731,
-      "confirmMs": 4491
+      "tx": "0x065bf5bfc2ca170e846129c190508b4caf07657f9fe657c9a6bed9d2abededaf",
+      "block": 36132237,
+      "gasUsed": 1788743,
+      "confirmMs": 2255
     },
     "withdraw-partial": {
-      "tx": "0xd75ae5c0d2e633d2081d6ebc3b4f8da74e34bea535e072441a90b9419b96ec32",
-      "block": 36131994,
-      "gasUsed": 1134973,
-      "confirmMs": 3255
+      "tx": "0xecec61854e25bbfcbf16014eb98f11f5c24ce86a9175bd4cbc771f6d2cd4df76",
+      "block": 36132239,
+      "gasUsed": 1134925,
+      "confirmMs": 4197
     }
   },
   "blockTimeSeconds": 2,

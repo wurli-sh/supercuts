@@ -49,6 +49,8 @@ const send = async (name, hash) => {
 
 const S = await buildScenario({ chainId: 133n, contractAddress: BigInt(d.pool), asset: BigInt(d.asset), verifierVersion: 1n, recipient: BigInt(recipient) });
 const dep = BigInt(S.deposit.amount);
+const leavesBefore = Number(await pub.readContract({ address: d.pool, abi: poolAbi, functionName: "nextLeafIndex" }));
+if (leavesBefore !== 0) throw new Error("pool is not empty: the scenario proofs assume an empty tree. Redeploy first (scripts/deploy.ts hsk-testnet --force).");
 const proofDir = resolve(root, "circuits/build/proofs-hsk-testnet");
 const t0 = Date.now();
 const P = {};

@@ -86,3 +86,13 @@ trusting the file for anything beyond the hackathon; a failure means redo setup 
 - Block time ~2 s. **`eth_getLogs` range limit: 1,000 blocks works, 10,000 fails** ("Invalid parameters"); the tree sync must page in
   ranges of at most 1,000 blocks (exact limit between 1,000 and 10,000 not probed).
 - Key handling: `DEPLOYER_PK` is read from the environment by `Deploy.s.sol`, never passed on the command line.
+
+## Phase 1 audit patches (2026-11-23)
+1. `SupercutsPassport.register` now requires `msg.sender == wallet` (wallet-squatting fix). **Deviation from the plan text**, which let any
+   owner register any wallet. A distinct owner goes through the attester's `registerFor`. Tests added.
+2. `Deploy.s.sol` allows the mock token only on 31337, 1337 and 133 (was: refused only on 177).
+3. `deploy.ts`: mainnet guard (approvals + testnet evidence), no overwrite without `--force`, records the relayer.
+4. `check-deployment.ts`: checks the deployed Poseidon against the circomlibjs known-answer vectors; relayer/attester and passport admin checks are mandatory.
+5. Network smoke scripts assume an empty pool (the scenario proofs use an empty tree) and say so; redeploy before re-running.
+6. `setup.mjs` beacon uses a finalized block (the recorded 2026-11-23 setup used `latest`; see docs/security.md). `prover.mjs` RapidSnark timing includes witness time.
+7. Added `docs/security.md`.

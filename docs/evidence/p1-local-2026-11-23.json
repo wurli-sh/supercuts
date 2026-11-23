@@ -1,6 +1,6 @@
 {
   "network": "local",
-  "date": "2026-11-23T16:21:47.154Z",
+  "date": "2026-11-23T16:26:21.873Z",
   "deployment": {
     "network": "local",
     "chainId": 31337,
@@ -13,6 +13,7 @@
     "transferVerifier": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
     "vaultImplementation": "0x61c36a8d610163660E21a8b7359e1Cac0C9133e1",
     "withdrawVerifier": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "relayer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
     "verifierVersion": 1,
     "deployedAtOrBeforeBlock": 7,
     "compiler": {
@@ -40,44 +41,44 @@
     },
     "sourceHashes": {
       "pool": "8fc93468fce47449eba4fb3ef9521b1e575d6d72c284f4c2f4346a58e2fa2351",
-      "passport": "8971fc8803f331eed7f22da7952adca8acdebe452bfffa1cafa42906c91e30e8"
+      "passport": "8430712dd015554f3890211a598ecc148dda53e232a79f5444c164191f4b09e8"
     },
-    "date": "2026-11-23T16:21:47.150Z"
+    "date": "2026-11-23T16:26:21.869Z"
   },
   "steps": {
     "prove-deposit": {
-      "ms": 687
+      "ms": 725
     },
     "prove-transfer": {
-      "ms": 2720
+      "ms": 2678
     },
     "prove-withdraw": {
-      "ms": 3587
+      "ms": 3588
     },
     "mint-payer": {
-      "tx": "0xaf739fa59fdc11e0bbb7814693e8f65019f0862e5e7ecbba200e3c088653fd9e",
+      "tx": "0x5803b5a78d5d40f7496d3d1243604494f17ea1fe84aad9c57f2fee72d7a12179",
       "block": 8,
       "gasUsed": 68351
     },
     "fund-vault-eip3009": {
-      "tx": "0x99099a86dd345223f88dd214333c0d568774eb6bf1f3aa0e8afe184746912855",
+      "tx": "0xd5945ad3098a96b60e58f3d30641808751e4f5877093cf6a49f357e7f5d57040",
       "block": 9,
       "gasUsed": 77454
     },
     "claimDeposit": {
-      "tx": "0x962e692c1baf59675d18d3ebf6fc6b5779c9ecc662d6a45fd62286ed1e361184",
+      "tx": "0x3bf20c8f5819f9cc18c7b23c85327d8e27f7577f6d549fe87a7f21eac55bafc3",
       "block": 10,
-      "gasUsed": 1192922
+      "gasUsed": 1192910
     },
     "transferPrivate": {
-      "tx": "0x5c410f36ca53abdde18c2be728cedc70a25a95d281d53e66886fedf3d83980e1",
+      "tx": "0x7e152017fdddc2455f577b07b59a5aeabd949f79f8d032c36461c43df16be86e",
       "block": 11,
-      "gasUsed": 1788719
+      "gasUsed": 1788743
     },
     "withdraw-partial": {
-      "tx": "0x7ec035fa49d6294afee968bf8ec58ffe6fa858311954c59c026a46797268384a",
+      "tx": "0x689102e4b3035464c65e6d95722a1f741ec743ef422ba928f6b4bfd9ddb6acc9",
       "block": 12,
-      "gasUsed": 1134961
+      "gasUsed": 1134973
     }
   },
   "checks": {

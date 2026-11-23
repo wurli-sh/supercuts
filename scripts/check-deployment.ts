@@ -61,8 +61,19 @@ for (const fn of ["owner()", "admin()", "attester()", "pause()", "paused()"]) {
   check(`pool has no ${fn}`, !r);
 }
 // passport: attester is the relayer
-const relayer = process.env.RELAYER as Address | undefined;
+const relayer = (process.env.RELAYER ?? d.relayer) as Address | undefined;
+check("deployment records a relayer", !!relayer);
 if (relayer) check("relayer is passport attester", await c.readContract({ address: d.passport, abi: passAbi, functionName: "isAttester", args: [relayer] }) as boolean);
+check("passport admin is the deployer", getAddress(await c.readContract({ address: d.passport, abi: passAbi, functionName: "admin" }) as Address) === getAddress(d.deployer));
+// the deployed Poseidon(2) must equal circomlibjs on the known-answer vectors
+const kat = JSON.parse(readFileSync(resolve(root, "sdk/core/test/fixtures/poseidon.json"), "utf8"));
+const poseidonAbi = [{ type: "function", name: "poseidon", stateMutability: "pure", inputs: [{ type: "uint256[2]" }], outputs: [{ type: "uint256" }] }] as const;
+let katOk = true;
+for (const v of kat.vectors) {
+  const out = await c.readContract({ address: d.poseidon, abi: poseidonAbi, functionName: "poseidon", args: [[BigInt(v.inputs[0]), BigInt(v.inputs[1])]] });
+  if (out !== BigInt(v.output)) katOk = false;
+}
+check("poseidon contract matches circomlibjs KAT", katOk);
 // off-chain CREATE2 clone prediction == depositAddress
 const commitment = 123456789n, amount = 10_000_000n;
 const salt = keccak256(encodeAbiParameters([{ type: "uint256" }, { type: "uint256" }], [commitment, amount]));

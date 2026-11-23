@@ -10,6 +10,7 @@
   "transferVerifier": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
   "vaultImplementation": "0x61c36a8d610163660E21a8b7359e1Cac0C9133e1",
   "withdrawVerifier": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "relayer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
   "verifierVersion": 1,
   "deployedAtOrBeforeBlock": 7,
   "compiler": {
@@ -37,7 +38,7 @@
   },
   "sourceHashes": {
     "pool": "8fc93468fce47449eba4fb3ef9521b1e575d6d72c284f4c2f4346a58e2fa2351",
-    "passport": "8971fc8803f331eed7f22da7952adca8acdebe452bfffa1cafa42906c91e30e8"
+    "passport": "8430712dd015554f3890211a598ecc148dda53e232a79f5444c164191f4b09e8"
   },
-  "date": "2026-11-23T16:21:47.150Z"
+  "date": "2026-11-23T16:26:21.869Z"
 }

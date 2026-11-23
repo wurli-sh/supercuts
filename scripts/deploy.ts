@@ -1,7 +1,7 @@
 // Wraps `forge script Deploy`. Usage: bun scripts/deploy.ts <network> [--rpc <url>]
 // env: DEPLOYER_KEY (hex, never logged) or --unlocked for anvil's first account; RELAYER (attester address).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,16 @@ if (!net) throw new Error(`unknown network ${network}`);
 const rpc = rest.includes("--rpc") ? rest[rest.indexOf("--rpc") + 1] : net.rpc;
 const anvil = rest.includes("--anvil");
 if (net.chainId === 177 && net.asset === "mock") throw new Error("mock token refused on chain 177");
+const force = rest.includes("--force");
+const outFile = resolve(root, `config/deployments/${network}.json`);
+if (existsSync(outFile) && !anvil && !force) throw new Error(`${outFile} exists; pass --force to redeploy (this orphans the old deployment)`);
+if (net.chainId === 177) {
+  // H-0 pre-authorization + gates (plan P1.5.6). Never deploy to mainnet without them.
+  const ap = resolve(root, "config/approvals.json");
+  if (!existsSync(ap) || JSON.parse(readFileSync(ap, "utf8")).mainnetDeploy !== true) throw new Error("mainnet deploy needs config/approvals.json with mainnetDeploy: true (H-0)");
+  const ev = existsSync(resolve(root, "docs/evidence")) ? readdirSync(resolve(root, "docs/evidence")) : [];
+  if (!ev.some((f) => f.startsWith("p1-hsk-testnet-")) || !ev.some((f) => f.startsWith("p1-testnet-"))) throw new Error("mainnet deploy needs the hsk-testnet and hsp-testnet evidence first (G1 prerequisites)");
+}
 const relayer = process.env.RELAYER;
 if (!relayer) throw new Error("RELAYER (attester address) required");
 const asset = net.asset === "mock" ? "0x0000000000000000000000000000000000000000" : net.asset;
@@ -36,13 +46,13 @@ const block = await client.getBlockNumber();
 const sha = (p: string) => createHash("sha256").update(readFileSync(resolve(root, p))).digest("hex");
 const artifacts = JSON.parse(readFileSync(resolve(root, "config/artifacts.json"), "utf8"));
 const deployment = {
-  network, chainId: net.chainId, ...addrs, verifierVersion: 1, deployedAtOrBeforeBlock: Number(block),
+  network, chainId: net.chainId, ...addrs, relayer, verifierVersion: 1, deployedAtOrBeforeBlock: Number(block),
   compiler: { solc: "0.8.24", optimizer: true, runs: 200, evmVersion: "paris" },
   artifactHashes: Object.fromEntries(Object.entries(artifacts.circuits).map(([k, v]: any) => [k, { zkey: v.zkeySha256, vkey: v.vkeySha256, verifier: v.verifierSha256 }])),
   sourceHashes: { pool: sha("contracts/evm/src/SupercutsShieldedPool.sol"), passport: sha("contracts/evm/src/SupercutsPassport.sol") },
   date: new Date().toISOString(),
 };
 mkdirSync(resolve(root, "config/deployments"), { recursive: true });
-const file = resolve(root, `config/deployments/${network}.json`);
+const file = outFile;
 writeFileSync(file, JSON.stringify(deployment, null, 2) + "\n");
 console.log("wrote", file);
