@@ -52,8 +52,9 @@ export async function prove(name, input, outDir, prover = "snarkjs") {
     const wtns = resolve(outDir, `${name}.wtns`);
     const t0 = Date.now();
     await snarkjs.wtns.calculate(input, p.wasm, wtns);
+    const witnessMs = Date.now() - t0;
     const r = await runChild(rapidsnarkBin, [p.zkey, wtns, proofPath, publicPath]);
-    stats = { ms: r.ms + (Date.now() - t0 - r.ms > 0 ? Date.now() - t0 - r.ms : 0), peakRssKb: r.peakRssKb };
+    stats = { ms: witnessMs + r.ms, peakRssKb: r.peakRssKb }; // peak RSS is the prover process only
   } else throw new Error(`unknown prover ${prover}`);
   const proof = JSON.parse(readFileSync(proofPath, "utf8"));
   const publicSignals = JSON.parse(readFileSync(publicPath, "utf8"));

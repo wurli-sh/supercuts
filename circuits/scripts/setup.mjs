@@ -69,8 +69,9 @@ async function rpc(method, params) {
   if (j.error) throw new Error(JSON.stringify(j.error));
   return j.result;
 }
-const latest = BigInt(await rpc("eth_blockNumber", []));
-const block = await rpc("eth_getBlockByNumber", ["0x" + latest.toString(16), false]);
+// A finalized block cannot be reorged, so the beacon is reproducible (the first run used `latest`).
+const block = await rpc("eth_getBlockByNumber", ["finalized", false]);
+const latest = BigInt(block.number);
 const beacon = { chain: "hsk-mainnet", rpc: HSK_RPC, number: Number(latest), hash: block.hash };
 const beaconHex = block.hash.slice(2);
 console.log(`beacon block ${beacon.number} ${beacon.hash}`);

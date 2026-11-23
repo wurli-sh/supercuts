@@ -5,7 +5,8 @@ import { buildEddsa } from "circomlibjs";
 
 const PRIME = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 export const DEPTH = 20;
-const h = (label) => createHash("sha256").update(`SUPERCUTS_TEST_ONLY_${label}`).digest("hex");
+let RUN = "";
+const h = (label) => createHash("sha256").update(`SUPERCUTS_TEST_ONLY_${RUN}${label}`).digest("hex");
 const field = (label) => BigInt(`0x${h(label)}`) % PRIME;
 const limbs = (label) => [BigInt(`0x${h(label).slice(0, 32)}`), BigInt(`0x${h(label).slice(32)}`)];
 export const str = (v) => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
@@ -54,7 +55,9 @@ export async function buildScenario({
   inputAmount = 50_000_000n, amount = 37_000_000n, withdrawAmount = 30_000_000n,
   secondDepositAmount = 10_000_000n, expiry = 4102444800n,
   recipient = 0x3333333333333333333333333333333333333333n,
+  runId = "", // optional salt for fresh secrets; proofs still assume an empty tree
 } = {}) {
+  RUN = runId;
   const { eddsa, F, poseidon } = await crypto();
   const buyerPriv = Buffer.from(h("buyer-key"), "hex");
   const sellerPriv = Buffer.from(h("seller-key"), "hex");
