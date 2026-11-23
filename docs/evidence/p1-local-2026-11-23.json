@@ -1,0 +1,90 @@
+{
+  "network": "local",
+  "date": "2026-11-23T16:21:47.154Z",
+  "deployment": {
+    "network": "local",
+    "chainId": 31337,
+    "asset": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "depositVerifier": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "passport": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+    "pool": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+    "poseidon": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "transferVerifier": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "vaultImplementation": "0x61c36a8d610163660E21a8b7359e1Cac0C9133e1",
+    "withdrawVerifier": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "verifierVersion": 1,
+    "deployedAtOrBeforeBlock": 7,
+    "compiler": {
+      "solc": "0.8.24",
+      "optimizer": true,
+      "runs": 200,
+      "evmVersion": "paris"
+    },
+    "artifactHashes": {
+      "deposit": {
+        "zkey": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077",
+        "vkey": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59",
+        "verifier": "f4eaf0d233d20ba6fcadc3aa0d67268659548885839af1b95e952011b7e0a22d"
+      },
+      "transfer": {
+        "zkey": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30",
+        "vkey": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d",
+        "verifier": "0625f4bbb54c75018b05700bd9837bc9ca99dfbb39f74a392e9fe988490a2115"
+      },
+      "withdraw": {
+        "zkey": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0",
+        "vkey": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304",
+        "verifier": "e8aeb5885bbe372ca92a1238841633401b4294b083b5ab153792262a426e1d29"
+      }
+    },
+    "sourceHashes": {
+      "pool": "8fc93468fce47449eba4fb3ef9521b1e575d6d72c284f4c2f4346a58e2fa2351",
+      "passport": "8971fc8803f331eed7f22da7952adca8acdebe452bfffa1cafa42906c91e30e8"
+    },
+    "date": "2026-11-23T16:21:47.150Z"
+  },
+  "steps": {
+    "prove-deposit": {
+      "ms": 687
+    },
+    "prove-transfer": {
+      "ms": 2720
+    },
+    "prove-withdraw": {
+      "ms": 3587
+    },
+    "mint-payer": {
+      "tx": "0xaf739fa59fdc11e0bbb7814693e8f65019f0862e5e7ecbba200e3c088653fd9e",
+      "block": 8,
+      "gasUsed": 68351
+    },
+    "fund-vault-eip3009": {
+      "tx": "0x99099a86dd345223f88dd214333c0d568774eb6bf1f3aa0e8afe184746912855",
+      "block": 9,
+      "gasUsed": 77454
+    },
+    "claimDeposit": {
+      "tx": "0x962e692c1baf59675d18d3ebf6fc6b5779c9ecc662d6a45fd62286ed1e361184",
+      "block": 10,
+      "gasUsed": 1192922
+    },
+    "transferPrivate": {
+      "tx": "0x5c410f36ca53abdde18c2be728cedc70a25a95d281d53e66886fedf3d83980e1",
+      "block": 11,
+      "gasUsed": 1788719
+    },
+    "withdraw-partial": {
+      "tx": "0x7ec035fa49d6294afee968bf8ec58ffe6fa858311954c59c026a46797268384a",
+      "block": 12,
+      "gasUsed": 1134961
+    }
+  },
+  "checks": {
+    "vaultEmptied": true,
+    "recipientGotWithdrawAmount": true,
+    "accountedBalance": true,
+    "leaves": true,
+    "payerHeldNoGas": true
+  }
+}

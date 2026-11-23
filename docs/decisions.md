@@ -1,0 +1,88 @@
+# Decisions and resolved unknowns
+
+Each entry has its source. Entries marked **OPEN** are not resolved yet.
+
+## Environment
+
+- **Node 24.18.0 (nvm) now used**, per D-4; `.nvmrc` = 24, root `engines.node >= 24`. Run `source ~/.nvm/nvm.sh && nvm use 24`.
+  pnpm `11.5.1` (root `packageManager`), `circom 2.2.3`, `forge 1.7.1-monad-v1.0.0`, `bun 1.4.2`.
+- **pnpm spawned from node works on Node 24** (it failed on Node 20 under corepack: `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`).
+  Node 24 also changed `node --test <dir>`; tests now use `node --test scripts/*.test.mjs`.
+- **bun still hangs on snarkjs** (re-tested, 60 s timeout). That is a bun/ffjavascript worker issue, not Node-version related. Prover
+  scripts and `scripts/p1-local-check.mjs` run on node; `deploy.ts` / `check-deployment.ts` (no snarkjs) run under bun.
+- **`evm_version = "paris"`** in `contracts/evm/foundry.toml` until the HSK node is smoke-tested (P1.5 step 4.1).
+- **forge-std is fetched, not vendored in git**: `contracts/evm/lib/` is git-ignored. Fetch with
+  `curl -sL https://github.com/foundry-rs/forge-std/archive/refs/tags/v1.9.7.tar.gz | tar xz -C contracts/evm/lib && mv contracts/evm/lib/forge-std-1.9.7 contracts/evm/lib/forge-std`.
+  OpenZeppelin `5.4.0` comes from pnpm.
+
+## U-5 (re-measured, HSK RPC)
+`https://mainnet.hsk.xyz` answers `eth_chainId = 0xb1` (177) and `https://testnet.hsk.xyz` answers `0x85` (133), 2026-11-23.
+The finalized/safe lag measurement from the plan is not re-run yet (**OPEN**, needs the P1.0 pass).
+
+## U-7 (circuit sizes, proving cost; Node 20, this laptop, 20 cores, snarkjs 0.7.6)
+
+| circuit | constraints | public inputs | zkey | wasm | snarkjs prove+verify | peak RSS |
+|---|---|---|---|---|---|---|
+| deposit | 2,327 | 6 | 1.1 MB | 2.9 MB | 0.85 s | 0.41 GB |
+| transfer | 50,343 | 11 | 23 MB | 5.7 MB | 3.0 s | 1.8 GB |
+| withdraw | 16,089 | 9 | 6.7 MB | 4.0 MB | 1.4 s | 0.93 GB |
+
+Total artifact download for proving: about 43 MB (3 wasm + 3 zkey, plus vkeys). Source: `circuits/build/benchmarks/*.json`,
+`config/artifacts.json`. The plan's ~290k constraints / ~7 s estimate was for a different circuit set; ours is smaller.
+RapidSnark numbers are **OPEN** (see below).
+
+## U-8 (powers of tau)
+- The Hermez bucket named in the snarkjs README (`storage.googleapis.com/zkevm/ptau/...`) returns
+  `403 AccessDenied` for anonymous callers (2026-11-23), so the planned file is unavailable.
+- Used the PSE perpetual powers of tau, contribution 0080 (phase-2 prepared):
+  `https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_17.ptau`
+  (power 17 = log2(50,343) + 1 rounded up). Source: PSE `perpetualpowersoftau` README.
+- **PSE publishes no per-file hash.** The BLAKE2b-512 below was recorded on first download (trust on first use),
+  then pinned in `circuits/scripts/setup.mjs`:
+  `3010cec42bdd1583bb4477dfa1b11853a67e8611feaa39cd7b3311a353b3e1d8b3f318509d75208078dc6887500b61f3f46bc72c61abbb624bec3bad5ef16012`.
+  `snarkjs powersoftau verify` result: see the addendum below. The per-circuit zkeys are verified against r1cs + ptau
+  (`zKey.verifyFromR1cs`) in `setup.mjs`.
+- Setup done 2026-11-23: two contributions per circuit (entropy from `crypto.randomBytes(64)`, never written), then a
+  beacon from HSK mainnet block 30549481 (`0x67c193a1…5003e5`, chosen after the contributions). Evidence:
+  `docs/evidence/setup-2026-11-23.json`. This is a hackathon setup, not a ceremony (D-20).
+
+## RapidSnark (D-9) — RESOLVED 2026-11-23
+iden3 publishes prebuilt `v0.0.4` zips (tag commit `74dd3911e48f1a18605977bf2a12adb38222fd9c`) but no checksum. The owner approved pinning
+the first download (trust on first use). Pinned in `config/artifacts.json` (zip + binary SHA-256, linux-x64). The supercuts-walrus tree has
+only an unbuilt source checkout, so it could not be reused. `prove-all --prover=both` passes and public signals match.
+Measured (Node 24): transfer snarkjs 3.3 s vs RapidSnark 0.68 s; withdraw 1.4 s vs 0.27 s; deposit 1.2 s vs 0.15 s.
+
+## Circuit change (D-24, the only allowed one)
+`withdraw.circom` takes 9 public inputs (`chainId, contractAddress, verifierVersion, asset, root, noteNullifier, recipient,
+amount, changeCommitment`) and the private inputs `noteAmount, changeAmount, changeSpendSecret, changeSalt`, with the
+constraints listed in P1.1. `deposit.circom` and `transfer.circom` are unchanged apart from the license header.
+
+## Contract deviations from the plan text
+- `DepositVault.release()` does nothing if the vault balance is 0 (it does not revert); `claimDeposit` reverts earlier with
+  `vault underfunded` in that case.
+- `claimDeposit` runs the Groth16 verification before it deploys the clone, so a bad proof costs no clone deploy.
+- `claimDeposit` reverts `inexact claim` if the pool's balance rises by less than `amount` (fee-on-transfer assets).
+- `SupercutsPassport.checkDeal` reason codes 0–10 are in the contract NatSpec and `docs/architecture.md`.
+  `dailyLimit` caps a single deal on chain; cumulative daily usage is tracked off chain.
+- `recordPublicSettlement` is a silent no-op on a repeated `paymentRef` (idempotent), not a revert.
+
+## Not resolved here (need H-1 / H-2 / H-3 / H-0)
+U-1, U-2, U-3, U-4, U-6, U-9, U-10 (all need HSP access and a funded payer), the `hsk-testnet` and `hsp-testnet`
+deployments, and the HSK mainnet deploy. See the status section in `docs/architecture.md` and the final report.
+
+## Addendum: ptau verification (2026-11-23)
+`node circuits/node_modules/snarkjs/build/cli.cjs powersoftau verify circuits/build/ppot_0080_17.ptau` was started on Node 24 and had
+produced no output after 25+ minutes (it re-verifies all 80 contributions). **Result not yet recorded.** Re-run it to completion before
+trusting the file for anything beyond the hackathon; a failure means redo setup with another ptau.
+
+## hsk-testnet smoke (P1.5.4), 2026-11-23 — PASSED
+- Funding: the owner approved moving HSK from their existing testnet wallet (`0x60f8…959B`, keystore from the earlier project) to the new
+  deployer `0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A` (0.05 HSK) and relayer `0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1` (0.03 HSK).
+  The thirdweb faucet needs a paid plan; HashKey's own faucet redirects to `faucet.hskchain.net/faucet` (not used).
+- Deployment: `config/deployments/hsk-testnet.json` (mock EIP-3009 token, `evm_version = paris`). The BN254 pairing precompile and EIP-1167
+  CREATE2 clones work on the HSK node. `check-deployment.ts hsk-testnet`: all checks pass.
+- Run: real EIP-3009 vault funding (third party submits), `claimDeposit`, `transferPrivate`, partial `withdraw`: all succeeded with real
+  proofs. Evidence `docs/evidence/p1-hsk-testnet-2026-11-23.json`. Gas used: claim 1.19M, transfer 1.79M, withdraw 1.13M.
+- Block time ~2 s. **`eth_getLogs` range limit: 1,000 blocks works, 10,000 fails** ("Invalid parameters"); the tree sync must page in
+  ranges of at most 1,000 blocks (exact limit between 1,000 and 10,000 not probed).
+- Key handling: `DEPLOYER_PK` is read from the environment by `Deploy.s.sol`, never passed on the command line.

@@ -1,0 +1,53 @@
+{
+  "gate": "g1",
+  "date": "2026-11-23T16:18:41.905Z",
+  "pass": false,
+  "results": [
+    {
+      "check": "circuits witness tests",
+      "pass": true
+    },
+    {
+      "check": "prove:all (snarkjs)",
+      "pass": true
+    },
+    {
+      "check": "prove:all (both provers, G1.2)",
+      "pass": true
+    },
+    {
+      "check": "contracts:test",
+      "pass": true
+    },
+    {
+      "check": "mainnet-fork test (real USDC.e)",
+      "pass": true
+    },
+    {
+      "check": "ABIs up to date",
+      "pass": true
+    },
+    {
+      "check": "local anvil: fund vault -> claim -> transfer -> partial withdraw",
+      "pass": true
+    },
+    {
+      "check": "docs/architecture.md interfaces",
+      "pass": true
+    },
+    {
+      "check": "hsk-testnet deployment + evidence (P1.5.4)",
+      "pass": true
+    },
+    {
+      "check": "hsp-testnet deployment + HSP-funded evidence (P1.5.5)",
+      "pass": false,
+      "detail": "needs HSP access (H-1) and funded payer (H-3)"
+    },
+    {
+      "check": "hsk-mainnet deployment (P1.5.6)",
+      "pass": false,
+      "detail": "needs config/approvals.json (H-0), funded deployer (H-2), and the two checks above"
+    }
+  ]
+}

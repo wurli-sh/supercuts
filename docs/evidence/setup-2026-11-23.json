@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-23T15:01:12.685Z",
+  "ptau": {
+    "url": "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_17.ptau",
+    "power": 17,
+    "blake2b": "3010cec42bdd1583bb4477dfa1b11853a67e8611feaa39cd7b3311a353b3e1d8b3f318509d75208078dc6887500b61f3f46bc72c61abbb624bec3bad5ef16012"
+  },
+  "circuits": {
+    "deposit": {
+      "contributions": [
+        "2007ab0c1883207c26c9ceb31daded9e5e9e763680c955cf7083809771cbbb08a02c2033eacc81313c82a2cc1a6d95f9ed16bb23c6805d59e970b9a889b3b87c",
+        "1db9f1851a4b2d83bb161b5a995ec99bdf111b728f53c34eff003220daabb17976f3131ca133331aa1066cc6bc6dd8dc0998466dc94b776da47b404bb96eca02"
+      ],
+      "zkeySha256": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077",
+      "vkeySha256": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59",
+      "verifierSha256": "f4eaf0d233d20ba6fcadc3aa0d67268659548885839af1b95e952011b7e0a22d"
+    },
+    "transfer": {
+      "contributions": [
+        "9b2337872e9abe24f7132d4acc4bf7f1ff5bf1893a462129cb384cc64e2e0765b06c28fae26fee40260c7f65eca995c15a0ef21e96044d091f99bd918ea1de2c",
+        "34d5074bb68ffe60e039452c926d7d9e7b4206e264d761bebe43726b656eb0d937395fc5b0d541dc7d1a4f837ea0ed6bf36ce10c1b6c8e058c5fc7cf94756e42"
+      ],
+      "zkeySha256": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30",
+      "vkeySha256": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d",
+      "verifierSha256": "0625f4bbb54c75018b05700bd9837bc9ca99dfbb39f74a392e9fe988490a2115"
+    },
+    "withdraw": {
+      "contributions": [
+        "7cb9efc7e7f74e593ef7d454bdda8f6fe1d51a48d9f3b12b9b3456c907c5077c1a6679661708402deebb9dcb9a0c1e7405c44fdae34375a1d58b2888666ee880",
+        "d3e571ad3c2b7ad1935304004ad3fd9c9364fb203c657057a352aa548d6dd4a7cb6d37ce2ad2fb06929f82fc5e5638f6d5dce7dd8016929c5a1074ab0af34a0b"
+      ],
+      "zkeySha256": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0",
+      "vkeySha256": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304",
+      "verifierSha256": "e8aeb5885bbe372ca92a1238841633401b4294b083b5ab153792262a426e1d29"
+    }
+  },
+  "beacon": {
+    "chain": "hsk-mainnet",
+    "rpc": "https://mainnet.hsk.xyz",
+    "number": 30549481,
+    "hash": "0x67c193a12f5eb5f5fdac3bb677c60201e5b78a376a28da666958d97ef55003e5"
+  }
+}
