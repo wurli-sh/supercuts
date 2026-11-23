@@ -85,6 +85,7 @@ contract SupercutsPassport {
         emit AttesterSet(attester, allowed);
     }
 
+    /// @notice Self-registration: `wallet` must be the caller. A separate owner registers through an attester.
     function register(
         string calldata handle,
         address wallet,
@@ -93,6 +94,9 @@ contract SupercutsPassport {
         uint256 noteKeyY,
         string calldata endpoint
     ) external {
+        // A wallet can only be registered by itself, or by an attester via registerFor. Otherwise anyone
+        // could squat another agent's wallet address with their own keys and endpoint.
+        require(msg.sender == wallet, "wallet must self-register");
         _register(msg.sender, handle, wallet, transportKey, noteKeyX, noteKeyY, endpoint, _defaultPolicy());
     }
 

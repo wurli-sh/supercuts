@@ -8,8 +8,8 @@ contract SupercutsPassportTest is Test {
     SupercutsPassport pp;
     address admin = address(0xAD);
     address attester = address(0xA77E57);
-    address buyerOwner = address(0xB0B);
-    address sellerOwner = address(0x5E11);
+    address buyerOwner = address(0xB1); // self-registered wallets: owner == wallet
+    address sellerOwner = address(0x51);
     address buyerW = address(0xB1);
     address sellerW = address(0x51);
     bytes32 tk = bytes32(uint256(7));
@@ -59,6 +59,21 @@ contract SupercutsPassportTest is Test {
         pp.registerFor(sellerOwner, "other", buyerW, tk, 1, 2, "", _policy(1, 1, 0, 1, true));
     }
 
+    function test_register_squattingAnotherWalletReverts() public {
+        vm.prank(address(0xBAD));
+        vm.expectRevert("wallet must self-register");
+        pp.register("squat.me", buyerW, tk, 1, 2, "https://evil.example");
+        // the real wallet can still register afterwards
+        _reg(buyerOwner, "real.agent", buyerW, "");
+        assertEq(pp.passportOf(buyerW).owner, buyerW);
+    }
+
+    function test_registerFor_allowsSeparateOwner() public {
+        vm.prank(attester);
+        pp.registerFor(address(0xA11CE), "owned.agent", address(0xA6E47), tk, 1, 2, "", _policy(1, 1, 0, 1, true));
+        assertEq(pp.passportOf(address(0xA6E47)).owner, address(0xA11CE));
+    }
+
     function test_duplicateHandle() public {
         _reg(buyerOwner, "same.handle", buyerW, "");
         vm.prank(sellerOwner);
@@ -101,7 +116,7 @@ contract SupercutsPassportTest is Test {
         _reg(buyerOwner, "local.one", buyerW, "http://127.0.0.1:8787");
         _reg(sellerOwner, "local.two", sellerW, "http://localhost:8787");
         vm.chainId(177);
-        vm.prank(address(0xCC));
+        vm.prank(address(0xC3));
         vm.expectRevert("bad endpoint scheme");
         pp.register("local.three", address(0xC3), tk, 1, 2, "http://127.0.0.1:1");
     }

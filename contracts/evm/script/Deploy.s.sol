@@ -11,9 +11,9 @@ import {MockUSDC3009} from "../src/test-only/MockUSDC3009.sol";
 
 /// @notice Deploys Poseidon(2), the 3 verifiers, (a mock token off mainnet), the pool and the passport.
 /// Env: ASSET (address, or unset/0x0 -> deploy the mock), RELAYER (passport attester), POSEIDON_HEX_PATH.
-/// The mock token is refused on chain 177. The pool has no admin and no attester (D-30).
+/// The mock token is refused everywhere except local (31337/1337) and hsk-testnet (133). The pool has no admin and no attester (D-30).
 contract Deploy is Script {
-    uint256 internal constant HSK_MAINNET = 177;
+    uint256 internal constant HSK_TESTNET = 133;
     uint256 internal constant VERIFIER_VERSION = 1;
 
     function run() external {
@@ -40,7 +40,10 @@ contract Deploy is Script {
         TransferVerifier tv = new TransferVerifier();
         WithdrawVerifier wv = new WithdrawVerifier();
         if (asset == address(0)) {
-            require(block.chainid != HSK_MAINNET, "mock token refused on chain 177");
+            require(
+                block.chainid == 31337 || block.chainid == 1337 || block.chainid == HSK_TESTNET,
+                "mock token only on local and hsk-testnet"
+            );
             asset = address(new MockUSDC3009());
         }
         SupercutsShieldedPool pool =
