@@ -1,0 +1,67 @@
+{
+  "circuits": {
+    "deposit": {
+      "constraints": 2327,
+      "publicInputs": 6,
+      "privateInputs": 7,
+      "r1csSha256": "f5e33b26641fb2e1c60b02258556afa718ed65805ad9372cbf35b1dba8510b69",
+      "wasmSha256": "c278e74abca24edcdf398c70c133fa88b5ab92ed10648747906847a920c76a2b",
+      "zkeySha256": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077",
+      "vkeySha256": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59",
+      "verifierSha256": "f4eaf0d233d20ba6fcadc3aa0d67268659548885839af1b95e952011b7e0a22d"
+    },
+    "transfer": {
+      "constraints": 50343,
+      "publicInputs": 11,
+      "privateInputs": 68,
+      "r1csSha256": "4085c95caea10f580b18a1a9989823bad4d52ff5893e26a3a7f2827021040b95",
+      "wasmSha256": "1d8b807380aa17e679ccdb6d7e8f6d3c308cd373187d2a00ff3517b8d348c98d",
+      "zkeySha256": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30",
+      "vkeySha256": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d",
+      "verifierSha256": "0625f4bbb54c75018b05700bd9837bc9ca99dfbb39f74a392e9fe988490a2115"
+    },
+    "withdraw": {
+      "constraints": 16089,
+      "publicInputs": 9,
+      "privateInputs": 52,
+      "r1csSha256": "f794386b070b11f87ee29ddfda2d7c4a0a37a23f857540790054f93b02c33e77",
+      "wasmSha256": "d85b069e9fec354d594275d45b68975c6ceb3db495fdd84f8a872adc55823d0b",
+      "zkeySha256": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0",
+      "vkeySha256": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304",
+      "verifierSha256": "e8aeb5885bbe372ca92a1238841633401b4294b083b5ab153792262a426e1d29"
+    }
+  },
+  "toolchain": {
+    "circom": "2.2.3",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.7.6"
+  },
+  "ptau": {
+    "url": "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_17.ptau",
+    "power": 17,
+    "blake2b": "3010cec42bdd1583bb4477dfa1b11853a67e8611feaa39cd7b3311a353b3e1d8b3f318509d75208078dc6887500b61f3f46bc72c61abbb624bec3bad5ef16012"
+  },
+  "setup": {
+    "kind": "hackathon-2-contributions+beacon",
+    "beacon": {
+      "chain": "hsk-mainnet",
+      "rpc": "https://mainnet.hsk.xyz",
+      "number": 30549481,
+      "hash": "0x67c193a12f5eb5f5fdac3bb677c60201e5b78a376a28da666958d97ef55003e5"
+    },
+    "date": "2026-11-23T15:01:12.685Z"
+  },
+  "rapidsnark": {
+    "tag": "v0.0.4",
+    "commit": "74dd3911e48f1a18605977bf2a12adb38222fd9c",
+    "source": "iden3/rapidsnark GitHub release (prebuilt)",
+    "platforms": {
+      "linux-x64": {
+        "url": "https://github.com/iden3/rapidsnark/releases/download/v0.0.4/rapidsnark-linux-x86_64-v0.0.4.zip",
+        "zipSha256": "a2abe63b0d9b94eaa677efd364b79a0f985e3824148519b7a3f1ecfaf117f1e7",
+        "binarySha256": "aed22c2bf396333360edcb977740e7298df26a2cbcb9ac0612634af82bf927fd"
+      }
+    }
+  }
+}
