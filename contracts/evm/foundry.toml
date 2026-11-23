@@ -1,0 +1,14 @@
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+libs = ["lib"]
+solc = "0.8.24"
+evm_version = "paris"  # no PUSH0 reliance by default; HSK node is checked in P1.5 (hsk-testnet smoke)
+optimizer = true
+optimizer_runs = 200
+remappings = [
+  "@openzeppelin/=node_modules/@openzeppelin/",
+  "forge-std/=lib/forge-std/src/",
+]
+fs_permissions = [{ access = "read", path = "../../circuits/fixtures" }, { access = "read", path = "../../sdk/core/test/fixtures" }, { access = "write", path = "../../build" }]
