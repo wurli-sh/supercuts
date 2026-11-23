@@ -1,0 +1,17 @@
+{
+  "name": "supercuts",
+  "private": true,
+  "packageManager": "pnpm@11.5.1",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "contracts:test": "cd contracts/evm && forge test -vvv --no-match-path 'test/fork/*'",
+    "contracts:test:fork": "cd contracts/evm && forge test -vvv --match-path 'test/fork/*'",
+    "circuits:test": "pnpm --filter @supercuts/circuits test",
+    "gate": "node scripts/gate.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "viem": "^2.58.4"
+  }
+}

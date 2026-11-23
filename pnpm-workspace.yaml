@@ -1,0 +1,6 @@
+packages:
+  - circuits
+  - contracts/evm
+  - sdk/*
+allowBuilds:
+  blake-hash: false # native hash addon; circomlibjs falls back to JS
