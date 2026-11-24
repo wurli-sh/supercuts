@@ -25,7 +25,7 @@ const post = async (path: string, body: unknown, ip = "1.1.1.1") => {
 const keys = (): AgentKeys => ({ wallet: privateKeyToAccount(generatePrivateKey()), noteKey: new Uint8Array(32).fill(Math.floor(Math.random() * 200) + 1), transport: newTransportKeys() });
 async function register(k: AgentKeys, handle: string) {
   const nk = notePublicKey(k);
-  const req = await signRequest("register", k.wallet, { owner: k.wallet.address, handle, wallet: k.wallet.address, transportKey: k.transport.publicKey, noteKeyX: nk[0].toString(), noteKeyY: nk[1].toString(), endpoint: "", policy: { perDealLimit: "100000000", dailyLimit: "100000000", minCounterpartyTier: 0, shieldedAbove: "10000000", allowPublic: true } });
+  const req = await signRequest("register@31337", k.wallet, { owner: k.wallet.address, handle, wallet: k.wallet.address, transportKey: k.transport.publicKey, noteKeyX: nk[0].toString(), noteKeyY: nk[1].toString(), endpoint: "", policy: { perDealLimit: "100000000", dailyLimit: "100000000", minCounterpartyTier: 0, shieldedAbove: "10000000", allowPublic: true } });
   const r = await post("/passports", req, `reg-${handle}`);
   expect(r.status).toBe(200);
   await waitFor(pub, r.body.txHash as Hex, { blocks: 1 });
@@ -109,8 +109,8 @@ describe("relayer", () => {
     const nk = notePublicKey(k);
     const other = privateKeyToAccount(generatePrivateKey());
     const payload = { owner: k.wallet.address, handle: "squat", wallet: k.wallet.address, transportKey: k.transport.publicKey, noteKeyX: nk[0].toString(), noteKeyY: nk[1].toString(), endpoint: "", policy: { perDealLimit: "1", dailyLimit: "1", minCounterpartyTier: 0, shieldedAbove: "1", allowPublic: true } };
-    expect((await post("/passports", await signRequest("register", other, payload))).status).toBe(403);
-    const req = await signRequest("register", k.wallet, payload);
+    expect((await post("/passports", await signRequest("register@31337", other, payload))).status).toBe(403);
+    const req = await signRequest("register@31337", k.wallet, payload);
     expect((await post("/passports", req)).status).toBe(200);
     expect((await post("/passports", req)).body.error).toMatch(/replayed/);
   });
@@ -124,10 +124,10 @@ describe("relayer", () => {
     expect(pay.status).toBe(200);
     await waitFor(pub, pay.body.txHash as Hex, { blocks: 1 });
     const payload = { kind: "eip3009" as const, txHash: pay.body.txHash as Hex, dealCommitment: "123", amount: U("3").toString(), buyer: buyer.wallet.address };
-    expect((await post("/public-settlements", await signRequest("public-settlement", mallory.wallet, payload))).status).toBe(400);
-    expect((await post("/public-settlements", await signRequest("public-settlement", seller.wallet, { ...payload, amount: U("4").toString() }))).status).toBe(400);
-    expect((await post("/public-settlements", await signRequest("public-settlement", seller.wallet, { ...payload, kind: "hsp" }))).body.error).toMatch(/paymentRequestId/);
-    const rec = await post("/public-settlements", await signRequest("public-settlement", seller.wallet, payload));
+    expect((await post("/public-settlements", await signRequest("public-settlement@31337", mallory.wallet, payload))).status).toBe(400);
+    expect((await post("/public-settlements", await signRequest("public-settlement@31337", seller.wallet, { ...payload, amount: U("4").toString() }))).status).toBe(400);
+    expect((await post("/public-settlements", await signRequest("public-settlement@31337", seller.wallet, { ...payload, kind: "hsp" }))).body.error).toMatch(/paymentRequestId/);
+    const rec = await post("/public-settlements", await signRequest("public-settlement@31337", seller.wallet, payload));
     expect(rec.status).toBe(200);
   }, 60_000);
 

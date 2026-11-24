@@ -2,6 +2,7 @@
 // /relay/claim, /relay/transfer, /relay/withdraw are identity-free (D-27): no signature, no wallet, nothing stored
 // but a per-IP rate-limit counter, and request bodies are never logged.
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { getAddress, isAddressEqual, keccak256, toHex, decodeEventLog, recoverMessageAddress, type Address, type Hex, type LocalAccount } from "viem";
 import { isFixedAmount, MAX_HSP_FEE, toJson } from "@supercuts/core";
@@ -11,7 +12,7 @@ import type { Store } from "@supercuts/store";
 const dec = z.string().regex(/^\d{1,78}$/);
 const hex32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/);
 const addr = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
-const proofSchema = z.object({ a: z.array(dec).length(2), b: z.array(z.array(dec).length(2)).length(2), c: z.array(dec).length(2), input: z.array(dec) });
+const proofSchema = z.object({ a: z.array(dec).length(2), b: z.array(z.array(dec).length(2)).length(2), c: z.array(dec).length(2), input: z.array(dec).min(6).max(11) });
 const eip3009Schema = z.object({
   authorization: z.object({ from: addr, to: addr, value: dec, validAfter: dec, validBefore: dec, nonce: hex32 }),
   signature: z.string().regex(/^0x[0-9a-fA-F]{130}$/),
@@ -45,11 +46,14 @@ export function createRelayerApp(o: RelayerOptions): Hono {
   let queue: Promise<unknown> = Promise.resolve();
   const serial = <T>(fn: () => Promise<T>): Promise<T> => { const n = queue.then(fn, fn); queue = n.catch(() => {}); return n; };
 
-  const ip = (req: Request, hdr: (k: string) => string | undefined) => hdr("x-forwarded-for")?.split(",")[0].trim() ?? hdr("x-real-ip") ?? "local";
+  // The rightmost X-Forwarded-For entry is the one the hosting proxy appended; leftmost entries are client-controlled.
+  const ip = (hdr: (k: string) => string | undefined) => hdr("x-forwarded-for")?.split(",").map((x) => x.trim()).filter(Boolean).at(-1) ?? hdr("x-real-ip") ?? "local";
+  app.use("*", bodyLimit({ maxSize: 64 * 1024, onError: (ctx) => ctx.json({ error: "body too large" }, 413) }));
   app.use("*", async (ctx, next) => {
     if (ctx.req.method === "POST") {
-      const key = ip(ctx.req.raw, (k) => ctx.req.header(k));
       const now = Date.now();
+      const key = ip((k) => ctx.req.header(k));
+      if (hits.size > 50_000) for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
       const h = hits.get(key);
       if (!h || h.reset < now) hits.set(key, { n: 1, reset: now + 60_000 });
       else if (++h.n > perMinute) return ctx.json({ error: "rate limited" }, 429);
@@ -64,13 +68,22 @@ export function createRelayerApp(o: RelayerOptions): Hono {
   const proofArgs = (p: z.infer<typeof proofSchema>) => [
     [BigInt(p.a[0]), BigInt(p.a[1])], [[BigInt(p.b[0][0]), BigInt(p.b[0][1])], [BigInt(p.b[1][0]), BigInt(p.b[1][1])]], [BigInt(p.c[0]), BigInt(p.c[1])], p.input.map(BigInt),
   ] as const;
+  // input[5] is the note commitment (claim), deal nullifier (transfer) or note nullifier (withdraw): one tx per key
+  // stays in flight until mined, so resubmitting a valid proof within a block cannot burn relayer gas on reverts
+  const inflight = new Map<string, Hex>();
   /** Simulate first (an invalid proof costs nothing), then submit. */
   async function submit(fn: "claimDeposit" | "transferPrivate" | "withdraw", p: z.infer<typeof proofSchema>) {
+    const key = `${fn}:${p.input[5]}`;
+    const pending = inflight.get(key);
+    if (pending) return pending;
     const args = proofArgs(p) as never;
-    return serial(async () => {
+    const hash = await serial(async () => {
       const { request } = await o.pub.simulateContract({ account: o.account, address: o.deployment.pool, abi: supercutsShieldedPoolAbi, functionName: fn, args });
       return wallet.writeContract(request as never);
     });
+    inflight.set(key, hash);
+    o.pub.waitForTransactionReceipt({ hash, timeout: 300_000 }).catch(() => {}).finally(() => inflight.delete(key));
+    return hash;
   }
   const revertReason = (e: unknown) => { const m = (e as { shortMessage?: string; message?: string }); return (m.shortMessage ?? m.message ?? "reverted").split("\n")[0]; };
 
@@ -141,7 +154,8 @@ export function createRelayerApp(o: RelayerOptions): Hono {
   const seenNonces = async (nonce: string, exp: number) => o.store.useNonce(nonce, new Date(exp * 1000));
   async function checkSigned(action: string, r: { payload: unknown; signer: string; signature: string; expiresAt: number; nonce: string }) {
     if (r.expiresAt < Math.floor(Date.now() / 1000) || r.expiresAt > Math.floor(Date.now() / 1000) + 3600) throw new Error("request expired");
-    const msg = `supercuts/v1/${action}\n${toJson({ payload: r.payload, expiresAt: r.expiresAt, nonce: r.nonce })}`;
+    // the action carries the chain id: a request signed for one deployment cannot be replayed on another
+    const msg = `supercuts/v1/${action}@${o.net.chainId}\n${toJson({ payload: r.payload, expiresAt: r.expiresAt, nonce: r.nonce })}`;
     const who = await recoverMessageAddress({ message: msg, signature: r.signature as Hex });
     if (!isAddressEqual(who, r.signer as Address)) throw new Error("bad signature");
     if (!(await seenNonces(r.nonce, r.expiresAt))) throw new Error("replayed request");
@@ -192,6 +206,10 @@ export function createRelayerApp(o: RelayerOptions): Hono {
     if (p.kind === "hsp" && paid > amount + MAX_HSP_FEE) return ctx.json({ error: "payment exceeds amount + MAX_HSP_FEE" }, 400);
     if (p.kind === "hsp" && !p.paymentRequestId) return ctx.json({ error: "hsp needs paymentRequestId" }, 400);
     const paymentRef = p.kind === "hsp" ? keccak256(toHex(p.paymentRequestId!)) : (p.txHash as Hex);
+    // one payment settles one deal: refuse a recorded ref, and a tx hash already used under any ref
+    const recorded = await o.pub.readContract({ address: o.deployment.passport, abi: supercutsPassportAbi, functionName: "settlementRecorded", args: [paymentRef] });
+    if (recorded || (await o.store.getOp(`pubtx:${p.txHash.toLowerCase()}`))) return ctx.json({ error: "payment already recorded" }, 409);
+    await o.store.journal(`pubtx:${p.txHash.toLowerCase()}`, "public-settlement", null, { kind: p.kind });
     try {
       const txHash = await serial(async () => {
         const { request } = await o.pub.simulateContract({
@@ -200,7 +218,6 @@ export function createRelayerApp(o: RelayerOptions): Hono {
         });
         return wallet.writeContract(request as never);
       });
-      await o.store.journal(`public:${paymentRef}`, "public-settlement", null, { kind: p.kind });
       return ctx.json({ txHash, paymentRef });
     } catch (e) { return ctx.json({ error: revertReason(e) }, 400); }
   });

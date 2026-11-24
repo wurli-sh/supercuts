@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { A2AClient, envelopeHash, sealEnvelope, ZERO_HASH } from "@supercuts/transport";
-import { ownerHeaders, ownerMessage, notePublicKey } from "@supercuts/coordinator";
+import { bodyDigest, ownerHeaders, ownerMessage, notePublicKey } from "@supercuts/coordinator";
 import { BUYER_POLICY, provisionTags, startLocalnet, U, type Localnet } from "../../../scripts/lib/localnet.ts";
 
 let ln: Localnet;
@@ -34,7 +34,9 @@ describe("sellers service", () => {
     const e1 = await sealEnvelope({ wallet: keys.wallet, dealId: "2", seq: 1, prevHash: ZERO_HASH, recipient: nova.wallet.address, recipientTransportKey: nova.transport.publicKey, body: { ...body, amount: "40000000" } });
     const r1 = await new A2AClient(url("nova")).send(e1);
     expect(r1.status).toBe(200);
-    expect((await new A2AClient(url("nova")).send(e1)).status).toBe(409);
+    // the exact same envelope again (a buyer retry) gets the stored reply, not a new one
+    const again = await new A2AClient(url("nova")).send(e1);
+    expect(again).toEqual(r1);
     const forged = await sealEnvelope({ wallet: keys.wallet, dealId: "2", seq: 3, prevHash: envelopeHash(e1), recipient: nova.wallet.address, recipientTransportKey: nova.transport.publicKey, body });
     expect((await new A2AClient(url("nova")).send(forged)).status).toBe(409);
   });
@@ -44,7 +46,7 @@ describe("sellers service", () => {
     const bad = await fetch(`${url("pixel")}/owner/notes`, { headers: await ownerHeaders(agentWallet, "pixel", "notes") });
     expect(bad.status).toBe(401);
     expect(await bad.text()).toMatch(/owner/);
-    const c = { handle: "pixel", action: "notes", nonce: "expired-nonce-1", expiresAt: Math.floor(Date.now() / 1000) - 5 };
+    const c = { handle: "pixel", action: "notes", nonce: "expired-nonce-1", expiresAt: Math.floor(Date.now() / 1000) - 5, bodySha256: bodyDigest("") };
     const sig = await ln.sellerOwner.signMessage({ message: ownerMessage(c) });
     const expired = await fetch(`${url("pixel")}/owner/notes`, { headers: { "x-supercuts-owner": Buffer.from(JSON.stringify({ ...c, signature: sig })).toString("base64url") } });
     expect(expired.status).toBe(401);
@@ -53,6 +55,10 @@ describe("sellers service", () => {
     expect((await fetch(`${url("pixel")}/owner/notes`, { headers: h })).status).toBe(401);
     const wrongAction = await fetch(`${url("pixel")}/owner/tags`, { method: "POST", headers: { ...(await ownerHeaders(ln.sellerOwner, "pixel", "notes")), "content-type": "application/json" }, body: JSON.stringify({ tags: [] }) });
     expect(wrongAction.status).toBe(401);
+    // a captured tags header cannot carry a different body
+    const signedFor = JSON.stringify({ tags: [] });
+    const swapped = await fetch(`${url("pixel")}/owner/tags`, { method: "POST", headers: { ...(await ownerHeaders(ln.sellerOwner, "pixel", "tags", signedFor)), "content-type": "application/json" }, body: JSON.stringify({ tags: [{ index: 999, tag: "1" }] }) });
+    expect(await swapped.text()).toMatch(/body/);
   });
 
   it("refuses shielded deals without unused tags, isolates sellers and never stores a spend secret", async () => {
