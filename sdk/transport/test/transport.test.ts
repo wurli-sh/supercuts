@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import {
-  a2aServer, assertMessage, envelopeHash, newTransportKeys, openEnvelope, openFromKey, sealEnvelope, sealToKey, verifyChain, ZERO_HASH,
+  a2aServer, assertMessage, decryptWithKey, openEnvelopeWithKey, sealEnvelopeWithKey, envelopeHash, newTransportKeys, openEnvelope, openFromKey, sealEnvelope, sealToKey, verifyChain, ZERO_HASH,
   type A2AHandler, type Envelope,
 } from "../src/index.ts";
 
@@ -15,6 +15,9 @@ describe("envelopes", () => {
     expect(await openEnvelope(e1, { wallet: seller.address, transport: sT })).toEqual({ type: "offer", amount: "40" });
     const e2 = await sealEnvelope({ wallet: seller, dealId: "d", seq: 2, prevHash: envelopeHash(e1), recipient: buyer.address, recipientTransportKey: bT.publicKey, body: { type: "counter" } });
     expect(verifyChain([e1, e2])).toBe(envelopeHash(e2));
+    const withKey = await sealEnvelopeWithKey({ wallet: buyer, dealId: "d", seq: 1, prevHash: ZERO_HASH, recipient: seller.address, recipientTransportKey: sT.publicKey, body: { a: 1 } });
+    expect(decryptWithKey(withKey.envelope, withKey.key)).toEqual({ a: 1 });
+    expect((await openEnvelopeWithKey(withKey.envelope, { wallet: seller.address, transport: sT })).key).toBe(withKey.key);
     expect(() => verifyChain([e2, e1])).toThrow();
     // wrong recipient key / wrong recipient
     await expect(openEnvelope(e1, { wallet: seller.address, transport: bT })).rejects.toThrow();

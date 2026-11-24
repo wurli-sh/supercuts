@@ -48,9 +48,10 @@ export const signingDigest = (e: Omit<Envelope, "sig">): Hex => hx(sha256(utf8To
 /** Transcript hash of a full (signed) envelope. */
 export const envelopeHash = (e: Envelope): Hex => hx(sha256(utf8ToBytes(canonicalJson(e))));
 
-export async function sealEnvelope(p: {
+/** Seals and also returns the message key, so a participant can later disclose this one message to an auditor. */
+export async function sealEnvelopeWithKey(p: {
   wallet: Account; dealId: string; seq: number; prevHash: Hex; recipient: Address; recipientTransportKey: Hex; body: unknown;
-}): Promise<Envelope> {
+}): Promise<{ envelope: Envelope; key: Hex }> {
   if (!p.wallet.signMessage) throw new Error("wallet cannot sign");
   const eph = new Uint8Array(randomBytes(32));
   const epk = x25519.getPublicKey(eph);
@@ -61,7 +62,15 @@ export async function sealEnvelope(p: {
   const ct = xchacha20poly1305(key, nonce, utf8ToBytes(canonicalJson(header))).encrypt(utf8ToBytes(canonicalJson(p.body)));
   const unsigned = { ...header, ciphertext: hx(ct) };
   const sig = await p.wallet.signMessage({ message: { raw: signingDigest(unsigned) } });
-  return { ...unsigned, sig };
+  return { envelope: { ...unsigned, sig }, key: hx(key) };
+}
+export async function sealEnvelope(p: Parameters<typeof sealEnvelopeWithKey>[0]): Promise<Envelope> {
+  return (await sealEnvelopeWithKey(p)).envelope;
+}
+/** Decrypts with a disclosed message key (auditor side). Does not check the wallet signature. */
+export function decryptWithKey<T = Record<string, unknown>>(e: Envelope, key: Hex): T {
+  const pt = xchacha20poly1305(unhex(key), unhex(e.nonce), utf8ToBytes(canonicalJson(headerOf(e)))).decrypt(unhex(e.ciphertext));
+  return JSON.parse(new TextDecoder().decode(pt)) as T;
 }
 
 /** Checks the wallet signature only (no decryption): returns the recovered sender. */
@@ -73,13 +82,15 @@ export async function verifyEnvelopeSignature(e: Envelope): Promise<Address> {
 }
 
 export async function openEnvelope<T = Record<string, unknown>>(e: Envelope, me: { wallet: Address; transport: TransportKeys }): Promise<T> {
+  return (await openEnvelopeWithKey<T>(e, me)).body;
+}
+export async function openEnvelopeWithKey<T = Record<string, unknown>>(e: Envelope, me: { wallet: Address; transport: TransportKeys }): Promise<{ body: T; key: Hex }> {
   if (e.v !== 1) throw new Error("bad envelope version");
   if (!isAddressEqual(e.recipient, me.wallet)) throw new Error("envelope not addressed to us");
   await verifyEnvelopeSignature(e);
   const epk = unhex(e.epk);
   const key = deriveKey(x25519.getSharedSecret(me.transport.privateKey, epk), epk, unhex(me.transport.publicKey));
-  const pt = xchacha20poly1305(key, unhex(e.nonce), utf8ToBytes(canonicalJson(headerOf(e)))).decrypt(unhex(e.ciphertext));
-  return JSON.parse(new TextDecoder().decode(pt)) as T;
+  return { body: decryptWithKey<T>(e, hx(key)), key: hx(key) };
 }
 
 /** Verifies a transcript's hash chain and sequence numbers; returns the last hash (the transcript root). */
