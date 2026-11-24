@@ -1,0 +1,50 @@
+# Render Blueprint (D-7, walrus pattern): two free docker web services from main, auto-deployed on every commit.
+# Secrets are sync:false and set through the Render API by scripts/provision-render.ts (H-4); never committed.
+# No scheduled keep-alive: `pnpm hosting:warm` wakes them right before a demo, recording or e2e run.
+services:
+  - type: web
+    name: supercuts-relayer
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    dockerfilePath: ./services/relayer/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NETWORK
+        value: hsk-testnet
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPERCUTS_STATE_KEY
+        sync: false
+      - key: RELAYER_PRIVATE_KEY
+        sync: false
+  - type: web
+    name: supercuts-sellers
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    dockerfilePath: ./services/sellers/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NETWORK
+        value: hsk-testnet
+      - key: SELLER_ORIGIN
+        value: https://supercuts-sellers.onrender.com
+      - key: RELAYER_URL
+        value: https://supercuts-relayer.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPERCUTS_STATE_KEY
+        sync: false
+      - key: SELLER_AGENTS
+        sync: false

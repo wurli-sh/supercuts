@@ -12,3 +12,4 @@ cache/
 broadcast/
 .env*
 /contracts/evm/lib/
+coverage/

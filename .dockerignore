@@ -1,0 +1,16 @@
+erebus/
+all-agent-id/
+supercuts-walrus/
+supercuts-hashkey-india/
+roof/
+pawproof/
+circuits/build/
+contracts/evm/out/
+contracts/evm/cache/
+contracts/evm/broadcast/
+**/node_modules/
+.git/
+docs/evidence/
+build/
+.env*
+**/.supercuts/

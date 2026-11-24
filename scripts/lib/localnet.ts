@@ -25,12 +25,12 @@ const root = resolve(import.meta.dirname, "../..");
 export const U = (s: string) => parseUnits(s);
 export const newKeys = (): AgentKeys => ({ wallet: privateKeyToAccount(generatePrivateKey()), noteKey: new Uint8Array(randomBytes(32)), transport: newTransportKeys() });
 
-export interface LocalnetOptions { pgUrl?: string; blockTime?: number; hspFeeRaw?: bigint; log?: (e: string, d?: Record<string, unknown>) => void }
+export interface LocalnetOptions { ownerKey?: `0x${string}`; pgUrl?: string; blockTime?: number; hspFeeRaw?: bigint; log?: (e: string, d?: Record<string, unknown>) => void }
 export interface Localnet {
   anvil: Anvil; net: NetworkConfig; d: Deployment; pub: Public; tmp: string;
   relayerUrl: string; sellersUrl: string; hspUrl: string; artifactsDir: string;
   admin: LocalAccount; attester: LocalAccount;
-  relayerStore: Store; sellersStore: Store;
+  relayerStore: Store; sellersStore: Store; stateKey: string; relayerDb: { databaseUrl?: string }; sellersDb: { databaseUrl?: string };
   sellers: Map<string, SellerCoordinator>;
   sellerOwner: LocalAccount; ownerStore: Store; sellerKeys: Map<string, AgentKeys>;
   prover: ReturnType<typeof createProver>;
@@ -110,7 +110,7 @@ export async function startLocalnet(o: LocalnetOptions = {}): Promise<Localnet> 
   const sellerKeys = new Map<string, AgentKeys>();
   const sellersApp = createSellersApp(sellers);
   const sellersUrl = await listen(sellersApp.fetch);
-  const sellerOwner = privateKeyToAccount(generatePrivateKey());
+  const sellerOwner = privateKeyToAccount(o.ownerKey ?? generatePrivateKey());
   const ownerStore = await createStore({ pgliteDir: join(tmp, "owner-db"), schema: "local", agentId: "owner", stateKey });
   for (const handle of ["nova", "pixel", "ghost"]) {
     const keys = newKeys();
@@ -134,7 +134,7 @@ export async function startLocalnet(o: LocalnetOptions = {}): Promise<Localnet> 
   };
 
   return {
-    anvil, net, d, pub, tmp, relayerUrl, sellersUrl, hspUrl: hspServer.url, artifactsDir, admin, attester, relayerStore, sellersStore, sellers,
+    anvil, net, d, pub, tmp, stateKey, relayerDb, sellersDb, relayerUrl, sellersUrl, hspUrl: hspServer.url, artifactsDir, admin, attester, relayerStore, sellersStore, sellers,
     sellerOwner, ownerStore, sellerKeys, prover, mint, register, buyer,
     async stop() {
       for (const s of servers) s.close();

@@ -101,12 +101,12 @@ importers:
       '@supercuts/evm':
         specifier: workspace:*
         version: link:../../sdk/evm
+      '@supercuts/hsp':
+        specifier: workspace:*
+        version: link:../../sdk/hsp
       '@supercuts/prover':
         specifier: workspace:*
         version: link:../../sdk/prover
-      '@supercuts/sellers':
-        specifier: workspace:*
-        version: link:../../services/sellers
       '@supercuts/shielded':
         specifier: workspace:*
         version: link:../../sdk/shielded
@@ -316,6 +316,19 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@supercuts/coordinator':
+        specifier: workspace:*
+        version: link:../../sdk/coordinator
+      '@supercuts/prover':
+        specifier: workspace:*
+        version: link:../../sdk/prover
+      '@supercuts/shielded':
+        specifier: workspace:*
+        version: link:../../sdk/shielded
+      '@supercuts/transport':
+        specifier: workspace:*
+        version: link:../../sdk/transport
 
   services/sellers:
     dependencies:
@@ -349,6 +362,10 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@supercuts/scripts':
+        specifier: workspace:*
+        version: link:../../scripts
 
 packages:
 
