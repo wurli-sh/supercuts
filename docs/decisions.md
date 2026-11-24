@@ -294,3 +294,11 @@ first payment.
   fixed height and interactive states never resize them. No logo or placeholder: the name is plain text until a logo exists.
 - **Token check:** `web/scripts/check-tokens.mjs` now compares our colour tokens with wotta's `@theme`, not roof's tokens
   (plan P3.1 and P3.3 amended locally).
+
+## X visuals pipeline (D-36), 2026-11-24
+- **Owner request:** visuals for an X account in the style of Toolcraft's polar-signals bars. Roof has no social pipeline,
+  so `brand/x/` holds one: native polar-signals PNG exports (wotta cobalt, light and charcoal variants) plus HTML
+  templates rendered to exact sizes by agent-browser (`node brand/x/render.mjs`).
+- **First set:** a 1500×500 header and three 1600×900 posts (launch, shielded vs public, live explorer totals read from the
+  API at render time). No avatar until the logo exists. Nothing is posted.
+- **Limits:** polar-signals has no seed, so the exported PNGs are the record; see `brand/x/README.md`.

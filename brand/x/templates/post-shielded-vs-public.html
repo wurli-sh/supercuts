@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  html, body { width: 1600px; height: 900px; background: var(--night); color: var(--night-fg); }
+  .art { background-image: url("../art/polar-post-night.png"); opacity: 0.55; }
+  .wrap { position: absolute; inset: 0; padding: 72px 88px; display: grid; grid-template-rows: auto 1fr; gap: 40px; }
+  .eyebrow { color: #c8d8fb; }
+  h1 { margin: 8px 0 0; font-size: 72px; line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .panel { border-radius: 24px; padding: 32px 36px; display: grid; gap: 6px; }
+  .shielded { background: var(--night-raised); box-shadow: inset 0 0 0 1px var(--night-line); }
+  .public { background: var(--card); color: var(--ink); box-shadow: var(--shadow-card); }
+  .title { font-size: 30px; font-weight: 700; margin-bottom: 4px; }
+  .note { font-size: 20px; margin-bottom: 14px; }
+  .shielded .note { color: var(--night-muted); }
+  .public .note { color: var(--muted); }
+  .line { display: flex; justify-content: space-between; align-items: center; height: 64px; font-size: 24px; border-top: 1px solid; }
+  .shielded .line { border-color: var(--night-line); }
+  .public .line { border-color: var(--border); }
+  .line span:first-child { opacity: 0.7; }
+  .line .mono { font-size: 24px; display: inline-flex; align-items: center; gap: 10px; }
+  .line img { width: 24px; height: 24px; }
+  .shielded .redaction { width: 140px; color: var(--night-fg); }
+</style></head>
+<body>
+  <div class="art"></div>
+  <div class="wrap">
+    <div><span class="eyebrow">Same deal, two ways</span><h1>What the chain sees</h1></div>
+    <div class="pair">
+      <div class="panel shielded">
+        <div class="title">Shielded</div>
+        <div class="note">What a competitor sees</div>
+        <div class="line"><span>Price</span><span class="redaction"></span></div>
+        <div class="line"><span>Payer</span><span class="redaction"></span></div>
+        <div class="line"><span>Payee</span><span class="redaction"></span></div>
+        <div class="line"><span>On chain</span><span class="mono">commitment + nullifier</span></div>
+      </div>
+      <div class="panel public">
+        <div class="title">Public</div>
+        <div class="note">What anyone reads</div>
+        <div class="line"><span>Price</span><span class="mono">37.00 <img src="../../../web/public/icons/usdc.svg" alt=""></span></div>
+        <div class="line"><span>Payer</span><span class="mono">0x262d…249B</span></div>
+        <div class="line"><span>Payee</span><span class="mono">0x5f7a…53Cd</span></div>
+        <div class="line"><span>On chain</span><span class="mono">settlement record</span></div>
+      </div>
+    </div>
+  </div>
+</body></html>

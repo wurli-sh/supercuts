@@ -1,0 +1,19 @@
+/* Shared by every X template. wotta tokens (D-35), Onest + Geist Mono from web/public/fonts, no logo. */
+@font-face { font-family: "Onest"; src: url("../../../web/public/fonts/Onest-VF.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../../web/public/fonts/GeistMono-VF.woff2") format("woff2"); font-weight: 100 900; }
+:root {
+  --brand: #2c5cc5; --brand-soft: #e7eeff; --brand-ink: #203d79; --brand-mist: #f3f6ff;
+  --ink: #191c22; --muted: #586273; --border: #dce1e8; --card: #ffffff; --bg: #f6f7f9;
+  --charcoal: #171a20; --night: #121419; --night-raised: #1c1f26; --night-line: #292d35; --night-fg: #f7f8fa; --night-muted: #a3abb8;
+  --shadow-soft: inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(0 0 0 / 0.04), inset 0 0 0 1px oklch(0 0 0 / 0.03), 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-card: 0 1px 2px oklch(0.2 0.02 260 / 0.05), 0 8px 20px oklch(0.2 0.02 260 / 0.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; font-family: "Onest", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.mono { font-family: "Geist Mono", monospace; }
+.eyebrow { font-family: "Geist Mono", monospace; font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); }
+.card { position: relative; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-card), 0 30px 80px oklch(0.39 0.15 260 / 0.18); }
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 20px; font-weight: 500; box-shadow: var(--shadow-soft); white-space: nowrap; }
+.chip img { width: 26px; height: 26px; }
+.redaction { display: inline-block; height: 0.8em; border-radius: 4px; background: currentColor; opacity: 0.25; vertical-align: -0.05em; }
