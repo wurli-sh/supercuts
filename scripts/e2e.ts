@@ -30,15 +30,8 @@ const time = async <T>(k: string, fn: () => Promise<T>) => { const t0 = Date.now
 const str = (v: unknown) => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
 
 if (network !== "local") {
-  // The remote scenarios need the owner's H-steps (HSP allowlisting, funded wallets, deployed services). Report exactly
-  // what is missing instead of guessing (plan §0 rule 1).
-  const need: Record<string, string[]> = {
-    "hsk-testnet": ["config/deployments/hsk-testnet.json (present)", "deployed relayer + sellers (P2.7, H-4) reachable: RELAYER_URL, SELLERS_URL", "buyer wallets funded with the mock token (mint by deployer)"],
-    "hsp-testnet": ["U-1 resolved: hsp-testnet asset from get_chain_config", "HSP allowlist (H-1), WARP off", "payer funded (H-3)", "config/deployments/hsp-testnet.json"],
-    "hsk-mainnet": ["config/deployments/hsk-mainnet.json (H-0 + G1)", "buyer wallets funded with USDC.e (H-3)", "e2e:hsk-testnet evidence"],
-  };
-  console.log(JSON.stringify({ ok: false, network, error: "not runnable from this machine yet", prerequisites: need[network] ?? ["unknown network"] }, null, 2));
-  process.exit(1);
+  // remote networks: same scenario on the real chain (scripts/e2e-remote.ts reads argv and exits itself)
+  await import("./e2e-remote.ts");
 }
 
 async function ensureInfra() {

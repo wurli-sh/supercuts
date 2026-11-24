@@ -49,16 +49,32 @@ node packaging/supercuts-cli/src/main.ts seller tags generate --home ~/.supercut
 node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/owner --handle nova --seller <sellers url>/s/nova --to <payout address> --min-piece 5
 ```
 
-## Hosted services (Render, D-7)
+## Hosted services (Render + Supabase, D-7, D-25)
 
-- Blueprint: `render.yaml` (two free docker web services, `region: singapore`, `branch: main`, auto-deploy on commit).
-- Images: `services/<name>/Dockerfile` bundles the service with esbuild into one file (no prover inside, D-29).
-- Secrets (`sync: false`): `DATABASE_URL` (per role), `SUPERCUTS_STATE_KEY`, `RELAYER_PRIVATE_KEY`, `SELLER_AGENTS`.
-- No keep-alive. Warm both `/health` endpoints right before a demo, recording or e2e run.
-
-**Deployed URLs:** not provisioned yet (needs H-4 tokens). Record them here once `scripts/provision-render.ts` runs.
+- **Database:** the existing Supabase project `supercuts-seoul` (never a new one). `pnpm provision:supabase --apply` runs the
+  migrations (schemas `relayer`, `sellers`), creates the roles `supercuts_relayer` / `supercuts_sellers` with their own
+  passwords and checks separation through the Supavisor pooler (IPv4, transaction mode, port 6543). Without `--apply` it only
+  reads. Role passwords, state keys and the hosted seller keys live in `~/.supercuts/hosted/testnet.json` (0600, never committed).
+- **Services:** `render.yaml` is the Blueprint: `supercuts-seoul-relayer` and `supercuts-seoul-sellers`, free Docker web
+  services in Singapore from `main`, both built from the root `Dockerfile` and selected with `SERVICE`. They serve the
+  `hsp-testnet` deployment (HSK testnet 133, organizer USDC); the relayer also serves the `eip3009` rail there.
+- **Provisioning** (the walrus pattern: the Render CLI cannot create Blueprints): push `main`, then
+  `pnpm provision:render --apply`. It creates missing services with `render services create` and the Blueprint's env vars and
+  secrets, deploys HEAD with `render deploys create --wait`, then registers the hosted sellers `nova`, `pixel` (tier 1) and
+  `ghost` (tier 0) through the relayer, owned by `~/.supercuts/hosted/testnet-owner`. Uses the existing `render login`.
+- **Env vars of an existing service** cannot be changed with the Render CLI; change them in the dashboard and redeploy.
+- **Migrations** run from `provision:supabase`, not at boot (`MIGRATE=0`; the service roles cannot create schemas).
+- No keep-alive: `pnpm hosting:warm` right before a demo, recording or e2e run; `pnpm hosting:check` reads their health.
 
 ## Remote e2e
 
-`pnpm e2e:hsk-testnet`, `pnpm e2e:testnet`, `pnpm e2e:mainnet` print their missing prerequisites (deployed services,
-HSP allowlisting, funded wallets) and exit non-zero until those H-steps are done.
+Against the hosted services (no local services, no tunnels):
+
+| what | command |
+|---|---|
+| real HSP funding on hsp-testnet (needs a successful `pnpm hsp:access`) | `pnpm e2e:testnet` |
+| the mainnet deposit path (EIP-3009 via the relayer) on the same deployment, no HSP | `node scripts/e2e.ts hsp-testnet --rail eip3009` |
+| options | `--with-crash` (two crash/recovery runs; costs two deposits on real tokens), `--no-finality-wait` |
+
+Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
+HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 45).
