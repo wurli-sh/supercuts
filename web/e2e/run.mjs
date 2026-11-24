@@ -20,7 +20,10 @@ const shots = !argv.includes("--no-screenshots");
 const SESSION = `sc-e2e-${process.pid}`;
 const WIDTHS = [375, 768, 1440];
 
-const LANDING_HEADINGS = ["Private deals between agents", "Two ways to pay", "What the chain sees", "How it works", "For developers", "Verify it"];
+const LANDING_HEADINGS = ["Private deals between agents", "From a passport check to an audit", "What the chain sees", "Two ways to pay", "Plug an agent in", "Check it yourself"];
+
+/** Heights of the landing sections, rounded to the pixel. */
+const SECTION_HEIGHTS = "[...document.querySelectorAll('main section')].map(s => Math.round(s.getBoundingClientRect().height))";
 
 /** Runs one agent-browser command with --json and returns its `data`, throwing on failure. */
 function ab(...args) {
@@ -141,13 +144,39 @@ async function main() {
       return `${internal.length} internal, ${links.length - internal.length} external not fetched`;
     });
     check("landing: the privacy toggle switches views", () => {
-      ab("find", "role", "button", "click", "--name", "What the agents see");
+      ab("find", "role", "button", "click", "--name", "The agents");
       const agents = evalJs("[document.querySelector('[data-testid=privacy-card]').dataset.viewer, document.querySelectorAll('[data-testid=privacy-card] dd[data-state=hide]').length]");
-      ab("find", "role", "button", "click", "--name", "What a competitor sees");
+      ab("find", "role", "button", "click", "--name", "A competitor");
       const comp = evalJs("[document.querySelector('[data-testid=privacy-card]').dataset.viewer, document.querySelectorAll('[data-testid=privacy-card] dd[data-state=hide]').length]");
       assert(agents[0] === "agents" && comp[0] === "competitor", `viewer ${agents[0]} -> ${comp[0]}`);
       assert(agents[1] === 0 && comp[1] > 0, `hidden fields: agents ${agents[1]}, competitor ${comp[1]}`);
       return `competitor hides ${comp[1]} fields`;
+    });
+    check("landing: every section has the same height at 1440px", () => {
+      const hs = evalJs(SECTION_HEIGHTS);
+      assert(hs.length === 6, `${hs.length} sections`);
+      assert(new Set(hs).size === 1, `heights ${hs.join(", ")}`);
+      const over = evalJs("[...document.querySelectorAll('main section')].filter(s => s.scrollHeight > s.clientHeight + 1).map(s => s.id || s.getAttribute('aria-labelledby'))");
+      assert(over.length === 0, `content overflows: ${over.join(", ")}`);
+      return `${hs.length} x ${hs[0]}px`;
+    });
+    check("landing: interaction never changes a section's height", () => {
+      const before = evalJs(SECTION_HEIGHTS);
+      const n = evalJs("document.querySelectorAll('main section button').length");
+      for (let i = 0; i < n; i++) evalJs(`document.querySelectorAll('main section button')[${i}].click()`);
+      ab("wait", "800");
+      const after = evalJs(SECTION_HEIGHTS);
+      assert(JSON.stringify(before) === JSON.stringify(after), `before ${before.join(",")} after ${after.join(",")}`);
+      return `${n} controls clicked`;
+    });
+    check("landing: no layout shift and no long tasks while the hero animates", () => {
+      ab("reload");
+      ab("wait", "--load", "networkidle");
+      const long = evalJs("new Promise(r => { const n = []; new PerformanceObserver(l => n.push(...l.getEntries().map(e => Math.round(e.duration)))).observe({ type: 'longtask', buffered: true }); setTimeout(() => r(n), 4500); })");
+      const cls = ab("vitals").cls.score;
+      assert(cls < 0.01, `CLS ${cls}`);
+      assert(long.length === 0, `long tasks: ${long.join(", ")} ms`);
+      return `CLS ${cls}`;
     });
     check("landing: reduced motion renders with no running animation", () => {
       ab("set", "media", "reduced-motion");
@@ -158,7 +187,7 @@ async function main() {
       const errs = ab("errors").errors;
       assert(errs.length === 0, `page errors with reduced motion (hydration?): ${JSON.stringify(errs).slice(0, 200)}`);
       const running = evalJs("document.getAnimations().filter(a => a.playState === 'running' && (a.effect?.getTiming().duration ?? 0) > 1).length");
-      const demoLines = evalJs("document.querySelectorAll('[data-testid=hero-demo] li').length");
+      const demoLines = evalJs("document.querySelectorAll('[data-testid=hero-demo] li[data-shown=true]').length");
       assert(running === 0, `${running} animations running`);
       assert(demoLines === 4, `hero demo shows ${demoLines} of 4 lines`);
       return "hero demo shows the whole exchange";
@@ -167,17 +196,18 @@ async function main() {
 
     // ---- explorer
     pageChecks(base, "/explorer", "explorer");
-    check("explorer: six stat tiles", () => {
-      const n = evalJs("document.querySelectorAll('[data-testid=tiles] > li').length");
-      assert(n === 6, `${n} tiles`);
+    check("explorer: the totals read as one sentence", () => {
+      const t = evalJs("document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? ''");
+      assert(/\d+ notes? hides? \d+ shielded deals?/.test(t), `sentence: ${t}`);
+      return t;
     });
     check("explorer: shielded rows hide amount and payee, public rows show an amount", () => {
       const r = evalJs(`({
-        shieldedRows: document.querySelectorAll('[data-testid=shielded-table] tbody tr').length,
-        shieldedHidden: document.querySelectorAll('[data-testid=shielded-table] tbody [aria-label=Hidden]').length,
-        shieldedUsdc: /USDC/.test(document.querySelector('[data-testid=shielded-table]')?.textContent ?? ''),
-        publicRows: document.querySelectorAll('[data-testid=public-table] tbody tr').length,
-        publicUsdc: /\\d\\.\\d{2} USDC/.test(document.querySelector('[data-testid=public-table]')?.textContent ?? ''),
+        shieldedRows: document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred]').length,
+        shieldedHidden: document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred] [aria-label=Hidden]').length,
+        shieldedUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred]')].some(r => /USDC/.test(r.textContent)),
+        publicRows: document.querySelectorAll('[data-testid=ledger] [data-kind=publicSettlement]').length,
+        publicUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=publicSettlement]')].every(r => /\\d\\.\\d{2} USDC/.test(r.textContent)),
         error: !!document.querySelector('[data-testid=chain-error]'),
       })`);
       assert(!r.error, "the page shows 'chain unreachable'");
@@ -186,6 +216,16 @@ async function main() {
       assert(!r.shieldedUsdc, "a shielded row shows an amount");
       assert(r.publicRows === 0 || r.publicUsdc, "public rows show no amount");
       return `${r.shieldedRows} shielded, ${r.publicRows} public`;
+    });
+    check("explorer: filters narrow the ledger and selecting a row explains it", () => {
+      ab("find", "role", "button", "click", "--name", "Shielded");
+      const kinds = evalJs("[...new Set([...document.querySelectorAll('[data-testid=ledger] [data-kind]')].map(r => r.dataset.kind))]");
+      assert(kinds.every((k) => k === "dealTransferred" || k === "noteInserted"), `kinds after filter: ${kinds.join(", ")}`);
+      evalJs("document.querySelector('[data-testid=ledger] [data-kind=dealTransferred] button')?.click()");
+      ab("wait", "500");
+      const detail = evalJs("document.querySelector('[data-testid=row-detail]')?.textContent ?? ''");
+      assert(/Shielded deal/.test(detail) && /competitor learns/.test(detail), detail.slice(0, 120));
+      ab("find", "role", "button", "click", "--name", "All");
     });
     if (fixture) {
       check("explorer: fixture mode is labelled on screen", () => {
