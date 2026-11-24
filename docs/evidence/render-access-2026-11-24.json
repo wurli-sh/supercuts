@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-11-24T10:01:48.944Z",
+  "command": "render services --output json",
+  "authentication": "verified",
+  "credentialSource": "Render CLI login",
+  "rootEnvApiKeyPresent": false,
+  "workspace": {
+    "id": "tea-d6ll37bh46gs73acsnrg",
+    "name": "wurli-workshop"
+  },
+  "visibleServiceCount": 19,
+  "targetRepo": "https://github.com/wurli-sh/supercuts-seoul",
+  "matchingServiceCount": 0,
+  "relatedServices": [
+    {
+      "id": "srv-dbjq7gajnfac738olong",
+      "name": "supercuts-sellers-testnet",
+      "repo": "https://github.com/wurli-sh/supercuts-walrus",
+      "branch": "main"
+    },
+    {
+      "id": "srv-dbj1m7uc6qcc73b7ltt0",
+      "name": "supercuts-x402-facilitator-testnet",
+      "repo": "https://github.com/wurli-sh/supercuts-walrus",
+      "branch": "main"
+    }
+  ],
+  "ownerReported": "Render GitHub integration granted access to this repository",
+  "unverified": [
+    "GitHub integration repository permission",
+    "Seoul service deployment",
+    "Seoul service health",
+    "write permissions"
+  ],
+  "resourcesChanged": false
+}

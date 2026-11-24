@@ -114,3 +114,20 @@ Authentication and project-list access are verified. Project creation, database 
 and write permissions remain unverified. H-4 remains partial; no other provider token was
 checked. `scripts/provision-supabase.ts` and `pnpm hosting:check` are still planned, not
 implemented. Runtime services will use per-role Postgres `DATABASE_URL` values per D-25.
+
+## Render access (H-4), 2026-11-24
+
+The owner reports granting Render's GitHub integration access to `wurli-sh/supercuts-seoul`.
+The refreshed Render CLI login passed `render services --output json`; the root `.env`
+still has no `RENDER_API_KEY`. CLI authentication works independently of that variable.
+
+All 19 visible services in the active workspace `wurli-workshop` were inspected. None
+points to `wurli-sh/supercuts-seoul`. The existing `supercuts-sellers-testnet` and
+`supercuts-x402-facilitator-testnet` services both point to `wurli-sh/supercuts-walrus`
+on `main`. They are not evidence of a Seoul deployment and must not be repointed as
+part of access verification.
+
+Evidence: [Render access check](evidence/render-access-2026-11-24.json). Repository
+permission, Seoul deployment and health, and write permissions remain unverified.
+No Render resources were changed. H-4 remains partial; use the CLI login for subsequent
+read-only checks and verify H-0/H-4 requirements before provisioning.
