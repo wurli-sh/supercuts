@@ -229,3 +229,24 @@ first payment.
 - **Supabase:** the one accessible project is named `supercuts-seoul` (status `ACTIVE_HEALTHY`, region `ap-southeast-2`).
   Provisioning must reuse it, not create a second project. Render still has no service from this repo; the two `supercuts-*`
   services there belong to `supercuts-walrus` and are reported as lookalikes, never used.
+
+## Hosting and remote e2e (2026-11-24, late)
+- **hsp-testnet is deployed on HSK testnet 133 on the organizer USDC** (`config/deployments/hsp-testnet.json`, pool
+  `0xB8C02B8E2a3Dc50FC6a9ff56f666D564d5782275`; `check-deployment` 31/31). The mock-token `hsk-testnet` set stays the Phase 1
+  smoke deployment.
+- **Database:** the existing Supabase project `supercuts-seoul` (ap-southeast-2, Postgres 17), finalized by
+  `pnpm provision:supabase --apply` through the Management API: the same `migrateHosted` as Docker, role passwords in
+  `~/.supercuts/hosted/testnet.json`, separation checked through the Supavisor pooler (IPv4, transaction mode, 6543).
+  Services run with `MIGRATE=0`. Evidence: `docs/evidence/supabase-provision-2026-11-24.json`.
+- **Render, the walrus pattern:** `render.yaml` is the Blueprint, and `pnpm provision:render --apply` creates the same
+  services with the Render CLI (which cannot create Blueprints or set a Dockerfile path), deploys HEAD and registers the
+  hosted sellers. Hence **one root `Dockerfile`** building both bundles, selected at runtime with `SERVICE`; the per-service
+  Dockerfiles are gone. Names `supercuts-seoul-relayer` / `supercuts-seoul-sellers`: walrus already owns
+  `supercuts-sellers-testnet`. No API key: the existing `render login`.
+- **One hosted pair, one deployment.** The services serve `hsp-testnet`. The mainnet deposit path (EIP-3009 through the
+  relayer) is rehearsed on that same deployment with `node scripts/e2e.ts hsp-testnet --rail eip3009`, so the separate
+  mock-token `e2e:hsk-testnet` (which would need its own services and schemas) is replaced by that run. Mainnet will need its
+  own pair and its own schemas or project (open).
+- **Remote e2e runs only against the hosted services.** The passport accepts only `https://` seller endpoints off 31337, and
+  the owner chose Render over a tunnel. Real-token runs use small amounts funded by the HSP payer and send the withdraw payout
+  back to it; the reorg rehearsal stays local-only (needs anvil).
