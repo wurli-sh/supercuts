@@ -14,3 +14,4 @@ broadcast/
 /contracts/evm/lib/
 coverage/
 .vercel
+!/brand/x/out/
