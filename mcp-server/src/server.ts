@@ -63,8 +63,14 @@ export function createMcpServer(role: Role, agent: Agent, extra: { seller?: Sell
       wrap(async ({ dealId: id, amount: a }) => { const st = await b.counterOffer(id, parseUnits(a)); return out(`deal ${id}: ${st.state}`, st); }));
     s.registerTool("accept_offer", { description: "Accept the seller's counter; both sides sign the agreement.", inputSchema: { dealId } },
       wrap(async ({ dealId: id }) => { const st = await b.acceptOffer(id); return out(`deal ${id}: ${st.state}`, st); }));
-    s.registerTool("approve_payment", { description: "Owner approval for a deal over the policy's per-deal or daily limit.", inputSchema: { dealId } },
-      wrap(async ({ dealId: id }) => { const st = await b.approvePayment(id); return out(`deal ${id}: ${st.state}`, st); }));
+    s.registerTool("approve_payment", { description: "Owner approval for a deal over the policy's per-deal or daily limit. Only works when the owner pre-authorized MCP approvals; otherwise the owner runs `supercuts deal approve <dealId>`.", inputSchema: { dealId } },
+      wrap(async ({ dealId: id }) => {
+        // the agent must not lift its owner's limits by itself: MCP approval needs an explicit owner pre-authorization
+        // (SUPERCUTS_MCP_APPROVALS=owner-preauthorized, set by the owner or a scripted test owner, plan §0 rule 4)
+        if (process.env.SUPERCUTS_MCP_APPROVALS !== "owner-preauthorized") throw new Error("owner approval required: the owner runs `supercuts deal approve <dealId>`");
+        const st = await b.approvePayment(id);
+        return out(`deal ${id}: ${st.state}`, st);
+      }));
     s.registerTool("settle_deal", { description: "Pay an agreed deal (shielded transfer or public payment) and wait for delivery. Never call twice for a pending deal: use deal_status.", inputSchema: { dealId } },
       wrap(async ({ dealId: id }) => {
         const pending = (await ctx.store.listOps()).filter((o) => o.dealId === id);

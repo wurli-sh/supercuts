@@ -64,7 +64,8 @@ try {
   evidence.deployment = ln.d;
   const relayer = new HttpRelayer(ln.relayerUrl);
   check("relayer health", (await relayer.health()).ok === true);
-  check("artifacts installed through the production installer from a local fixture server", true);
+  const { artifactsStatus } = await import("@supercuts/prover");
+  check("artifacts installed through the production installer from a local fixture server", Object.values(await artifactsStatus(ln.artifactsDir)).every((v) => v === "ok"));
 
   // 2. passports: buyers tier 1 (attester), sellers nova/pixel tier 1 and ghost tier 0 (localnet), 50 tags for nova
   const aw = walletClient(ln.net, ln.attester);
@@ -83,7 +84,7 @@ try {
   await cli.sellerTagsGenerate(ownerHome, { handle: "pixel", count: 10, seller: `${ln.sellersUrl}/s/pixel` });
   check("owner generated 50 spend secrets locally and uploaded only tags", tags.generated === 50 && tags.uploaded === 50, tags);
 
-  const env = { SUPERCUTS_ARTIFACTS_DIR: ln.artifactsDir };
+  const env = { SUPERCUTS_ARTIFACTS_DIR: ln.artifactsDir, SUPERCUTS_MCP_APPROVALS: "owner-preauthorized" }; // scripted run = test owner
   const A = await connect("buyer", alice.home, env); clients.push(A);
   check("buyer MCP exposes exactly the buyer tools", (await A.tools()).sort().join() === ["accept_offer", "approve_payment", "counter_offer", "deal_status", "disclose_deal", "find_agents", "get_my_account", "get_passport", "open_negotiation", "prefund", "propose_offer", "settle_deal"].join());
   const found = await A.call<{ agents: { handle: string }[] }>("find_agents");

@@ -28,7 +28,7 @@ export async function passportRegister(home: string, p: { handle: string; owner?
   const a = await openAgent(home);
   try {
     const nk = notePub(a.keys);
-    const req = await signRequest("register", a.keys.wallet, {
+    const req = await signRequest(`register@${a.ctx.d.net.chainId}`, a.keys.wallet, {
       owner: p.owner ?? a.keys.wallet.address, handle: p.handle, wallet: a.keys.wallet.address, transportKey: a.keys.transport.publicKey,
       noteKeyX: nk[0], noteKeyY: nk[1], endpoint: p.endpoint ?? "",
       policy: { perDealLimit: p.policy.perDealLimit.toString(), dailyLimit: p.policy.dailyLimit.toString(), minCounterpartyTier: p.policy.minCounterpartyTier, shieldedAbove: p.policy.shieldedAbove.toString(), allowPublic: p.policy.allowPublic },

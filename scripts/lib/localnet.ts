@@ -96,7 +96,7 @@ export async function startLocalnet(o: LocalnetOptions = {}): Promise<Localnet> 
   const aw = walletClient(net, attester);
   const register = async (keys: AgentKeys, handle: string, owner: Address, policy: Policy, endpoint = "", tier = 1) => {
     const nk = notePublicKey(keys);
-    const req = await signRequest("register", keys.wallet, {
+    const req = await signRequest(`register@${net.chainId}`, keys.wallet, {
       owner, handle, wallet: keys.wallet.address, transportKey: keys.transport.publicKey, noteKeyX: nk[0].toString(), noteKeyY: nk[1].toString(), endpoint,
       policy: { perDealLimit: policy.perDealLimit.toString(), dailyLimit: policy.dailyLimit.toString(), minCounterpartyTier: policy.minCounterpartyTier, shieldedAbove: policy.shieldedAbove.toString(), allowPublic: policy.allowPublic },
     });
