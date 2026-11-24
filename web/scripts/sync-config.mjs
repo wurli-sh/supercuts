@@ -11,10 +11,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
 const out = resolve(here, "../lib/generated/config.ts");
 
-/** Networks the public site may show. hsk-testnet is the mock-token smoke deployment and is not shown. */
-const SHOWN = ["hsk-mainnet", "hsp-testnet", ...(process.env.SC_INCLUDE_LOCAL === "1" ? ["local"] : [])];
+/** Networks the public site may show, in order. hsk-testnet is the mock-token smoke deployment, labelled as such. */
+const SHOWN = ["hsk-mainnet", "hsp-testnet", "hsk-testnet", ...(process.env.SC_INCLUDE_LOCAL === "1" ? ["local"] : [])];
 
-const LABELS = { "hsk-mainnet": "HSK mainnet", "hsp-testnet": "Testnet (chain 133)", local: "Local anvil" };
+const LABELS = { "hsk-mainnet": "HSK mainnet", "hsp-testnet": "Testnet (chain 133)", "hsk-testnet": "Testnet smoke run (mock USDC)", local: "Local anvil" };
 
 /** Hosted services shown on the explorer's health strip (docs/runbook.md, Hosted services). */
 const SERVICES = [
