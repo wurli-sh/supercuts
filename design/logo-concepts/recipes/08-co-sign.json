@@ -1,0 +1,83 @@
+{
+  "name": "Supercuts",
+  "title": "Co-sign",
+  "idea": "Two signatures make one compact, interlocking settlement mark.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          3,
+          4
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          14,
+          29
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          29,
+          40
+        ],
+        [
+          3,
+          40
+        ]
+      ]
+    },
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          19,
+          8
+        ],
+        [
+          45,
+          8
+        ],
+        [
+          45,
+          44
+        ],
+        [
+          34,
+          44
+        ],
+        [
+          34,
+          19
+        ],
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Plus Jakarta Sans",
+    "weight": 750,
+    "tracking": -50
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "name": "Supercuts",
+  "title": "Counterpart",
+  "idea": "Two complementary pieces meet without exposing their connection.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          3,
+          5
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          16
+        ],
+        [
+          33,
+          16
+        ],
+        [
+          33,
+          25
+        ],
+        [
+          22,
+          25
+        ],
+        [
+          22,
+          43
+        ],
+        [
+          3,
+          43
+        ]
+      ]
+    },
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          45,
+          5
+        ],
+        [
+          27,
+          5
+        ],
+        [
+          27,
+          11
+        ],
+        [
+          38,
+          11
+        ],
+        [
+          38,
+          30
+        ],
+        [
+          27,
+          30
+        ],
+        [
+          27,
+          43
+        ],
+        [
+          45,
+          43
+        ]
+      ]
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Manrope",
+    "weight": 800,
+    "tracking": -45
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}

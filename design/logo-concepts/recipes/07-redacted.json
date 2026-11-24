@@ -1,0 +1,68 @@
+{
+  "name": "Supercuts",
+  "title": "Redacted",
+  "idea": "Three redaction bars conceal terms while a single cut carries the deal.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "rect",
+      "x": 3,
+      "y": 4,
+      "w": 42,
+      "h": 10
+    },
+    {
+      "shape": "rect",
+      "x": 3,
+      "y": 19,
+      "w": 34,
+      "h": 10
+    },
+    {
+      "shape": "rect",
+      "x": 3,
+      "y": 34,
+      "w": 42,
+      "h": 10
+    },
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          28,
+          -2
+        ],
+        [
+          36,
+          -2
+        ],
+        [
+          20,
+          50
+        ],
+        [
+          12,
+          50
+        ]
+      ],
+      "op": "cut"
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Archivo",
+    "weight": 800,
+    "tracking": -25
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Supercuts",
+  "title": "Cut Through",
+  "idea": "A forward-moving block is sliced into three private settlement lanes.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          3,
+          4
+        ],
+        [
+          29,
+          4
+        ],
+        [
+          45,
+          24
+        ],
+        [
+          29,
+          44
+        ],
+        [
+          3,
+          44
+        ],
+        [
+          19,
+          24
+        ]
+      ]
+    },
+    {
+      "shape": "rect",
+      "x": -3,
+      "y": 16,
+      "w": 54,
+      "h": 6,
+      "op": "cut"
+    },
+    {
+      "shape": "rect",
+      "x": -3,
+      "y": 28,
+      "w": 54,
+      "h": 6,
+      "op": "cut"
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Syne",
+    "weight": 800,
+    "tracking": -35
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}

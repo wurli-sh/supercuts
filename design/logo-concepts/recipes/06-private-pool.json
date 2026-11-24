@@ -1,0 +1,47 @@
+{
+  "name": "Supercuts",
+  "title": "Private Pool",
+  "idea": "A heavy ring separates the public edge from a private centre.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "ring",
+      "cx": 24,
+      "cy": 24,
+      "r": 21,
+      "width": 10
+    },
+    {
+      "shape": "rect",
+      "x": -1,
+      "y": 20,
+      "w": 50,
+      "h": 8,
+      "op": "cut"
+    },
+    {
+      "shape": "rect",
+      "x": 19,
+      "y": 19,
+      "w": 10,
+      "h": 10
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Urbanist",
+    "weight": 750,
+    "tracking": -25
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}

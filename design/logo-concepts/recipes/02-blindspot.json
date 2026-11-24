@@ -1,0 +1,53 @@
+{
+  "name": "Supercuts",
+  "title": "Blindspot",
+  "idea": "A solid settlement disc disappears behind one decisive cut.",
+  "grid": 48,
+  "mark": [
+    {
+      "shape": "circle",
+      "cx": 24,
+      "cy": 24,
+      "r": 21
+    },
+    {
+      "shape": "polygon",
+      "points": [
+        [
+          -5,
+          39
+        ],
+        [
+          49,
+          -3
+        ],
+        [
+          55,
+          4
+        ],
+        [
+          1,
+          46
+        ]
+      ],
+      "op": "cut"
+    }
+  ],
+  "wordmark": {
+    "text": "supercuts",
+    "font": "Sora",
+    "weight": 650,
+    "tracking": -55
+  },
+  "lockup": {
+    "mark_scale": 1.5,
+    "gap": 0.65
+  },
+  "palette": {
+    "ink": "#0C0F10",
+    "paper": "#FFFFFF",
+    "accent": "#9B4D29",
+    "neutral": "#6D7478",
+    "tint": "#F6E9E1"
+  }
+}
