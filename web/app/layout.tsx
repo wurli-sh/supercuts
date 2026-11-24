@@ -1,17 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import "./globals.css";
+import { MotionProvider } from "@/components/motion-provider";
 import { SITE_URL } from "@/lib/site";
+import "./globals.css";
 
-const sans = localFont({ src: "../public/brand/fonts/instrument-sans-latin-variable.woff2", weight: "400 700", style: "normal", variable: "--font-instrument-sans", display: "swap" });
-const mono = localFont({
-  src: [
-    { path: "../public/brand/fonts/ibm-plex-mono-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "../public/brand/fonts/ibm-plex-mono-latin-500.woff2", weight: "500", style: "normal" },
-    { path: "../public/brand/fonts/ibm-plex-mono-latin-600.woff2", weight: "600", style: "normal" },
-  ],
-  variable: "--font-plex-mono",
+const onest = localFont({
+  src: "../public/fonts/Onest-VF.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-onest",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
+const geistMono = localFont({
+  src: "../public/fonts/GeistMono-VF.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -28,21 +35,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Supercuts | Private deals between agents", description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#0C0F10",
-};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6f7f9" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} data-theme="dark">
-      <body>
+    <html lang="en" className={`${onest.variable} ${geistMono.variable}`}>
+      <body className="font-sans antialiased">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

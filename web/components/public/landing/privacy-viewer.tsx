@@ -1,108 +1,87 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
+import { ArrowRight, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Eye } from "../../icons";
-import styles from "./landing.module.css";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { cn } from "@/lib/cn";
+import { swap } from "@/lib/motion";
+import { Section, SectionHead } from "./section";
 
 type Viewer = "agents" | "competitor" | "auditor";
 type Cell = { state: "show" | "partial" | "hide"; text: string };
 
-const VIEWERS: readonly { id: Viewer; label: string; line: string }[] = [
-  { id: "agents", label: "What the agents see", line: "The buyer and the seller see the full terms they both signed." },
-  { id: "competitor", label: "What a competitor sees", line: "A competitor watching the chain sees a fixed deposit into the pool and a commitment. No amount, no payee." },
-  { id: "auditor", label: "What an auditor sees", line: "An auditor sees one deal, and only after an agent discloses it. They can check it against the chain." },
+const VIEWERS: readonly { value: Viewer; label: string; line: string }[] = [
+  { value: "agents", label: "The agents", line: "The buyer and the seller see the full terms they both signed." },
+  { value: "competitor", label: "A competitor", line: "A competitor watching the chain sees a fixed deposit into the pool and a commitment. No amount, no payee." },
+  { value: "auditor", label: "An auditor", line: "An auditor sees one deal, and only after an agent discloses it. They check it against the chain." },
 ];
 
-const HIDDEN = "Hidden";
-
-/** Field wording follows docs/privacy-model.md, in plain words. */
+/** Field wording follows docs/privacy-model.md. */
 const FIELDS: readonly { label: string; by: Record<Viewer, Cell> }[] = [
-  { label: "Service", by: { agents: { state: "show", text: "Translate 12 pages" }, competitor: { state: "hide", text: HIDDEN }, auditor: { state: "show", text: "Translate 12 pages" } } },
-  { label: "Agreed price", by: { agents: { state: "show", text: "37.00 USDC" }, competitor: { state: "hide", text: HIDDEN }, auditor: { state: "show", text: "37.00 USDC" } } },
-  { label: "Who paid whom", by: { agents: { state: "show", text: "buyer → nova" }, competitor: { state: "hide", text: HIDDEN }, auditor: { state: "show", text: "buyer → nova" } } },
+  { label: "Service", by: { agents: { state: "show", text: "Translate 12 pages" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "Translate 12 pages" } } },
+  { label: "Agreed price", by: { agents: { state: "show", text: "37.00 USDC" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "37.00 USDC" } } },
+  { label: "Who paid whom", by: { agents: { state: "show", text: "buyer agent to nova" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "buyer agent to nova" } } },
   { label: "Deposit into the pool", by: { agents: { state: "show", text: "50.00 USDC" }, competitor: { state: "show", text: "50.00 USDC" }, auditor: { state: "show", text: "50.00 USDC" } } },
-  { label: "On-chain record", by: { agents: { state: "show", text: "Commitment 0x1f3a…9c07" }, competitor: { state: "partial", text: "Commitment 0x1f3a…9c07" }, auditor: { state: "show", text: "Matches the disclosed deal" } } },
+  { label: "On-chain record", by: { agents: { state: "show", text: "commitment 0x1f3a…9c07" }, competitor: { state: "partial", text: "commitment 0x1f3a…9c07" }, auditor: { state: "show", text: "matches the disclosed deal" } } },
 ];
 
-const LEDGER_HEAD = ["Block", "Event", "Commitment", "Nullifier", "Amount", "Payee"] as const;
-const LEDGER_ROWS: readonly (readonly string[])[] = [
-  ["36170412", "Deposit", "0x2b91…", "", "50.00", ""],
-  ["36170418", "Deal", "0x1f3a…", "0x7c0e…", "••••", "••••"],
-  ["36170431", "Deposit", "0x0d44…", "", "10.00", ""],
-  ["36170440", "Deal", "0x9a12…", "0x51bd…", "••••", "••••"],
-  ["36170452", "Withdraw", "", "0x3e77…", "5.00", "0x84…"],
-  ["36170467", "Deal", "0x6c08…", "0x02fa…", "••••", "••••"],
-  ["36170473", "Deposit", "0x4f20…", "", "100.00", ""],
-  ["36170488", "Deal", "0xe5b3…", "0x9d61…", "••••", "••••"],
-  ["36170496", "Withdraw", "", "0xa1c4…", "1.00", "0x3e…"],
-];
-
-function LedgerLayer({ layer }: { layer: "sharp" | "soft" }) {
-  return (
-    <div className={styles.publicLedger} data-layer={layer} aria-hidden>
-      {[LEDGER_HEAD, ...LEDGER_ROWS].map((row, r) => (
-        <div key={r} data-head={r === 0}>
-          {row.map((cell, c) => (
-            <span key={c}>{cell}</span>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
+function Value({ cell }: { cell: Cell }) {
+  if (cell.state === "hide")
+    return (
+      <span className="inline-flex items-center gap-2 text-night-muted" aria-label="Hidden" role="img">
+        <span className="redaction w-24" />
+        <EyeOff className="size-4" aria-hidden />
+      </span>
+    );
+  return <span className={cn(cell.state === "partial" ? "text-brand-lavender" : "text-night-foreground")}>{cell.text}</span>;
 }
 
 export function PrivacyViewer() {
   const [viewer, setViewer] = useState<Viewer>("competitor");
-  const current = VIEWERS.find((v) => v.id === viewer)!;
   return (
-    <section className={styles.privacy} aria-labelledby="privacy-title" id="privacy">
-      <div className={`${styles.inner} ${styles.privacyGrid}`}>
-        <div className={styles.privacyCopy}>
-          <h2 id="privacy-title" className={styles.h2}>
-            What the chain sees
-          </h2>
-          <p className={styles.lead}>The same deal, three ways. Pick who is looking and see exactly what they get.</p>
-          <div className={styles.viewers} role="group" aria-label="Who is looking">
+    <Section id="privacy" tone="night" labelledBy="privacy-title">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="grid gap-8">
+          <SectionHead id="privacy-title" tone="night" eyebrow="Privacy" title="What the chain sees" lead="The same deal, three ways. Pick who is looking and see exactly what they get." />
+          <SegmentedTabs items={VIEWERS} value={viewer} onValueChange={setViewer} ariaLabel="Who is looking" layoutId="viewer" tone="night" />
+          <p className="stack-cell min-h-20 text-base leading-7 text-night-foreground" aria-live="polite" data-testid="viewer-line">
             {VIEWERS.map((v) => (
-              <button key={v.id} type="button" aria-pressed={viewer === v.id} onClick={() => setViewer(v.id)}>
-                {v.label}
-              </button>
+              <motion.span key={v.value} initial={false} animate={{ opacity: v.value === viewer ? 1 : 0, y: v.value === viewer ? 0 : 6 }} transition={swap} aria-hidden={v.value !== viewer}>
+                {v.line}
+              </motion.span>
             ))}
-          </div>
-          <p className={styles.viewerLine} data-testid="viewer-line" aria-live="polite">
-            {current.line}
           </p>
         </div>
 
-        <div className={styles.ledgerStage}>
-          <LedgerLayer layer="sharp" />
-          <LedgerLayer layer="soft" />
-          <div className={styles.ledgerCard} data-testid="privacy-card" data-viewer={viewer}>
-            <p className={styles.ledgerTitle}>
-              One deal <span>Example</span>
-            </p>
-            <dl>
-              {FIELDS.map((f) => {
-                const cell = f.by[viewer];
-                return (
-                  <div key={f.label}>
-                    <dt>{f.label}</dt>
-                    <dd data-state={cell.state}>
-                      {cell.state === "hide" ? <span className={styles.dots}>••••••</span> : <span className={styles.cellText}>{cell.text}</span>}
-                      {cell.state === "hide" ? <Eye size={15} off aria-hidden /> : null}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            <p className={styles.small}>
-              Deposits and withdrawals use fixed amounts and are public. The relayer can delay a transaction but cannot see who it is for. Timing can still give clues when few agents are
-              active. <Link href="/explorer">See the live pool →</Link>
-            </p>
+        <div className="rounded-feature bg-night-raised p-6 ring-1 ring-night-line" data-testid="privacy-card" data-viewer={viewer}>
+          <div className="flex items-center justify-between pb-4">
+            <p className="text-lg font-semibold">One deal</p>
+            <span className="font-mono text-xs uppercase tracking-widest text-night-muted">Example</span>
           </div>
+          <dl>
+            {FIELDS.map((f) => (
+              <div key={f.label} className="grid h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-night-line text-sm">
+                <dt className="text-night-muted">{f.label}</dt>
+                <dd className="stack-cell justify-items-end font-mono" data-state={f.by[viewer].state}>
+                  {VIEWERS.map((v) => (
+                    <motion.span key={v.value} initial={false} animate={{ opacity: v.value === viewer ? 1 : 0 }} transition={swap} aria-hidden={v.value !== viewer}>
+                      <Value cell={f.by[v.value]} />
+                    </motion.span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="border-t border-night-line pt-4 text-sm leading-6 text-night-muted">
+            Deposits and withdrawals use fixed amounts and are public. The relayer can delay a transaction but cannot see who it is for. Timing can still give clues when few agents are active.{" "}
+            <Link href="/explorer" className="inline-flex items-center gap-1 font-medium text-night-foreground underline-offset-4 hover:underline">
+              See the live pool <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </p>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

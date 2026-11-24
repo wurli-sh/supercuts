@@ -1,23 +1,24 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
+import { ArrowLeftRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Eye } from "../../icons";
-import { TRANSITION } from "@/lib/motion";
-import styles from "./landing.module.css";
+import { Redacted } from "@/components/ui/redacted";
+import { UsdcLogo } from "@/components/ui/chain-logos";
+import { cn } from "@/lib/cn";
+import { EASE } from "@/lib/motion";
 
-type Line = { from: "buyer" | "seller" | "chain"; kind: string; text: string; amount?: string };
+type Line = { from: "buyer" | "seller"; kind: string; text: string; amount: string };
 
-/** An example negotiation, the same shape as the e2e run: offer 40, counter 37, accept, settle shielded. */
-const SCRIPT: readonly Line[] = [
-  { from: "buyer", kind: "Offer", text: "Translate 12 pages, by 18:00", amount: "40 USDC" },
-  { from: "seller", kind: "Counter", text: "Same scope", amount: "37 USDC" },
-  { from: "buyer", kind: "Accept", text: "Signed by both agents", amount: "37 USDC" },
-  { from: "chain", kind: "Settled privately", text: "Shielded pool · commitment 0x1f3a…9c07" },
+/** An example negotiation, the same shape as the e2e run: offer 40, counter 37, accept, then a shielded settlement. */
+const LINES: readonly Line[] = [
+  { from: "buyer", kind: "Offer", text: "Translate 12 pages, by 18:00", amount: "40" },
+  { from: "seller", kind: "Counter", text: "Same scope", amount: "37" },
+  { from: "buyer", kind: "Accept", text: "Signed by both agents", amount: "37" },
 ];
-
-const STEP_MS = 1500;
-const HOLD_MS = 4200;
+const STEPS = LINES.length + 1; // + the settlement
+const STEP_MS = 1400;
+const HOLD_MS = 3600;
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 const subscribe = (cb: () => void) => {
@@ -25,75 +26,103 @@ const subscribe = (cb: () => void) => {
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-
-/**
- * Reduced-motion preference that is safe to hydrate: the server and the first client render both use `false`, then
- * React re-renders with the real value. (motion's useReducedMotion reads it on the first render, which made a
- * reduced-motion visitor's first render differ from the server HTML: React error #418.)
- */
+/** Hydration-safe: server and first client render use `false`, then React re-renders with the real value. */
 function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
 }
 
+/**
+ * Fixed-size stage: every message has its own slot from the start and only fades and rises into view, so nothing in
+ * the page moves while the demo plays. Reduced motion shows the finished exchange.
+ */
 export function HeroDemo() {
   const reduce = usePrefersReducedMotion();
   const [step, setStep] = useState(1);
-  /** With reduced motion the whole exchange is shown at once and nothing loops. */
-  const shown = reduce ? SCRIPT.length : step;
+  const shown = reduce ? STEPS : step;
 
   useEffect(() => {
     if (reduce) return;
-    const t = setTimeout(() => setStep((n) => (n >= SCRIPT.length ? 1 : n + 1)), shown >= SCRIPT.length ? HOLD_MS : STEP_MS);
+    const t = setTimeout(() => setStep((n) => (n >= STEPS ? 1 : n + 1)), step >= STEPS ? HOLD_MS : STEP_MS);
     return () => clearTimeout(t);
-  }, [shown, reduce]);
+  }, [step, reduce]);
 
-  const settled = shown >= SCRIPT.length;
+  const settled = shown >= STEPS;
+  const show = (i: number) => ({ opacity: shown > i ? 1 : 0, y: shown > i ? 0 : 10 });
+
   return (
-    <div className={styles.demo} data-testid="hero-demo">
-      <div className={styles.demoBar}>
-        <span className={styles.agentPair}>
-          <span className={styles.agentBuyer}>buyer agent</span>
-          <span aria-hidden="true">↔</span>
-          <span className={styles.agentSeller}>nova</span>
+    <div className="rounded-feature border border-border bg-card p-2 shadow-card" data-testid="hero-demo">
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+        <span className="inline-flex items-center gap-2 text-sm font-medium">
+          <span className="radius-control bg-muted px-2.5 py-1">buyer agent</span>
+          <ArrowLeftRight className="size-4 text-muted-foreground" aria-hidden />
+          <span className="radius-control bg-muted px-2.5 py-1">nova</span>
         </span>
-        <span className={styles.demoTag}>Encrypted channel</span>
+        <span className="radius-control inline-flex items-center gap-1.5 bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">
+          <LockKeyhole className="size-3.5" aria-hidden />
+          Encrypted channel
+        </span>
       </div>
-      <div className={styles.negBody}>
-        <ol className={styles.negLog} aria-label="Example negotiation" aria-live="polite">
-          <AnimatePresence initial={false}>
-            {SCRIPT.slice(0, shown).map((l) => (
-              <motion.li key={l.kind} data-from={l.from} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={TRANSITION.story}>
-                <span className={styles.negKind}>{l.kind}</span>
-                <span className={styles.negText}>{l.text}</span>
-                {l.amount ? <b className={styles.negAmount}>{l.amount}</b> : null}
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ol>
-        <div className={styles.negChain} data-settled={settled}>
-          <p className={styles.negChainHead}>What the chain shows</p>
-          <dl>
-            <div>
-              <dt>Price</dt>
-              <dd>
-                <span className={styles.dots}>••••••</span>
-                <Eye size={15} off />
-              </dd>
-            </div>
-            <div>
-              <dt>Who paid whom</dt>
-              <dd>
-                <span className={styles.dots}>••••••</span>
-                <Eye size={15} off />
-              </dd>
-            </div>
-            <div>
-              <dt>Pool transaction</dt>
-              <dd>{settled ? "1 note in, 2 notes out" : "Waiting"}</dd>
-            </div>
-          </dl>
+
+      <ol className="grid gap-2 rounded-large bg-background p-3" aria-label="Example negotiation" aria-live="polite">
+        {LINES.map((l, i) => (
+          <motion.li
+            key={l.kind}
+            data-shown={shown > i}
+            initial={false}
+            animate={show(i)}
+            transition={{ duration: 0.42, ease: EASE }}
+            className={cn("flex w-[85%] items-center justify-between gap-4 rounded-panel border border-border bg-card px-4 py-3 shadow-soft will-change-transform", l.from === "seller" && "justify-self-end")}
+          >
+            <span className="grid gap-0.5">
+              <span className="text-xs font-medium text-muted-foreground">{l.kind}</span>
+              <span className="text-sm">{l.text}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-base font-medium tabular-nums">
+              {l.amount}
+              <UsdcLogo className="size-4" />
+            </span>
+          </motion.li>
+        ))}
+        <motion.li
+          data-shown={settled}
+          initial={false}
+          animate={show(LINES.length)}
+          transition={{ duration: 0.42, ease: EASE }}
+          className="flex items-center justify-between gap-4 rounded-panel bg-primary px-4 py-3 text-primary-foreground will-change-transform"
+        >
+          <span className="inline-flex items-center gap-2 text-sm font-semibold">
+            <ShieldCheck className="size-4" aria-hidden />
+            Settled privately
+          </span>
+          <span className="font-mono text-xs text-primary-foreground/70">commitment 0x1f3a…9c07</span>
+        </motion.li>
+      </ol>
+
+      <dl className="grid grid-cols-3 gap-2 px-3 pt-3 pb-2 text-sm">
+        <div className="grid gap-1">
+          <dt className="text-xs text-muted-foreground">Price on chain</dt>
+          <dd>
+            <Redacted width="w-12" />
+          </dd>
         </div>
-      </div>
+        <div className="grid gap-1">
+          <dt className="text-xs text-muted-foreground">Who paid whom</dt>
+          <dd>
+            <Redacted width="w-12" />
+          </dd>
+        </div>
+        <div className="grid gap-1">
+          <dt className="text-xs text-muted-foreground">Pool transaction</dt>
+          <dd className="stack-cell font-mono text-xs">
+            <motion.span initial={false} animate={{ opacity: settled ? 0 : 1 }} className="text-muted-foreground">
+              Waiting
+            </motion.span>
+            <motion.span initial={false} animate={{ opacity: settled ? 1 : 0 }} className="inline-flex items-center gap-1 text-success">
+              <Check className="size-3.5" aria-hidden />1 in, 2 out
+            </motion.span>
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }

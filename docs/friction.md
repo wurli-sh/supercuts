@@ -2,14 +2,15 @@
 
 Things that are knowingly temporary or that slowed the build down, so they are not forgotten before submission.
 
-## Placeholders to replace (plan P3.2)
+## Placeholders and third-party assets (D-35)
 
-| What | Where | Why it is a placeholder | Replace with |
-|---|---|---|---|
-| Hero and developer-section glow | `web/public/art/glow.webp` | Reused from roof, as the plan allows | A Supercuts image in the same style |
-| `ledger.webp` | `web/public/art/ledger.webp` | Copied from roof, not used by any page yet | Remove, or a Supercuts image |
-| Wordmark | `web/components/public/brand-mark.tsx` | Text in the brand face plus a split dot; no logo chosen yet | The chosen concept from `design/logo-concepts/` |
-| OG image | `web/public/og.png` from `web/scripts/og.html` | Uses the placeholder wordmark | Re-render with `pnpm --filter @supercuts/web og` after the logo is chosen |
+| What | Where | Status |
+|---|---|---|
+| Logo | nav, footer, OG image | No logo and no placeholder: the name is plain text until the logo is chosen. Then re-render `web/public/og.png` (`pnpm --filter @supercuts/web og`) and the X assets in `brand/x/`. |
+| HashKey Chain and USDC logos | `web/public/icons/{hashkey,usdc}.svg` | From GMWalletApp/crypto-icons `assets/networks/branded/hashkey.svg` and `assets/tokens/branded/usdc.svg` (fetched 2026-11-24, plain paths, no scripts). The repo has no LICENSE file; its README states MIT and says the icons are synced from web3icons (MIT). Logos remain their owners' marks. |
+| Fonts | `web/public/fonts/` | Onest VF and Geist Mono VF, each with its OFL licence alongside. |
+
+The roof art (`glow.webp`, `ledger.webp`) and the roof fonts were removed with the restyle.
 
 ## Friction met while building Phase 3
 

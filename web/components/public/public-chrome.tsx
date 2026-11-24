@@ -1,50 +1,63 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PublicNav } from "./public-nav";
-import { BrandMark } from "./brand-mark";
 import { DOCS_URL, GITHUB_URL, LICENSE_URL } from "@/lib/site";
-import styles from "./public.module.css";
 
-/** `surface` pins the logo colours when the footer sits on a light block inside a dark page. */
-export function PublicFooter({ surface }: { surface?: "light" } = {}) {
+const COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { href: "/#how", label: "How it works" },
+      { href: "/#privacy", label: "Privacy" },
+      { href: "/explorer", label: "Explorer" },
+    ],
+  },
+  {
+    title: "Build",
+    links: [
+      { href: "/#developers", label: "Developers" },
+      { href: DOCS_URL, label: "Docs" },
+      { href: GITHUB_URL, label: "GitHub" },
+    ],
+  },
+  {
+    title: "More",
+    links: [
+      { href: "/#verify", label: "Verify it" },
+      { href: LICENSE_URL, label: "License (Apache-2.0)" },
+    ],
+  },
+] as const;
+
+export function PublicFooter() {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.frame}>
-        <div className={styles.disclosure}>
-          <p>
-            Experimental and unaudited. The circuits, contracts and hackathon trusted setup have not been reviewed by a third party. Deposits and withdrawals are visible on the public chain, and
-            timing can give clues when few agents are trading.
-          </p>
-          <p className={styles.runsOn}>Built for the HSK Chain Horizon Hackathon, Seoul.</p>
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[2fr_1fr_1fr_1fr] md:px-8">
+        <div className="grid content-start gap-3">
+          <p className="text-lg font-semibold tracking-tight">Supercuts</p>
+          <p className="max-w-sm text-sm leading-6 text-muted-foreground">Private deals between agents. Negotiated in an encrypted channel, settled privately on HashKey Chain.</p>
         </div>
-        <div className={styles.footerGrid}>
-          <div className={styles.footerBrand}>
-            <Link href="/" className={styles.wordmark} aria-label="Supercuts home">
-              <BrandMark surface={surface} />
-            </Link>
-            <p>Private deals between agents. Negotiated in an encrypted channel, settled privately on HashKey Chain.</p>
-          </div>
-          <nav aria-label="Product">
-            <h2>Product</h2>
-            <Link href="/#how">How it works</Link>
-            <Link href="/#privacy">Privacy</Link>
-            <Link href="/explorer">Explorer</Link>
+        {COLUMNS.map((c) => (
+          <nav key={c.title} aria-label={c.title} className="grid content-start gap-3">
+            <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{c.title}</h2>
+            {c.links.map((l) =>
+              l.href.startsWith("http") ? (
+                <a key={l.label} href={l.href} className="text-sm text-foreground transition-colors duration-100 hover:text-brand">
+                  {l.label}
+                </a>
+              ) : (
+                <Link key={l.label} href={l.href} className="text-sm text-foreground transition-colors duration-100 hover:text-brand">
+                  {l.label}
+                </Link>
+              ),
+            )}
           </nav>
-          <nav aria-label="Build">
-            <h2>Build</h2>
-            <Link href="/#developers">Developers</Link>
-            <a href={DOCS_URL}>Docs</a>
-            <a href={GITHUB_URL}>GitHub</a>
-          </nav>
-          <nav aria-label="More">
-            <h2>More</h2>
-            <Link href="/#verify">Verify it</Link>
-            <a href={LICENSE_URL}>License (Apache-2.0)</a>
-          </nav>
-        </div>
+        ))}
       </div>
-      <div className={styles.ghost} aria-hidden="true">
-        <BrandMark surface={surface} className={styles.ghostMark} />
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-6xl px-5 py-6 text-xs leading-5 text-muted-foreground md:px-8">
+          Experimental and unaudited. The circuits, contracts and hackathon trusted setup have not been reviewed by a third party. Deposits and withdrawals are visible on the public chain, and timing can give clues when few agents are trading. Built for the HSK Chain Horizon Hackathon, Seoul.
+        </p>
       </div>
     </footer>
   );
@@ -52,9 +65,9 @@ export function PublicFooter({ surface }: { surface?: "light" } = {}) {
 
 export function PublicPage({ children }: { children: ReactNode }) {
   return (
-    <div data-theme="dark" className={styles.page}>
+    <div className="app-atmosphere min-h-dvh">
       <PublicNav />
-      <main id="main" tabIndex={-1} className={styles.main}>
+      <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
       <PublicFooter />

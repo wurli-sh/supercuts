@@ -1,6 +1,0 @@
-/* Colours follow roof's brand-mark rules: ink on light, white on dark; the split half is the accent. */
-.mark { display: block; flex: none; height: 26px; width: auto; aspect-ratio: 184 / 40; color: #0c0f10; overflow: visible; }
-:global([data-theme="dark"]) .mark { color: #fff; }
-:global([data-theme="dark"]) .mark[data-surface="light"] { color: #0c0f10; }
-.half { fill: var(--sc-accent); }
-.word { fill: currentColor; font-family: var(--sc-font-ui-stack); font-size: 31px; font-weight: 600; letter-spacing: -0.04em; }

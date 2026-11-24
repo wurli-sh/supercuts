@@ -1,17 +1,25 @@
-import type { Transition } from "motion/react";
+import type { Transition, Variants } from "motion/react";
 
-/** The one easing curve in the product. CSS uses the same curve as --sc-ease. */
-export const EASE = [0.2, 0.8, 0.2, 1] as const;
+/** One easing curve for every entrance: wotta's expo-out. CSS mirrors it as --ease-out-expo. */
+export const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Durations in seconds. CSS mirrors them as --sc-t-*. Prices and risk figures never use any of these. */
-export const DURATION = { press: 0.12, select: 0.18, nav: 0.2, sheet: 0.24, stage: 0.2, story: 0.42 } as const;
+/** Press feedback for buttons and tabs (wotta). Disabled under reduced motion by the callers. */
+export const buttonTap = { scale: 0.99, transition: { duration: 0.08, ease: "easeOut" as const } };
 
-export const TRANSITION = {
-  select: { duration: DURATION.select, ease: EASE },
-  sheet: { duration: DURATION.sheet, ease: EASE },
-  stage: { duration: DURATION.stage, ease: EASE },
-  story: { duration: DURATION.story, ease: EASE },
-} as const satisfies Record<string, Transition>;
+export const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
+};
 
-/** Opacity-only states for short text and panels whose position does not change. */
-export const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } as const;
+export const staggerContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+};
+
+export const scrollViewport = { once: true, amount: 0.25 as const };
+
+export const navSpring: Transition = { type: "spring", stiffness: 360, damping: 36 };
+export const tabSpring: Transition = { type: "spring", stiffness: 420, damping: 32 };
+
+/** State swaps inside a fixed-size stage: opacity and a short rise, never layout. */
+export const swap: Transition = { duration: 0.32, ease: EASE };

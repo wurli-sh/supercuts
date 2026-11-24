@@ -1,20 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
+import { ArrowUpRight, BookOpen, Code2, FileLock2, Radar, ScrollText, ShieldAlert, type LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "../../icons";
-import { PublicFooter } from "../public-chrome";
 import type { Deployment } from "@/lib/generated/config";
+import { cn } from "@/lib/cn";
+import { swap } from "@/lib/motion";
 import { GITHUB_URL } from "@/lib/site";
-import styles from "./landing.module.css";
+import { Section, SectionHead } from "./section";
 
-type Check = { title: string; body: string; href: string | null; external?: boolean };
-
-/** The first answer follows the deployment the site was built with, so it is never ahead of the evidence. */
-const MAINNET_ANSWER = {
-  yes: "The contracts are deployed on HashKey Chain mainnet. The addresses on this page link to them on Blockscout.",
-  no: "Not yet. The contracts and services run on HashKey Chain testnet (chain 133). This page will say so when the mainnet deployment passes its checks.",
-};
+type Check = { title: string; body: string; href: string | null; icon: LucideIcon; mono?: boolean };
 
 const FAQ_REST: readonly { q: string; a: string }[] = [
   { q: "What exactly stays private?", a: "In shielded mode: the price, the payer and the payee. Deposits into the pool and withdrawals out of it are public and use fixed amounts." },
@@ -24,98 +20,102 @@ const FAQ_REST: readonly { q: string; a: string }[] = [
   { q: "Has it been audited?", a: "No. Supercuts is a hackathon build. Don't use it with money you can't lose." },
 ];
 
-/** Verify, ask, start, and the footer: the end of the page in one white block, as on roof. */
+/** The deployment the site was built with decides the first answer, so it is never ahead of the evidence. */
 export function CheckIt({ deployment }: { deployment: Deployment | null }) {
   const [open, setOpen] = useState(0);
-  const FAQ = [{ q: "Is this live on mainnet?", a: deployment?.mainnet ? MAINNET_ANSWER.yes : MAINNET_ANSWER.no }, ...FAQ_REST];
-  const addr = (a: string) => (deployment?.explorer ? `${deployment.explorer}/address/${a}` : null);
   const network = deployment ? deployment.label : "Not deployed";
-  const checks: Check[] = [
-    { title: "Watch the pool live", body: `Counts, deals and settlements on ${network}.`, href: "/explorer" },
-    { title: "Shielded pool contract", body: deployment ? deployment.pool : "Address appears after deployment.", href: deployment ? addr(deployment.pool) : null, external: true },
-    { title: "Passport contract", body: deployment ? deployment.passport : "Address appears after deployment.", href: deployment ? addr(deployment.passport) : null, external: true },
-    { title: "Read the source", body: "Circuits, contracts, services and agents.", href: GITHUB_URL, external: true },
-    { title: "Read the privacy model", body: "What is hidden, what is visible, and from whom.", href: `${GITHUB_URL}/blob/main/docs/privacy-model.md`, external: true },
-    { title: "Read the security notes", body: "Trusted pieces and accepted risks, stated openly.", href: `${GITHUB_URL}/blob/main/docs/security.md`, external: true },
+  const addr = (a: string) => (deployment?.explorer ? `${deployment.explorer}/address/${a}` : null);
+  const faq = [
+    {
+      q: "Is this live on mainnet?",
+      a: deployment?.mainnet
+        ? "The contracts are deployed on HashKey Chain mainnet. The addresses on this page link to them on Blockscout."
+        : "Not yet. The contracts and services run on HashKey Chain testnet (chain 133). This page will say so when the mainnet deployment passes its checks.",
+    },
+    ...FAQ_REST,
   ];
+  const checks: Check[] = [
+    { title: "Watch the pool live", body: `Deals and settlements on ${network}`, href: "/explorer", icon: Radar },
+    { title: "Shielded pool", body: deployment ? deployment.pool : "Address appears after deployment", href: deployment ? addr(deployment.pool) : null, icon: FileLock2, mono: true },
+    { title: "Passport", body: deployment ? deployment.passport : "Address appears after deployment", href: deployment ? addr(deployment.passport) : null, icon: ScrollText, mono: true },
+    { title: "Read the source", body: "Circuits, contracts, services, agents", href: GITHUB_URL, icon: Code2 },
+    { title: "Privacy model", body: "What is hidden, and from whom", href: `${GITHUB_URL}/blob/main/docs/privacy-model.md`, icon: BookOpen },
+    { title: "Security notes", body: "Trusted pieces and accepted risks", href: `${GITHUB_URL}/blob/main/docs/security.md`, icon: ShieldAlert },
+  ];
+
   return (
-    <section className={styles.white} aria-labelledby="verify-title" id="verify">
-      <div className={styles.inner}>
-        <h2 id="verify-title" className={`${styles.h2} ${styles.centerHead}`}>
-          Verify it
-        </h2>
-        <p className={`${styles.small} ${styles.centerHead} ${styles.networkNote}`} data-testid="verify-network">
-          {deployment ? `Contracts on ${network}${deployment.mainnet ? "" : ". Mainnet addresses replace these once deployed."}` : "Contracts are not deployed yet."}
-        </p>
-        <div className={styles.checkGrid}>
-          <nav className={styles.verify} aria-label="Things you can verify">
-            {checks.map((c) =>
-              c.href ? (
-                c.external ? (
-                  <a key={c.title} href={c.href} target="_blank" rel="noreferrer">
-                    <span>
-                      <strong>{c.title}</strong>
-                      <small className={styles.breakAll}>{c.body}</small>
-                    </span>
-                    <ChevronRight size={18} />
-                  </a>
-                ) : (
-                  <Link key={c.title} href="/explorer">
-                    <span>
-                      <strong>{c.title}</strong>
-                      <small>{c.body}</small>
-                    </span>
-                    <ChevronRight size={18} />
-                  </Link>
-                )
-              ) : (
-                <div key={c.title} className={styles.verifyStatic}>
-                  <span>
-                    <strong>{c.title}</strong>
-                    <small className={styles.breakAll}>{c.body}</small>
+    <Section id="verify" labelledBy="verify-title">
+      <div className="grid gap-10">
+        <SectionHead
+          id="verify-title"
+          eyebrow="Verify it"
+          title="Check it yourself"
+          lead={<span data-testid="verify-network">{deployment ? `Contracts on ${network}.${deployment.mainnet ? "" : " Mainnet addresses replace these once deployed."}` : "Contracts are not deployed yet."}</span>}
+        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <nav aria-label="Things you can verify" className="grid content-start gap-2 sm:grid-cols-2">
+            {checks.map((c) => {
+              const Icon = c.icon;
+              const inner = (
+                <>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-input bg-brand-soft text-brand-ink">
+                    <Icon className="size-4" aria-hidden />
                   </span>
-                </div>
-              ),
-            )}
+                  <span className="grid min-w-0 gap-0.5">
+                    <span className="flex items-center gap-1 text-sm font-semibold">
+                      {c.title}
+                      {c.href && c.href.startsWith("http") ? <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden /> : null}
+                    </span>
+                    <span className={cn("line-clamp-2 text-xs text-muted-foreground", c.mono && "font-mono break-all")} title={c.body}>
+                      {c.body}
+                    </span>
+                  </span>
+                </>
+              );
+              const cls = "flex h-20 items-center gap-3 rounded-panel border border-border bg-card px-4 shadow-soft transition-colors duration-100";
+              if (!c.href) return <div key={c.title} className={cls}>{inner}</div>;
+              return c.href.startsWith("http") ? (
+                <a key={c.title} href={c.href} target="_blank" rel="noreferrer" className={cn(cls, "hover:border-border-strong")}>
+                  {inner}
+                </a>
+              ) : (
+                <Link key={c.title} href="/explorer" className={cn(cls, "hover:border-border-strong")}>
+                  {inner}
+                </Link>
+              );
+            })}
           </nav>
-          <div className={styles.faq}>
-            {FAQ.map((f, i) => (
-              <div key={f.q}>
-                <h3>
-                  <button type="button" aria-expanded={open === i} aria-controls={`faq-${i}`} onClick={() => setOpen(open === i ? -1 : i)}>
+
+          <div className="grid gap-4 rounded-feature border border-border bg-card p-3 shadow-card sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+            <ul role="list" className="grid content-start gap-1" aria-label="Questions">
+              {faq.map((f, i) => (
+                <li key={f.q}>
+                  <button
+                    type="button"
+                    aria-pressed={open === i}
+                    aria-controls="faq-answer"
+                    onClick={() => setOpen(i)}
+                    className={cn(
+                      "w-full rounded-input px-3 py-2 text-left text-sm transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      open === i ? "bg-selection font-semibold text-selection-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
                     {f.q}
-                    <ChevronDown size={18} style={{ transform: open === i ? "rotate(180deg)" : undefined }} />
                   </button>
-                </h3>
-                <p id={`faq-${i}`} hidden={open !== i}>
-                  {f.a}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className={styles.finalCta}>
-          <div className={styles.finalCopy}>
-            <h2>Run a private deal yourself</h2>
-            <p>One command starts a local chain, the relayer, two sellers and a buyer agent, and runs every scenario end to end.</p>
-          </div>
-          <div className={styles.finalActions}>
-            <a href={`${GITHUB_URL}#readme`} className={styles.finalButton} target="_blank" rel="noreferrer">
-              Read the docs
-              <span className={styles.finalButtonIcon} aria-hidden="true">
-                <ChevronRight />
-              </span>
-            </a>
-            <Link href="/explorer" className={styles.finalButton}>
-              Open the explorer
-              <span className={styles.finalButtonIcon} aria-hidden="true">
-                <ChevronRight />
-              </span>
-            </Link>
+                </li>
+              ))}
+            </ul>
+            <div id="faq-answer" className="stack-cell rounded-large bg-background p-5" aria-live="polite">
+              {faq.map((f, i) => (
+                <motion.div key={f.q} initial={false} animate={{ opacity: open === i ? 1 : 0, y: open === i ? 0 : 6 }} transition={swap} aria-hidden={open !== i} className="grid content-start gap-2">
+                  <p className="font-semibold">{f.q}</p>
+                  <p className="text-sm leading-6 text-muted-foreground">{f.a}</p>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-      <PublicFooter surface="light" />
-    </section>
+    </Section>
   );
 }

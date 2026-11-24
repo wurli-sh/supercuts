@@ -282,3 +282,15 @@ first payment.
   (`docs/evidence/web-deploy-2026-11-24.json`).
 - **Open:** the repository is private, so the site's GitHub links 404 for visitors until it is made public; the wordmark
   and art are placeholders (`docs/friction.md`).
+
+## Frontend restyle to the wotta system (D-35), 2026-11-24
+- **Owner decision:** the web app moves from roof's look to the wotta system (`/home/probin-sir/Documents/hackathons/wotta/apps/web`):
+  Tailwind v4 (CSS-only `@theme`), wotta's colour palette (cobalt brand, charcoal nav and dark sections, light surfaces),
+  wotta's button (inner highlight + outer shadow, 100 ms colour transitions, 0.99 press), island nav, segmented tabs,
+  skeleton shimmer and how-it-works rail. Fonts are Onest (UI) and Geist Mono (addresses, hashes, amounts, code), both OFL.
+  Icons are lucide-react; chain and token logos come from GMWalletApp/crypto-icons (README: MIT, synced from web3icons).
+- **Kept:** the current border radii, roof's section structure, the data layer and the copy rules.
+- **Theme:** light page with charcoal sections ("what the chain sees", developers). The landing's sections share one
+  fixed height and interactive states never resize them. No logo or placeholder: the name is plain text until a logo exists.
+- **Token check:** `web/scripts/check-tokens.mjs` now compares our colour tokens with wotta's `@theme`, not roof's tokens
+  (plan P3.1 and P3.3 amended locally).

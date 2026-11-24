@@ -41,7 +41,7 @@ export type PoolActivity = { network: string; head: string; fetchedAt: string; f
 
 async function load(d: Deployment): Promise<PoolActivity> {
   const { logs, head } = await readLogs(d);
-  return { network: d.name, head: head.toString(), fetchedAt: new Date().toISOString(), fixture: fixtureMode(), summary: summarize(decodeActivity(logs)) };
+  return { network: d.name, head: head.toString(), fetchedAt: new Date().toISOString(), fixture: fixtureMode(), summary: summarize(decodeActivity(logs), { feedSize: 200 }) };
 }
 
 /** JSON-safe: bigints become strings. Used both for the cache and the API route. */
