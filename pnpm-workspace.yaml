@@ -6,6 +6,7 @@ packages:
   - mcp-server
   - packaging/*
   - agents
+  - scripts
 allowBuilds:
   blake-hash: false # native hash addon; circomlibjs falls back to JS
   esbuild: true

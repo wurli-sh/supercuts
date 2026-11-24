@@ -71,6 +71,9 @@ importers:
       '@supercuts/evm':
         specifier: workspace:*
         version: link:../sdk/evm
+      '@supercuts/hsp':
+        specifier: workspace:*
+        version: link:../sdk/hsp
       '@supercuts/prover':
         specifier: workspace:*
         version: link:../sdk/prover
@@ -113,6 +116,51 @@ importers:
       '@supercuts/transport':
         specifier: workspace:*
         version: link:../../sdk/transport
+      viem:
+        specifier: ^2.58.4
+        version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+
+  scripts:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.21)
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.2
+        version: 1.32.2(zod@4.6.7)
+      '@supercuts/coordinator':
+        specifier: workspace:*
+        version: link:../sdk/coordinator
+      '@supercuts/core':
+        specifier: workspace:*
+        version: link:../sdk/core
+      '@supercuts/evm':
+        specifier: workspace:*
+        version: link:../sdk/evm
+      '@supercuts/hsp':
+        specifier: workspace:*
+        version: link:../sdk/hsp
+      '@supercuts/prover':
+        specifier: workspace:*
+        version: link:../sdk/prover
+      '@supercuts/relayer':
+        specifier: workspace:*
+        version: link:../services/relayer
+      '@supercuts/sellers':
+        specifier: workspace:*
+        version: link:../services/sellers
+      '@supercuts/shielded':
+        specifier: workspace:*
+        version: link:../sdk/shielded
+      '@supercuts/store':
+        specifier: workspace:*
+        version: link:../sdk/store
+      '@supercuts/transport':
+        specifier: workspace:*
+        version: link:../sdk/transport
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       viem:
         specifier: ^2.58.4
         version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
@@ -283,6 +331,9 @@ importers:
       '@supercuts/evm':
         specifier: workspace:*
         version: link:../../sdk/evm
+      '@supercuts/shielded':
+        specifier: workspace:*
+        version: link:../../sdk/shielded
       '@supercuts/store':
         specifier: workspace:*
         version: link:../../sdk/store
