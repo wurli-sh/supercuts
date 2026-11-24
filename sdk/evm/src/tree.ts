@@ -15,15 +15,16 @@ export async function syncTree(store: Store, c: Contracts, opts: { chunk?: numbe
   const onChain = Number(await c.nextLeafIndex());
   let cached = await store.listLeaves(pool);
   // Reorg checks: more cached than on chain, or the last cached leaf's block is no longer canonical.
-  if (cached.length > onChain) rolledBack += await store.deleteLeavesFrom(pool, onChain);
+  if (cached.length > onChain) { rolledBack += await store.deleteLeavesFrom(pool, onChain); await store.resetNotesFromLeaf(onChain); }
   cached = await store.listLeaves(pool);
   while (cached.length) {
     const last = cached[cached.length - 1];
-    const b = await c.pub.getBlock({ blockNumber: last.blockNumber }).catch(() => null);
+    const b = await getBlockOrNull(c, last.blockNumber); // RPC errors propagate: only a different/missing block is a reorg
     if (b && b.hash === last.blockHash) break;
     // walk back to the first leaf of that block and drop from there
     const firstOfBlock = cached.findIndex((l) => l.blockNumber === last.blockNumber);
     rolledBack += await store.deleteLeavesFrom(pool, firstOfBlock);
+    await store.resetNotesFromLeaf(firstOfBlock);
     cached = cached.slice(0, firstOfBlock);
   }
   const leaves = cached.map((l) => BigInt(l.commitment));
@@ -50,6 +51,10 @@ export async function syncTree(store: Store, c: Contracts, opts: { chunk?: numbe
     from = to + 1n;
   }
   return { leaves: leaves.length, added, rolledBack, root: tree.root };
+}
+
+async function getBlockOrNull(c: Contracts, blockNumber: bigint) {
+  try { return await c.pub.getBlock({ blockNumber }); } catch (e) { if ((e as Error).name === "BlockNotFoundError") return null; throw e; }
 }
 
 /** Rebuilds the in-memory tree from the cache (after syncTree). */

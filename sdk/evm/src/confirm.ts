@@ -24,7 +24,7 @@ export async function waitFor(pub: Public, hash: Hash, level: ConfirmLevel, opts
       const tag = await pub.getBlock({ blockTag: level });
       deep = tag.number !== null && tag.number >= receipt.blockNumber;
     }
-    const canon = await pub.getBlock({ blockNumber: receipt.blockNumber }).catch(() => null);
+    const canon = await pub.getBlock({ blockNumber: receipt.blockNumber }).catch((e: Error) => { if (e.name === "BlockNotFoundError") return null; throw e; });
     if (!canon || canon.hash !== receipt.blockHash) throw new ReorgedError(hash);
     if (deep) return receipt;
     if (Date.now() > deadline) throw new Error(`timeout waiting for ${JSON.stringify(level)} on ${hash}`);

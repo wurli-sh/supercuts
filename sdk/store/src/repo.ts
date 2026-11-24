@@ -235,6 +235,10 @@ export class Store {
       return { index: Number(r.tag_index), tag: String(r.tag) };
     });
   }
+  async releaseTag(dealId: string): Promise<void> {
+    await this.q(`update ${this.t("spend_tags")} set status = 'unused', deal_id = null where agent_id = $1 and deal_id = $2`, [this.agentId, dealId]);
+    await this.q(`delete from ${this.t("notes")} where agent_id = $1 and deal_id = $2 and status = 'expected'`, [this.agentId, dealId]);
+  }
   async countUnusedTags(): Promise<number> {
     const [r] = await this.q(`select count(*)::int as n from ${this.t("spend_tags")} where agent_id = $1 and status = 'unused'`, [this.agentId]);
     return Number(r.n);
@@ -289,6 +293,19 @@ export class Store {
     await this.q(`insert into ${this.t("a2a_replies")} (agent_id, token, deal_id, envelope, error) values ($1,$2,$3,$4,$5)
       on conflict (agent_id, token) do update set envelope = excluded.envelope, error = excluded.error`,
     [this.agentId, token, dealId, envelope ? JSON.stringify(envelope) : null, error ?? null]);
+  }
+  async latestReplyToken(dealId: string): Promise<string | null> {
+    const [r] = await this.q(`select token from ${this.t("a2a_replies")} where agent_id = $1 and deal_id = $2 order by created_at desc limit 1`, [this.agentId, dealId]);
+    return r ? String(r.token) : null;
+  }
+  /** After a reorg drops leaves from `fromIndex`, notes that pointed at them are no longer spendable. */
+  async resetNotesFromLeaf(fromIndex: number): Promise<number> {
+    const rows = await this.q(`update ${this.t("notes")} set status = case when kind = 'own' then 'pending-insert' else 'expected' end, leaf_index = null, updated_at = now()
+      where leaf_index >= $1 and status in ('spendable', 'received') returning commitment`, [fromIndex]);
+    return rows.length;
+  }
+  async deleteNote(commitment: string): Promise<void> {
+    await this.q(`delete from ${this.t("notes")} where agent_id = $1 and commitment = $2 and status = 'pending-insert'`, [this.agentId, commitment]);
   }
   async getReply(token: string): Promise<{ dealId: string; envelope: unknown | null; error: string | null } | null> {
     const [r] = await this.q(`select * from ${this.t("a2a_replies")} where agent_id = $1 and token = $2`, [this.agentId, token]);
