@@ -214,3 +214,18 @@ first payment.
 (tx `0x7c11b5a9fd2e74e74b2b845f21f75f480f09c66652d1cf8f4752f061056c90e3`). Balances after: payer 1.305 HSK + 200 USDC, deployer
 0.525 HSK, relayer 0.221 HSK. HSK mainnet (177) gas for deployer and relayer is still 0 (H-2 open there). Evidence:
 [funding](evidence/funding-hsk-testnet-2026-11-24.json).
+
+## Autonomy tooling and a dynamic egress IP (2026-11-24, evening)
+- **Commands added** (plan §0 rule 4, P2.0): `approvals:check`, `funding:plan`, `funding:status`, `hsp:access`, `hosting:check`,
+  `hosting:warm`, `evidence:verify` (see `docs/runbook.md`). Wallets and minimums live in `config/funding.json` (public addresses
+  only; it refuses a testnet-only wallet on mainnet). Gates G1 and G2 now run `evidence:verify`; it re-checked all 10 testnet tx
+  hashes in `docs/evidence/` (receipts succeeded, senders match) and skips local anvil evidence.
+- **The egress IP is dynamic.** It was `113.199.232.210` (plan H-1), then `113.199.234.125` (on HSP's sheet), then
+  `113.199.234.83` within the same evening. A first version of `hsp:access` locked out repeats per IP only, so it made one more
+  HSP call from the new IP, which also got 403. That is fixed: any earlier 403 now blocks every further call until `--confirmed`,
+  and `HSP_ALLOWLISTED_IP` is mandatory and must equal the egress IP. **Consequence:** a single home IP on the allowlist will keep
+  breaking. Options, for the owner: ask HSP to allowlist a range, or make HSP calls from a host with a static IP (the plan's
+  static-IP pass-through, D-32). Until then every HSP session needs the sheet updated first.
+- **Supabase:** the one accessible project is named `supercuts-seoul` (status `ACTIVE_HEALTHY`, region `ap-southeast-2`).
+  Provisioning must reuse it, not create a second project. Render still has no service from this repo; the two `supercuts-*`
+  services there belong to `supercuts-walrus` and are reported as lookalikes, never used.

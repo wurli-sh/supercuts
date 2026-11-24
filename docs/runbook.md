@@ -14,6 +14,25 @@ All commands from the repo root, Node 24 (`source ~/.nvm/nvm.sh && nvm use 24`).
 
 `e2e:local` writes `docs/evidence/e2e-local-<date>.json`.
 
+## Owner steps and readiness (plan §0 rule 4)
+
+Each prints JSON and exits non-zero while something is missing. None of them changes anything, except `hsp:access`, which
+makes one HSP session.
+
+| what | command |
+|---|---|
+| H-0 approvals file is present and well formed | `pnpm approvals:check` |
+| every wallet, network and minimum to fund (from `config/funding.json`) | `pnpm funding:plan` |
+| balances on chain against that plan; `--wait <s>` polls every 30 s | `pnpm funding:status [--network hsk-testnet]` |
+| one HSP session (tool list + `get_chain_config` into `docs/evidence/hsp-tools-<date>.json`) | `HSP_ALLOWLISTED_IP=<ip on HSP's sheet> pnpm hsp:access` |
+| Render services of this repo, their `/health`, Supabase access; `--record` writes `hosting-health-<date>.json` | `pnpm hosting:check` |
+| wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
+| re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
+
+`hsp:access` refuses to call HSP when WARP is connected, when the egress IPv4 differs from `HSP_ALLOWLISTED_IP`, or when
+any earlier attempt got a 403 (state in `build/hsp-access-last.json`). After HSP confirms the allowlist, pass
+`--confirmed` once. The HSP guide says not to retry a blocked endpoint.
+
 ## Agent homes (CLI)
 
 ```bash
