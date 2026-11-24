@@ -1,10 +1,10 @@
 {
   "network": "local",
-  "date": "2026-11-24T10:32:25.386Z",
+  "date": "2026-11-24T10:44:12.667Z",
   "confirmationsLogged": [
     {
       "tool": "approve_payment",
-      "dealId": "296564786140679695275418060154099965140",
+      "dealId": "212378949033175084385503313749582636508",
       "by": "test owner (scripted run)"
     }
   ],
@@ -25,38 +25,38 @@
     "deployedAtOrBeforeBlock": 3
   },
   "prefund": {
-    "commitmentPrefix": "9146992181",
+    "commitmentPrefix": "7954403046",
     "amount": "50",
-    "vault": "0x12D5587d405fcbbF593C0fc07612f863ba9A23fC",
-    "fundingTx": "0x56ccba2bf81b45333527b2b940b13af99cb5ff6b3ebc25b2f97c1dd2bfce0472",
-    "claimTx": "0xcbf964bd7362875af28bcc8d3917cac789f02bb9521516f41220e4f7177ddbfa",
-    "flowId": "db3211f6-f160-4244-91d1-5a6dfbeb11f0",
+    "vault": "0x00fEB4FEB1E89b68A2c265174fd0007D2618cC3E",
+    "fundingTx": "0xdf677d04947818e85917b184a3d842d4742f071570a9b9cad3b1790fd7d7ddd9",
+    "claimTx": "0x80cc3edcf79bf1b486cb4be6e917251a373ec88774e85f494b2bec9a08282114",
+    "flowId": "bc6e3901-e46f-4029-b4dd-f1902e18557d",
     "rail": "hsp"
   },
   "shieldedDeal": {
-    "dealId": "1582827398954501140687802036542707573",
+    "dealId": "300140319326675605324177708343787746759",
     "state": "delivered",
     "steps": [
       {
         "tool": "propose_offer",
         "state": "negotiating",
-        "ms": 79
+        "ms": 87
       },
       {
         "tool": "accept_offer",
         "state": "agreed",
-        "ms": 251
+        "ms": 310
       },
       {
         "tool": "settle_deal",
         "state": "delivered",
-        "ms": 4017
+        "ms": 2813
       }
     ],
     "settlement": {
       "kind": "shielded",
-      "txHash": "0x750525971c95ef96276eeb93b6a8a986444d694513ab05d09e6bb1b3f9251ea7",
-      "blockNumber": 28,
+      "txHash": "0x63fdd817659b80f08bed79f62e8e81b9cb19ee329672b9f97b80636db24aba5e",
+      "blockNumber": 26,
       "inlineFunding": false
     }
   },
@@ -64,30 +64,30 @@
     "rounds": [
       {
         "amount": "10",
-        "txHash": "0x9e54b8cecb668d7e9ba1c78cef52a95cd42a1d83305198c38a9848af2e11b193",
-        "ms": 3250
+        "txHash": "0x212abe937f8c88c8eb68c68898d26301a88e7cf28bb5175316e8aa3f0e8e492f",
+        "ms": 2356
       },
       {
         "amount": "10",
-        "txHash": "0x60c42165d5c858125ca49b93eaa3c2c07509cd165940ddaa062edb3fd0b27645",
-        "ms": 3108
+        "txHash": "0x6d3f93f1cce61c2cc39b2497fe62206c7df010eeba3d854e39a515fc0bd9991c",
+        "ms": 3014
       },
       {
         "amount": "10",
-        "txHash": "0x8ca1d9b0d05f1de586e9e4be4d4050ea739142d495bae02dd9c1f4b1931aa783",
-        "ms": 2930
+        "txHash": "0x475e917e60681c308abc1d4456518de4c152f83469df67e5ec304dc55cbe0604",
+        "ms": 3191
       },
       {
         "amount": "5",
-        "txHash": "0x398e17f17bb84251dab3d07f84b37ed9d2a31506929fcc11e4dbfc97eb159e19",
-        "ms": 2950
+        "txHash": "0x8c7cf1194e94efa73f27d42927ff28a0a370d289d762c7efed74856e95de79c5",
+        "ms": 2802
       }
     ],
     "remainderPrivate": "2"
   },
   "disclosure-shielded": {
     "ok": true,
-    "dealId": "1582827398954501140687802036542707573",
+    "dealId": "300140319326675605324177708343787746759",
     "amount": "37000000",
     "mode": "shielded",
     "checks": {
@@ -104,7 +104,7 @@
   },
   "disclosure-public": {
     "ok": true,
-    "dealId": "70819738590679257745197686658547082916",
+    "dealId": "319693131249757485422046905933059031736",
     "amount": "3000000",
     "mode": "public",
     "checks": {
@@ -133,12 +133,12 @@
     "findings": []
   },
   "timings": {
-    "boot": 11060,
-    "deposit": 2909,
-    "pre-funded-deal": 4394,
-    "seller-withdraw": 12542,
-    "fallback-deal": 6564,
-    "public-deal": 2034
+    "boot": 10090,
+    "deposit": 3186,
+    "pre-funded-deal": 3237,
+    "seller-withdraw": 11607,
+    "fallback-deal": 6901,
+    "public-deal": 1842
   },
   "budgetsEnforced": false,
   "pass": true,
