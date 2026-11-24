@@ -23,6 +23,9 @@ export async function serveMcpHttp(make: () => McpServer, opts: { host?: string;
         return;
       }
       if (url.pathname !== path) { res.writeHead(404).end(); return; }
+      // DNS-rebinding guard: browsers send Origin; local MCP clients do not. Host must be the bound address.
+      if (req.headers.origin) { res.writeHead(403).end(); return; }
+      if (!opts.bearer && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(String(req.headers.host ?? ""))) { res.writeHead(403).end(); return; }
       if (opts.bearer && !safeEq(String(req.headers.authorization ?? ""), `Bearer ${opts.bearer}`)) { res.writeHead(401).end(); return; }
       if (req.method !== "POST") { res.writeHead(405).end(); return; }
       const mcp = make();

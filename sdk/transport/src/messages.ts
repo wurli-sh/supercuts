@@ -25,6 +25,9 @@ export function assertMessage(m: unknown): asserts m is Message {
     if (o.mode !== "shielded" && o.mode !== "public") throw new Error("bad mode");
     if (!Number.isInteger(o.revision) || (o.revision as number) < 1) throw new Error("bad revision");
   }
-  if (t === "offer" && typeof o.serviceId !== "string") throw new Error("offer.serviceId");
+  if (t === "offer" && (typeof o.serviceId !== "string" || !/^[a-z0-9-]{1,40}$/.test(o.serviceId))) throw new Error("offer.serviceId");
+  // free text never crosses the channel: a reason is a short code
+  if (t === "reject" && (typeof o.reason !== "string" || !/^[A-Za-z0-9 ._:-]{1,80}$/.test(o.reason))) throw new Error("reject.reason must be a short code");
+  if (t === "delivery" && JSON.stringify(o.artifact ?? null).length > 64_000) throw new Error("delivery artifact too large");
   if (t === "note-delivery" && !/^0x[0-9a-fA-F]{64}$/.test(String(o.txHash))) throw new Error("note-delivery.txHash");
 }

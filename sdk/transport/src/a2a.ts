@@ -52,7 +52,7 @@ export class A2AClient {
   async card(retries = 5): Promise<AgentCard> {
     for (let i = 0; ; i++) {
       try {
-        const r = await this.fetchImpl(`${this.base}/.well-known/agent-card.json`);
+        const r = await this.fetchImpl(`${this.base}/.well-known/agent-card.json`, { signal: AbortSignal.timeout(20_000), redirect: "error" });
         if (r.ok) return (await r.json()) as AgentCard;
         if (r.status < 500 || i >= retries) throw new Error(`agent card: HTTP ${r.status}`);
       } catch (e) {
@@ -62,13 +62,14 @@ export class A2AClient {
     }
   }
   async send(e: Envelope): Promise<A2AResult> {
-    const r = await this.fetchImpl(`${this.base}/a2a`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(e) });
+    const r = await this.fetchImpl(`${this.base}/a2a`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(e), signal: AbortSignal.timeout(60_000), redirect: "error" });
     return (await r.json()) as A2AResult;
   }
   async poll(token: string, opts: { timeoutMs?: number; intervalMs?: number } = {}): Promise<A2AResult> {
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(token)) throw new Error("bad poll token from seller");
     const deadline = Date.now() + (opts.timeoutMs ?? 120_000);
     for (;;) {
-      const r = (await (await this.fetchImpl(`${this.base}/a2a/poll/${token}`)).json()) as A2AResult;
+      const r = (await (await this.fetchImpl(`${this.base}/a2a/poll/${token}`, { signal: AbortSignal.timeout(20_000), redirect: "error" })).json()) as A2AResult;
       if (r.status !== 202 || Date.now() > deadline) return r;
       await new Promise((res) => setTimeout(res, opts.intervalMs ?? 500));
     }
