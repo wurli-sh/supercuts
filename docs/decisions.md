@@ -131,3 +131,23 @@ Evidence: [Render access check](evidence/render-access-2026-11-24.json). Reposit
 permission, Seoul deployment and health, and write permissions remain unverified.
 No Render resources were changed. H-4 remains partial; use the CLI login for subsequent
 read-only checks and verify H-0/H-4 requirements before provisioning.
+
+## Hosting CLI follow-up (H-4), 2026-11-24
+
+Render CLI was upgraded from `2.22.0` to `2.38.0` at `~/.local/bin/render` using
+[the official release](https://github.com/render-oss/cli/releases/tag/v2.38.0).
+The Linux amd64 archive SHA-256 matched the release metadata. `render --version`
+reported `2.38.0`; `render services --output json` succeeded with 19 entries afterward.
+The upgrade preserved CLI authentication and changed no hosted services.
+
+The owner reports connecting Vercel to GitHub. Vercel CLI `51.8.0` is installed at
+`/usr/bin/vercel`, but `vercel whoami` reported an invalid token. The root `.env`
+had no `VERCEL_TOKEN`, and `.vercel/project.json` was absent. These observations do
+not establish whether the GitHub integration is configured or whether a remote
+project exists. Deployment access and project mapping remain unverified.
+
+Next: the owner runs `vercel login`; agents then verify identity and inspect existing
+project and GitHub mappings before creating or linking anything. A separate token
+is not necessary for that local CLI check; H-4 still calls for a token for automated
+deployment. Evidence: [hosting CLI checks](evidence/hosting-cli-2026-11-24.json).
+H-4 remains partial. No Vercel resources were changed.
