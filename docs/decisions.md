@@ -146,8 +146,21 @@ had no `VERCEL_TOKEN`, and `.vercel/project.json` was absent. These observations
 not establish whether the GitHub integration is configured or whether a remote
 project exists. Deployment access and project mapping remain unverified.
 
-Next: the owner runs `vercel login`; agents then verify identity and inspect existing
-project and GitHub mappings before creating or linking anything. A separate token
+At that check, the next step was `vercel login`. This instruction is superseded by
+the successful login recheck below. A separate token
 is not necessary for that local CLI check; H-4 still calls for a token for automated
 deployment. Evidence: [hosting CLI checks](evidence/hosting-cli-2026-11-24.json).
 H-4 remains partial. No Vercel resources were changed.
+
+## Vercel login recheck (H-4), 2026-11-24
+
+After the owner reported completing login, `vercel whoami` returned `wurli-sh`.
+`vercel project ls --format=json` succeeded and returned 14 projects in the active
+scope, none with `supercuts` in its name. CLI authentication and project-list access
+are verified; the earlier invalid-token result is historical, not the current status.
+Do not request another login unless a fresh check fails.
+
+The owner's reported GitHub connection, Seoul repository mapping and deployment
+remain unverified. A differently named project or another scope may hold the connection;
+inspect existing settings before creating or linking projects. No hosted resources changed.
+Evidence: [Vercel access recheck](evidence/vercel-access-2026-11-24.json).

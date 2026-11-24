@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-11-24T10:07:43.631453+00:00",
+  "identityCheck": {
+    "command": "vercel whoami",
+    "result": "wurli-sh",
+    "passed": true
+  },
+  "projectListCheck": {
+    "command": "vercel project ls --format=json",
+    "passed": true,
+    "activeScopeProjectCount": 14,
+    "projectNamesContainingSupercuts": 0
+  },
+  "supersedes": "Earlier invalid-token observation in hosting-cli-2026-11-24.json",
+  "unverified": [
+    "GitHub connection",
+    "Seoul repository mapping",
+    "Seoul deployment",
+    "other scopes"
+  ],
+  "hostedResourcesChanged": false
+}
