@@ -1,0 +1,5 @@
+/* Colours follow roof's brand-mark rules: ink on light, white on dark. */
+.mark { display: inline-flex; align-items: center; gap: 8px; flex: none; color: #0c0f10; font-size: 22px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+:global([data-theme="dark"]) .mark { color: #fff; }
+:global([data-theme="dark"]) .mark[data-surface="light"] { color: #0c0f10; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, var(--sc-accent) 50%); }

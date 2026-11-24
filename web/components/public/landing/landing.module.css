@@ -233,3 +233,44 @@
   .finalCta { grid-template-columns: minmax(0, 1fr) auto; padding: 56px 56px; }
 }
 @media (prefers-reduced-motion: reduce) { .finalButton { transition: none; } }
+
+/* ---------------------------------------------------------------- Supercuts sections
+ * Built from roof's existing values (colours via tokens, the same radii, glass and type sizes). No new colours. */
+
+/* hero negotiation demo */
+.agentPair { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; color: var(--sc-ink-secondary); }
+.agentBuyer, .agentSeller { padding: 4px 10px; border-radius: 999px; background: var(--sc-surface-raised); color: var(--sc-ink); }
+.negBody { display: grid; gap: 8px; padding: 0 8px 8px; }
+.negLog { list-style: none; margin: 0; padding: 12px; display: grid; align-content: start; gap: 8px; min-height: 248px; border-radius: 14px; background: rgb(255 255 255 / 0.04); }
+.negLog li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; max-width: 420px; padding: 10px 14px; border-radius: 16px; background: var(--sc-surface-raised); text-align: left; }
+.negLog li[data-from="seller"] { justify-self: end; background: var(--sc-surface-pressed); }
+.negLog li[data-from="chain"] { justify-self: center; max-width: none; background: var(--sc-accent-soft); color: var(--sc-accent); }
+.negKind { font-size: 13px; color: var(--sc-ink-secondary); }
+.negLog li[data-from="chain"] .negKind { color: var(--sc-accent); }
+.negText { grid-column: 1; font-size: 15px; }
+.negAmount { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--sc-font-data-stack); font-weight: 400; font-size: 18px; }
+.negChain { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / 0.05); text-align: left; transition: background-color var(--sc-t-select) var(--sc-ease); }
+.negChain[data-settled="true"] { background: rgb(255 255 255 / 0.08); }
+.negChainHead { margin: 0; font-size: 13px; color: var(--sc-ink-secondary); }
+.negChain dl { margin: 0; display: grid; gap: 4px; }
+.negChain dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; border-top: 1px solid var(--sc-line); font-size: 14px; }
+.negChain dt { color: var(--sc-ink-secondary); }
+.negChain dd { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-family: var(--sc-font-data-stack); color: var(--sc-ink-secondary); }
+@media (min-width: 900px) {
+  .negBody { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); padding: 0 10px 10px; }
+  .negLog { min-height: 300px; padding: 16px; }
+  .negChain { align-content: start; padding: 16px; }
+}
+
+/* developers */
+.devCode { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--sc-font-data-stack); font-size: 13px; line-height: 1.6; color: var(--sc-ink); white-space: pre; }
+.toolList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.toolList li { padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.08); font-family: var(--sc-font-data-stack); font-size: 12px; color: var(--sc-ink-secondary); }
+
+/* verify */
+.networkNote { margin-top: 10px; }
+.breakAll { overflow-wrap: anywhere; }
+.verifyStatic { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 72px; padding: 12px 18px; border-radius: 16px; background: var(--sc-surface-raised); color: var(--sc-ink); }
+.verifyStatic span { display: grid; }
+.verifyStatic strong { font-weight: 400; font-size: 16px; }
+.verifyStatic small { font-size: 13px; color: var(--sc-ink-secondary); }

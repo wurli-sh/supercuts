@@ -6,7 +6,7 @@
 .nav { pointer-events: auto; }
 .nav { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 15px; border: 1px solid var(--sc-line); border-radius: 28px; background: var(--sc-surface); transition: background-color var(--sc-t-nav) var(--sc-ease), border-color var(--sc-t-nav) var(--sc-ease); }
 
-.wordmark { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; }
+.wordmark { justify-self: start; display: inline-flex; text-decoration: none; align-items: center; min-height: 44px; border-radius: 8px; }
 .logoWide { display: none; }
 .navLinks { display: none; gap: 32px; }
 .navLinks a { font-size: 14px; color: var(--sc-ink-secondary); text-decoration: none; transition: color var(--sc-t-press) var(--sc-ease); }
@@ -43,3 +43,8 @@
   .footerGrid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
   .footerBrand { grid-column: auto; }
 }
+
+/* Supercuts additions. The wordmark ghost scales with the footer width; PublicPage pages are forced dark like the landing. */
+.page { min-height: 100dvh; background: var(--sc-canvas); color: var(--sc-ink); }
+.ghost .ghostMark { display: flex; font-size: clamp(64px, 17vw, 240px); gap: 0.3em; }
+.ghost .ghostMark > span { width: 0.6em; height: 0.6em; }
