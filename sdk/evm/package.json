@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./devnet": "./src/devnet.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -14,6 +15,10 @@
   "dependencies": {
     "@supercuts/core": "workspace:*",
     "@supercuts/store": "workspace:*",
-    "viem": "^2.58.4"
+    "viem": "^2.58.4",
+    "@supercuts/shielded": "workspace:*"
+  },
+  "devDependencies": {
+    "@supercuts/prover": "workspace:*"
   }
 }

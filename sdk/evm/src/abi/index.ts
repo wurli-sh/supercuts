@@ -1,8 +1,8 @@
 // Generated. Do not edit.
-export * from "./SupercutsShieldedPool.js";
-export * from "./SupercutsPassport.js";
-export * from "./DepositVault.js";
-export * from "./DepositVerifier.js";
-export * from "./TransferVerifier.js";
-export * from "./WithdrawVerifier.js";
-export * from "./MockUSDC3009.js";
+export * from "./SupercutsShieldedPool.ts";
+export * from "./SupercutsPassport.ts";
+export * from "./DepositVault.ts";
+export * from "./DepositVerifier.ts";
+export * from "./TransferVerifier.ts";
+export * from "./WithdrawVerifier.ts";
+export * from "./MockUSDC3009.ts";

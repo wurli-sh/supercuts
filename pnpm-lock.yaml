@@ -158,12 +158,19 @@ importers:
       '@supercuts/core':
         specifier: workspace:*
         version: link:../core
+      '@supercuts/shielded':
+        specifier: workspace:*
+        version: link:../shielded
       '@supercuts/store':
         specifier: workspace:*
         version: link:../store
       viem:
         specifier: ^2.58.4
         version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
+    devDependencies:
+      '@supercuts/prover':
+        specifier: workspace:*
+        version: link:../prover
 
   sdk/hsp:
     dependencies:

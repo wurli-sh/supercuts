@@ -18,7 +18,7 @@ for (const name of CONTRACTS) {
   const file = resolve(dir, `${name}.ts`);
   if (check) { if (!existsSync(file) || readFileSync(file, "utf8") !== text) { console.error(`stale: ${file}`); stale++; } }
   else writeFileSync(file, text);
-  index.push(`export * from "./${name}.js";`);
+  index.push(`export * from "./${name}.ts";`);
 }
 const idx = `// Generated. Do not edit.\n${index.join("\n")}\n`;
 const idxFile = resolve(dir, "index.ts");
