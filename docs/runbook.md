@@ -64,6 +64,8 @@ node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/own
   `ghost` (tier 0) through the relayer, owned by `~/.supercuts/hosted/testnet-owner`. Uses the existing `render login`.
 - **Env vars of an existing service** cannot be changed with the Render CLI; change them in the dashboard and redeploy.
 - **Migrations** run from `provision:supabase`, not at boot (`MIGRATE=0`; the service roles cannot create schemas).
+- **Deployed (2026-11-24):** relayer `https://supercuts-seoul-relayer.onrender.com`, sellers
+  `https://supercuts-seoul-sellers.onrender.com` (`/s/nova`, `/s/pixel`, `/s/ghost`; the seller URLs are on their passports).
 - No keep-alive: `pnpm hosting:warm` right before a demo, recording or e2e run; `pnpm hosting:check` reads their health.
 
 ## Remote e2e
