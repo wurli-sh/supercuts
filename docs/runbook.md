@@ -93,6 +93,11 @@ HSP payer wallet, and send the withdraw payout back to it. The auditor check wai
 | OG image (`web/public/og.png`) | `pnpm --filter @supercuts/web og` |
 | gate | `pnpm gate g3` (the deployed-URL check needs `SC_WEB_URL` or `docs/evidence/web-deploy-<date>.json`) |
 
+- **Deployed:** https://supercuts-seoul-web.vercel.app (Vercel project `wurli-shs-projects/supercuts-seoul-web`, root
+  directory `web`, Node 24). Deploy from the repo root, where `.vercel/` links the project (git-ignored):
+  `vercel pull --yes --environment=production && vercel build --prod && vercel deploy --prebuilt --prod`.
+  Building locally keeps the git-ignored reference folders and the monorepo install off Vercel; only `.vercel/output`
+  (about 3 MB) is uploaded. Then `node web/e2e/run.mjs --url <url> --no-screenshots` and `pnpm gate g3`.
 - The site carries its network facts from `config/` through `web/scripts/sync-config.mjs` (runs before dev, build and
   typecheck). Networks shown: `hsk-mainnet` (once deployed), `hsp-testnet`, and the `hsk-testnet` smoke run (mock USDC).
 - `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.

@@ -270,3 +270,15 @@ first payment.
 - **Explorer hosts:** `hashkey.blockscout.com` 301-redirects to `hsk.blockscout.com`, so `config/networks.json` now uses the
   canonical host. The HSK testnet explorer named in the HashKey docs (`testnet-explorer.hsk.xyz`) did not resolve in DNS on
   2026-11-24, so testnet `explorer` stays `null` and the pages show testnet hashes without links.
+
+## Landing and explorer deployed (G3), 2026-11-24
+- **Vercel project `supercuts-seoul-web`** (new; no existing project matched), root directory `web`, framework Next.js,
+  Node 24. Production: https://supercuts-seoul-web.vercel.app. Owner approved the deploy in this session.
+- **Built locally, uploaded prebuilt** (`vercel build --prod` + `vercel deploy --prebuilt --prod`), so the git-ignored
+  reference folders and the whole workspace install never go to Vercel. `web/next.config.ts` sets `turbopack.root` and
+  `outputFileTracingRoot` to the workspace root (pnpm links `web/node_modules` into the root store). The output was
+  checked for env files and keys before upload.
+- **Gate g3 passes** (`docs/evidence/gate-g3-2026-11-24.json`); the deployed site passes the agent-browser e2e 19/19
+  (`docs/evidence/web-deploy-2026-11-24.json`).
+- **Open:** the repository is private, so the site's GitHub links 404 for visitors until it is made public; the wordmark
+  and art are placeholders (`docs/friction.md`).

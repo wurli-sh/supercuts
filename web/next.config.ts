@@ -1,4 +1,9 @@
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+
+/** pnpm workspace root: web/node_modules links into its store. `vercel build` otherwise pins the root to web/. */
+const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -16,6 +21,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  turbopack: { root: workspaceRoot },
+  outputFileTracingRoot: workspaceRoot,
   reactStrictMode: true,
   typedRoutes: true,
   poweredByHeader: false,

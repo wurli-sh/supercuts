@@ -1,0 +1,18 @@
+{
+  "url": "https://supercuts-seoul-web.vercel.app",
+  "deployment": "https://supercuts-seoul-o76kzlxag-wurli-shs-projects.vercel.app",
+  "deploymentId": "dpl_9y6PhybZvmBugWiPKXR1wCrF55cx",
+  "target": "production",
+  "project": "wurli-shs-projects/supercuts-seoul-web",
+  "rootDirectory": "web",
+  "method": "vercel build --prod (local, from commit df03407 plus the web/next.config.ts and vercel.json changes committed with this file), then vercel deploy --prebuilt --prod",
+  "commit": "df03407",
+  "createdAt": "2026-11-24T14:36:40Z",
+  "checks": {
+    "home": "200, hero heading present",
+    "explorerApi": "hsp-testnet, 9 notes, 2 shielded deals, 1 public settlement, read live from https://testnet.hsk.xyz",
+    "ogImage": "https://supercuts-seoul-web.vercel.app/og.png 200 image/png",
+    "e2e": "node web/e2e/run.mjs --url https://supercuts-seoul-web.vercel.app: 19/19"
+  },
+  "notes": "The per-deployment URL answers 302 (Vercel deployment protection); the production alias is public. GitHub links on the site point to a private repository until it is made public."
+}
