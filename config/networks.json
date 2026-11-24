@@ -1,5 +1,11 @@
 {
-  "FIXED_AMOUNTS_USDC": [1, 5, 10, 50, 100],
+  "FIXED_AMOUNTS_USDC": [
+    1,
+    5,
+    10,
+    50,
+    100
+  ],
   "MAX_HSP_FEE_USDC": "0.05",
   "networks": {
     "local": {
@@ -22,14 +28,14 @@
       "note": "explorer URL unverified (testnet-explorer.hsk.xyz did not resolve on 2026-11-23); mock EIP-3009 token"
     },
     "hsp-testnet": {
-      "chainId": 11155111,
-      "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
-      "explorer": "https://eth-sepolia.blockscout.com",
-      "asset": "UNRESOLVED: set from get_chain_config (U-1)",
+      "chainId": 133,
+      "rpc": "https://testnet.hsk.xyz",
+      "explorer": null,
+      "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
       "decimals": 6,
       "fundingRail": "hsp",
-      "SELLER_CONFIRMATIONS": 1,
-      "note": "default per D-31; confirm via live get_chain_config in P1.0"
+      "SELLER_CONFIRMATIONS": 3,
+      "note": "HSK testnet 133 with the organizer-provided USDC (Q4 resolved 2026-11-24, D-31). Same chain as hsk-testnet, separate deployment (a pool is bound to one asset). Pending: a live get_chain_config listing this token (U-1); the HSP client refuses at runtime if it does not."
     },
     "hsk-mainnet": {
       "chainId": 177,

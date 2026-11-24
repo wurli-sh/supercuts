@@ -29,7 +29,7 @@ export interface Deployment {
 }
 
 /** HSK RPC: eth_getLogs fails above ~1,000-10,000 blocks (docs/decisions.md); page at 1,000 there. */
-const LOG_CHUNK: Record<string, number> = { local: 10_000, "hsk-testnet": 1_000, "hsk-mainnet": 1_000, "hsp-testnet": 5_000 };
+const LOG_CHUNK: Record<string, number> = { local: 10_000, "hsk-testnet": 1_000, "hsk-mainnet": 1_000, "hsp-testnet": 1_000 };
 
 export function network(name: string, rpcOverride?: string): NetworkConfig {
   const n = (networksJson.networks as Record<string, Record<string, unknown>>)[name];

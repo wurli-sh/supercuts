@@ -1,0 +1,44 @@
+{
+  "network": "hsp-testnet",
+  "chainId": 133,
+  "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+  "deployer": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+  "depositVerifier": "0x3A86F3EC77b359dAc5F8E7086C4a857A01495D90",
+  "passport": "0x19344f858B341e34c26ff9d6C14fFb330b538DA6",
+  "pool": "0xB8C02B8E2a3Dc50FC6a9ff56f666D564d5782275",
+  "poseidon": "0x18989Bb62b8DA4d29ad249Ee6A1E0f4A67F334ed",
+  "transferVerifier": "0x5C2a67cEb44A789FCC873481F179AE355802e9E1",
+  "vaultImplementation": "0x29a42090f27B5b8724271900c539057769a394B3",
+  "withdrawVerifier": "0x14a434CF1378F3E9e7987269bF772809E6Db8782",
+  "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+  "verifierVersion": 1,
+  "deployedAtOrBeforeBlock": 36168031,
+  "compiler": {
+    "solc": "0.8.24",
+    "optimizer": true,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
+  "artifactHashes": {
+    "deposit": {
+      "zkey": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077",
+      "vkey": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59",
+      "verifier": "f4eaf0d233d20ba6fcadc3aa0d67268659548885839af1b95e952011b7e0a22d"
+    },
+    "transfer": {
+      "zkey": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30",
+      "vkey": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d",
+      "verifier": "0625f4bbb54c75018b05700bd9837bc9ca99dfbb39f74a392e9fe988490a2115"
+    },
+    "withdraw": {
+      "zkey": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0",
+      "vkey": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304",
+      "verifier": "e8aeb5885bbe372ca92a1238841633401b4294b083b5ab153792262a426e1d29"
+    }
+  },
+  "sourceHashes": {
+    "pool": "8fc93468fce47449eba4fb3ef9521b1e575d6d72c284f4c2f4346a58e2fa2351",
+    "passport": "8430712dd015554f3890211a598ecc148dda53e232a79f5444c164191f4b09e8"
+  },
+  "date": "2026-11-24T12:18:38.816Z"
+}
