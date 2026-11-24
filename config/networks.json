@@ -40,7 +40,7 @@
     "hsk-mainnet": {
       "chainId": 177,
       "rpc": "https://mainnet.hsk.xyz",
-      "explorer": "https://hashkey.blockscout.com",
+      "explorer": "https://hsk.blockscout.com",
       "asset": "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
       "decimals": 6,
       "fundingRail": "eip3009",

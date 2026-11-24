@@ -261,3 +261,12 @@ first payment.
   `eval`, `screenshot`, `errors`.
 - **Claude Code discovery skill** installed globally (`skills add vercel-labs/agent-browser -g --agent claude-code`) at
   `~/.claude/skills/agent-browser`; it only points to `agent-browser skills get core`, which matches the installed version.
+
+## Read-only pool explorer (D-34), 2026-11-24
+- **Owner decision:** Phase 3 adds `/explorer` next to the landing. It is read-only: a server route reads pool and passport
+  events with `getLogs` (no DB, no indexer, 30 s cache) and shows the counts, a shielded-vs-public contrast and recent
+  activity. No wallet connect and no writes; an RPC failure shows an error, never placeholder numbers. Plan §7 is narrowed
+  to match (the plan file is local-only, git-ignored).
+- **Explorer hosts:** `hashkey.blockscout.com` 301-redirects to `hsk.blockscout.com`, so `config/networks.json` now uses the
+  canonical host. The HSK testnet explorer named in the HashKey docs (`testnet-explorer.hsk.xyz`) did not resolve in DNS on
+  2026-11-24, so testnet `explorer` stays `null` and the pages show testnet hashes without links.
