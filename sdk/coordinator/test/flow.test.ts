@@ -85,6 +85,13 @@ describe("deal flows", () => {
     const auditor = newTransportKeys();
     expect(await verifyDisclosure(await discloseDeal(ctx.store, d2, auditor.publicKey, 31337), auditor, ln.pub, ln.d, { finalized: false })).toMatchObject({ ok: true, mode: "public" });
 
+    // a paid public deal's transaction cannot buy a second delivery
+    const dx = (await coord.openNegotiation("pixel")).dealId;
+    expect((await coord.proposeOffer(dx, { serviceId: "icon", amount: U("3"), mode: "public" })).state).toBe("agreed");
+    const row = (await ctx.store.getDeal(dx))!;
+    await ctx.store.updateDeal(dx, { state: "paid", terms: { ...row.terms, settlement: s2.settlement } });
+    await expect(coord.settleDeal(dx)).rejects.toThrow(/already used|payment predates/);
+
     const d3 = (await coord.openNegotiation("ghost")).dealId;
     const s3 = await coord.proposeOffer(d3, { serviceId: "anything", amount: U("1") });
     expect(s3).toMatchObject({ state: "rejected", reason: "counterparty-tier" });
@@ -98,7 +105,7 @@ describe("deal flows", () => {
   }, 300_000);
 
   it("crash after journal and after broadcast both recover to a single settlement", async () => {
-    for (const point of ["after-journal:transfer", "after-broadcast:transfer"]) {
+    for (const point of ["after-reserve:transfer", "after-journal:transfer", "after-broadcast:transfer"]) {
       const crashing = await ln.buyer(`carol${point.length}${point[6]}`, BUYER_POLICY, { mint: U("60"), crashAt: (p) => { if (p === point) throw new Error(`crash at ${p}`); } });
       const { prefund } = await import("../src/funding.ts");
       await prefund(new Ctx({ ...crashing.ctx.d, crashAt: undefined }), U("50"));
@@ -107,8 +114,8 @@ describe("deal flows", () => {
       await crashing.coord.acceptOffer(dealId);
       await expect(crashing.coord.settleDeal(dealId)).rejects.toThrow(/crash/);
       const fresh = new BuyerCoordinator(new Ctx({ ...crashing.ctx.d, crashAt: undefined }));
-      const r = await fresh.recover();
-      expect(r.resumed).toContain(`transfer:${dealId}`);
+      if (point === "after-reserve:transfer") await fresh.settleDeal(dealId); // no op yet: retry reuses the reserved note
+      else expect((await fresh.recover()).resumed).toContain(`transfer:${dealId}`);
       expect((await fresh.status(dealId)).state).toBe("delivered");
       expect(await wallet(fresh.ctx).balance()).toBe(U("13"));
       expect((await fresh.ctx.store.listOps()).length).toBe(0);

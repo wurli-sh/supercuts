@@ -3,7 +3,7 @@
 import type { Hex } from "viem";
 import { isFixedAmount, noteCommitment } from "@supercuts/core";
 import { buildDepositInput, NoteWallet, type OwnedNote } from "@supercuts/shielded";
-import { signAuthorization, syncTree, waitFor } from "@supercuts/evm";
+import { signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
 import { resolveToken } from "@supercuts/hsp";
 import { authorizationToJson, RelayerError } from "./relayer-api.ts";
 import { sleep, type Ctx } from "./context.ts";
@@ -59,6 +59,7 @@ async function fundByEip3009(ctx: Ctx, opRef: string, p: FundPayload, r: { autho
   let auth = r.authorization as Record<string, string> | undefined;
   let signature = r.signature;
   if (!auth) {
+    await requireBalance(ctx, BigInt(p.amount));
     const s = await signAuthorization(ctx.d.pub, ctx.d.deployment.asset, ctx.d.keys.wallet, p.vault, BigInt(p.amount));
     auth = authorizationToJson(s.authorization);
     signature = s.signature;
@@ -83,7 +84,7 @@ async function fundByHsp(ctx: Ctx, opRef: string, p: FundPayload, r: { flowId?: 
   const expect = { payTo: p.vault, amount, token };
   let flowId = r.flowId;
   if (!flowId) {
-    const o = await hsp.createOrder({ orderId: `sc-${p.commitment.slice(0, 24)}-${Date.now()}`, payTo: p.vault, amount, token, description: "Supercuts deposit", expiresAt: new Date(Date.now() + 30 * 60_000) });
+    const o = await hsp.createOrder({ orderId: `sc-dep-${p.commitment.slice(0, 40)}`, payTo: p.vault, amount, token, description: "Supercuts deposit", expiresAt: new Date(Date.now() + 30 * 60_000) });
     flowId = o.flowId;
     // journal the flow id immediately: no path may create a second order for this op
     await ctx.store.updateOp(opRef, { hspPaymentRequestId: o.paymentRequestId, result: { ...r, flowId, paymentRequestId: o.paymentRequestId } });
@@ -92,10 +93,14 @@ async function fundByHsp(ctx: Ctx, opRef: string, p: FundPayload, r: { flowId?: 
   }
   ctx.crash("after-order:fund");
   if (!r.submitted) {
-    const cur = await hsp.query(flowId).catch(() => null);
-    if (!cur || cur.status === "payment-required" || cur.status === "unknown") {
+    // only an unpaid order is paid; a transient query error must not cause a second payment
+    const cur = await hsp.query(flowId);
+    if (cur.status === "payment-required") {
       await hsp.payOrder(flowId, ctx.d.keys.wallet, expect, {
-        onQuote: async (q) => ctx.store.upsertHspPayment({ flowId: flowId!, opRef, payTo: p.vault, amount, tokenTotalRaw: q.token_total_raw, status: "payment-prepared" }),
+        onQuote: async (q) => {
+          await requireBalance(ctx, BigInt(q.token_total_raw));
+          await ctx.store.upsertHspPayment({ flowId: flowId!, opRef, payTo: p.vault, amount, tokenTotalRaw: q.token_total_raw, status: "payment-prepared" });
+        },
         onSubmit: async () => ctx.store.updateOp(opRef, { state: "submitted", result: { ...r, submitted: true } }),
       });
     }
@@ -108,6 +113,12 @@ async function fundByHsp(ctx: Ctx, opRef: string, p: FundPayload, r: { flowId?: 
   });
   if (s.status === "payment-failed") throw new Error(`HSP payment failed: ${s.reason ?? ""}`);
   await ctx.store.updateOp(opRef, { result: { ...r, fundingTx: s.txHash } });
+}
+
+/** Refuses to sign a payment the wallet cannot cover (the HSP quote may add its gas fee, U-10). */
+export async function requireBalance(ctx: Ctx, total: bigint): Promise<void> {
+  const have = await ctx.contracts.balanceOf(ctx.wallet);
+  if (have < total) throw new Error(`insufficient token balance: need ${total}, have ${have}`);
 }
 
 /** Proves and relays claimDeposit for a pending own note; idempotent (observes insertedCommitments). */
@@ -139,6 +150,11 @@ export async function claimDeposit(ctx: Ctx, commitment: string): Promise<{ txHa
       ctx.crash("after-broadcast:claim");
     }
     await waitFor(ctx.d.pub, txHash!, { blocks: 1 }, { pollMs: ctx.pollMs });
+  }
+  if (!txHash) {
+    // claimed by someone else, or our earlier submit landed before we recorded it: find the claim on chain
+    const logs = await ctx.d.pub.getContractEvents({ address: ctx.d.deployment.pool, abi: supercutsShieldedPoolAbi, eventName: "DepositClaimed", args: { commitment: BigInt(commitment) }, fromBlock: BigInt(ctx.d.deployment.deployedAtOrBeforeBlock) });
+    txHash = (logs[0]?.transactionHash ?? null) as Hex | null;
   }
   await syncTree(ctx.store, ctx.contracts, { chunk: ctx.d.net.logChunk });
   const leaf = await ctx.store.findLeaf(ctx.d.deployment.pool, commitment);

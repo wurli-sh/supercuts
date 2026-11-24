@@ -8,7 +8,7 @@ import {
 } from "@supercuts/core";
 import { erc20Abi, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
 import {
-  assertMessage, envelopeHash, openEnvelopeWithKey, sealEnvelopeWithKey, sigFromJson, sigToJson,
+  assertMessage, envelopeHash, openEnvelopeWithKey, verifyEnvelopeSignature, sealEnvelopeWithKey, sigFromJson, sigToJson,
   ZERO_HASH, type A2AHandler, type A2AResult, type AgentCard, type Envelope, type Message,
 } from "@supercuts/transport";
 import { decideSeller, policyFromChain } from "./policy.ts";
@@ -20,7 +20,7 @@ export interface SellerTerms {
   buyerWallet: Address; serviceId?: string;
   current?: { amount: string; mode: PaymentMode; expiry: string; revision: number };
   agreement?: Record<string, unknown>; sellerSig?: { R8x: string; R8y: string; S: string }; buyerSig?: { R8x: string; R8y: string; S: string };
-  tagIndex?: number; paymentCommitment?: string; settlement?: { kind: string; txHash: Hex; recordTx?: Hex | null }; delivered?: boolean;
+  tagIndex?: number; paymentCommitment?: string; agreedAt?: number; settlement?: { kind: string; txHash: Hex; recordTx?: Hex | null }; delivered?: boolean;
 }
 export const TAGS_LOW = 20;
 
@@ -50,7 +50,8 @@ export class SellerCoordinator implements A2AHandler {
   async receive(e: Envelope): Promise<A2AResult> {
     if (!e || e.v !== 1 || typeof e.dealId !== "string" || !/^\d{1,39}$/.test(e.dealId)) return { status: 400, error: "bad envelope" };
     if (!isAddressEqual(e.recipient, this.ctx.wallet)) return { status: 400, error: "not addressed to this seller" };
-    // the sender must hold a passport (checked on chain) and the envelope must extend this deal's transcript
+    // cheap check first (signature), then the on-chain passport lookup
+    try { await verifyEnvelopeSignature(e); } catch { return { status: 400, error: "bad envelope signature" }; }
     const buyer = await this.ctx.passport(getAddress(e.sender));
     if (!buyer) return { status: 403, error: "sender has no passport" };
     let opened: { body: Message; key: Hex };
@@ -64,8 +65,17 @@ export class SellerCoordinator implements A2AHandler {
     if (row && !isAddressEqual(row.counterparty as Address, e.sender)) return { status: 403, error: "deal belongs to another buyer" };
     const tr = await this.store.listTranscript(e.dealId);
     const prev = (tr.at(-1)?.hash as Hex | undefined) ?? ZERO_HASH;
-    if (e.seq !== tr.length + 1 || e.prevHash !== prev) return { status: 409, error: "replayed or out-of-order envelope" };
     const hash = envelopeHash(e);
+    // a buyer retrying the exact envelope we already took (lost reply, sleeping host) gets the same answer back
+    const same = tr.find((x) => x.seq === e.seq && x.direction === "in" && x.hash === hash);
+    if (same) {
+      const reply = tr.find((x) => x.seq === e.seq + 1 && x.direction === "out");
+      if (reply) return { status: 200, envelope: reply.envelope as unknown as Envelope };
+      const token = await this.store.latestReplyToken(e.dealId);
+      if (token) return this.poll(token);
+      return { status: 409, error: "envelope already received; no reply recorded" };
+    }
+    if (e.seq !== tr.length + 1 || e.prevHash !== prev) return { status: 409, error: "replayed or out-of-order envelope" };
     if (!row) await this.store.insertDeal({ dealId: e.dealId, role: "seller", state: "negotiating", counterparty: getAddress(e.sender), terms: { buyerWallet: getAddress(e.sender) } satisfies SellerTerms });
     await this.store.appendEnvelope(e.dealId, e.seq, "in", e, { body: opened.body, key: opened.key }, hash, prev);
 
@@ -88,8 +98,22 @@ export class SellerCoordinator implements A2AHandler {
     const r = await this.store.getReply(token);
     if (!r) return { status: 404, error: "unknown token" };
     if (r.error) return { status: 422, error: r.error };
+    if (!r.envelope && !this.inflight.has(token)) this.resume(token, r.dealId); // the process restarted mid-settlement
     if (!r.envelope) return { status: 202, poll: token };
     return { status: 200, envelope: r.envelope as Envelope };
+  }
+  /** Restarts a settlement whose job died with the process (Render sleeps/redeploys): idempotent. */
+  private resume(token: string, dealId: string): void {
+    const job = (async () => {
+      const tr = await this.store.listTranscript(dealId);
+      const row = await this.store.getDeal(dealId);
+      const delivered = [...tr].reverse().find((e) => e.direction === "out" && (e.body as { body: Message }).body.type === "delivery");
+      if (row?.state === "delivered" && delivered) { await this.store.putReply(token, dealId, delivered.envelope); return; }
+      const nd = [...tr].reverse().find((e) => e.direction === "in" && (e.body as { body: Message }).body.type === "note-delivery");
+      if (!nd) throw new Error("no settlement notice to resume");
+      await this.settle(dealId, (nd.body as { body: Extract<Message, { type: "note-delivery" }> }).body, token);
+    })().catch(async (err) => { await this.store.putReply(token, dealId, null, (err as Error).message); }).finally(() => this.inflight.delete(token));
+    this.inflight.set(token, job);
   }
   /** Test helper: waits for background settlement jobs. */
   async idle(): Promise<void> {
@@ -115,6 +139,8 @@ export class SellerCoordinator implements A2AHandler {
 
     if (m.type === "offer" || m.type === "counter") {
       if (t.agreement) return { type: "reject", reason: "already agreed" };
+      const now = BigInt(Math.floor(Date.now() / 1000));
+      if (BigInt(m.expiry) < now + 600n || BigInt(m.expiry) > now + 7n * 86_400n) return { type: "reject", reason: "expiry must be 10 min to 7 days ahead" };
       if (m.type === "offer") t.serviceId = m.serviceId;
       const item = this.catalog.find((c) => c.id === t.serviceId);
       if (!item) { await save({ state: "rejected", reason: "unknown service" }); return { type: "reject", reason: "unknown service" }; }
@@ -139,10 +165,15 @@ export class SellerCoordinator implements A2AHandler {
       const a = agreementFromJson(t.agreement);
       if (!verifyAgreementSignature("buyer", a, sigFromJson(m.buyerSig))) return { type: "reject", reason: "bad buyer signature" };
       t.buyerSig = m.buyerSig;
+      t.agreedAt = Math.floor(Date.now() / 1000);
       await save({ state: "agreed", commitment: dealCommitment(a).toString() });
       return { type: "accept", revision: a.revision, agreement: t.agreement, sellerSig: t.sellerSig, buyerSig: t.buyerSig };
     }
-    if (m.type === "reject") { await save({ state: "rejected", reason: m.reason }); return { type: "reject", reason: "acknowledged" }; }
+    if (m.type === "reject") {
+      await save({ state: "rejected", reason: m.reason });
+      if (!t.buyerSig) await this.store.releaseTag(dealId); // an unsigned deal gives its spend tag back
+      return { type: "reject", reason: "acknowledged" };
+    }
     return { type: "reject", reason: `unexpected ${m.type}` };
   }
 
@@ -183,6 +214,7 @@ export class SellerCoordinator implements A2AHandler {
     const row = (await this.store.getDeal(dealId))!;
     const t = row.terms as unknown as SellerTerms;
     if (!t.agreement || !t.buyerSig) throw new Error("deal not agreed");
+    if (t.delivered) throw new Error("already delivered");
     const a = agreementFromJson(t.agreement);
     const level = this.confirmations === "safe" ? "safe" : { blocks: this.confirmations };
     const receipt = await waitFor(this.ctx.d.pub, m.txHash as Hex, level, { pollMs: this.ctx.pollMs, timeoutMs: 170_000 });
@@ -210,7 +242,12 @@ export class SellerCoordinator implements A2AHandler {
         } catch { /* other event */ }
       }
       if (paid < a.amount) throw new Error(`payment ${paid} below the agreed ${a.amount}`);
-      const req = await signRequest("public-settlement", this.ctx.d.keys.wallet, {
+      const blk = await this.ctx.d.pub.getBlock({ blockNumber: receipt.blockNumber });
+      if (t.agreedAt && Number(blk.timestamp) < t.agreedAt - 60) throw new Error("payment predates the agreement");
+      const used = await this.store.getOp(`paid:${m.txHash.toLowerCase()}`);
+      if (used && used.dealId !== dealId) throw new Error("payment already used for another deal");
+      await this.store.journal(`paid:${m.txHash.toLowerCase()}`, "public-payment", dealId, {});
+      const req = await signRequest(`public-settlement@${this.ctx.d.net.chainId}`, this.ctx.d.keys.wallet, {
         kind: m.kind, txHash: m.txHash as Hex, paymentRequestId: m.paymentRequestId, dealCommitment: dealCommitment(a).toString(), amount: a.amount.toString(), buyer: a.buyerWallet,
       });
       const rec = await this.ctx.d.relayer.publicSettlement(req);

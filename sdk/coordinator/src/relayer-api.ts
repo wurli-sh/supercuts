@@ -49,7 +49,7 @@ export class HttpRelayer implements RelayerApi {
     this.base = base.replace(/\/$/, "");
   }
   private async post<T>(path: string, body: unknown): Promise<T> {
-    const r = await fetch(`${this.base}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: toJson(body) });
+    const r = await fetch(`${this.base}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: toJson(body), signal: AbortSignal.timeout(60_000) });
     const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
     if (!r.ok) throw new RelayerError(r.status, j);
     return j as T;
@@ -58,7 +58,7 @@ export class HttpRelayer implements RelayerApi {
   async health(retries = 6): Promise<Record<string, unknown>> {
     for (let i = 0; ; i++) {
       try {
-        const r = await fetch(`${this.base}/health`);
+        const r = await fetch(`${this.base}/health`, { signal: AbortSignal.timeout(20_000) });
         if (r.ok) return (await r.json()) as Record<string, unknown>;
         if (i >= retries) throw new Error(`relayer health HTTP ${r.status}`);
       } catch (e) {

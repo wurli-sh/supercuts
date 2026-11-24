@@ -1,7 +1,7 @@
 // Single-deal disclosure (P2.6). The package carries the agreement opening, both EdDSA signatures, the signed
 // transcript plus each message's key (so the auditor can decrypt and check the wallet-signed plaintext), and the
 // settlement reference; it is sealed to the auditor's X25519 key and reveals nothing about other deals.
-import { decodeEventLog, isAddressEqual, keccak256, type Address, type Hex } from "viem";
+import { decodeEventLog, isAddressEqual, keccak256, toHex, type Address, type Hex } from "viem";
 import { agreementFromJson, canonicalJson, dealCommitment, verifyAgreementSignature, type DisclosurePackage } from "@supercuts/core";
 import { Contracts, erc20Abi, supercutsPassportAbi, supercutsShieldedPoolAbi, type Deployment, type Public } from "@supercuts/evm";
 import type { Store } from "@supercuts/store";
@@ -71,12 +71,20 @@ export async function verifyDisclosure(sealed: SealedDisclosure, auditor: Transp
         try { const ev = decodeEventLog({ abi: supercutsShieldedPoolAbi, data: l.data, topics: l.topics }); return ev.eventName === "DealTransferred" && ev.args.dealCommitment === commitment; } catch { return false; }
       });
     } else {
-      checks.paymentTransfer = receipt.logs.some((l) => {
+      checks.paymentTransfer = receipt.status === "success" && receipt.logs.some((l) => {
         if (!isAddressEqual(l.address, deployment.asset)) return false;
-        try { const ev = decodeEventLog({ abi: erc20Abi, data: l.data, topics: l.topics }); return ev.eventName === "Transfer" && isAddressEqual(ev.args.to, a.sellerWallet) && ev.args.value >= a.amount; } catch { return false; }
+        try {
+          const ev = decodeEventLog({ abi: erc20Abi, data: l.data, topics: l.topics });
+          return ev.eventName === "Transfer" && isAddressEqual(ev.args.from, a.buyerWallet) && isAddressEqual(ev.args.to, a.sellerWallet) && ev.args.value >= a.amount;
+        } catch { return false; }
       });
+      // the record must be for *this* payment: paymentRef = tx hash (eip3009) or keccak256(payment_request_id) (hsp)
+      const ref = s.kind === "hsp" ? (s.paymentRequestId ? keccak256(toHex(s.paymentRequestId)) : null) : s.txHash;
       const recs = await pub.getContractEvents({ address: deployment.passport, abi: supercutsPassportAbi, eventName: "PublicSettlement", fromBlock: BigInt(deployment.deployedAtOrBeforeBlock) });
-      checks.publicSettlementRecorded = recs.some((r) => (r.args as { dealCommitment?: bigint; to?: Address }).dealCommitment === commitment && isAddressEqual((r.args as { to: Address }).to, a.sellerWallet));
+      checks.publicSettlementRecorded = recs.some((r) => {
+        const x = r.args as { paymentRef?: Hex; dealCommitment?: bigint; to?: Address; from?: Address };
+        return x.paymentRef === ref && x.dealCommitment === commitment && isAddressEqual(x.to!, a.sellerWallet) && isAddressEqual(x.from!, a.buyerWallet);
+      });
     }
     return report();
   } catch (e) {

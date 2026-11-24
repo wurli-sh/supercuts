@@ -1,16 +1,20 @@
 // Seller owner's local withdraw (D-29): fetch received notes from the seller service (owner-signed), rebuild each
 // note with the locally stored spend secret, then prove and relay fixed-amount partial withdrawals (D-22, D-24).
+import { createHash } from "node:crypto";
 import { isAddressEqual, type Address, type Hex, type LocalAccount } from "viem";
 import { domain, FIXED_AMOUNTS, noteCommitment, paymentSalt, spendTag, type BabyJubKey } from "@supercuts/core";
 import { buildWithdrawInput, newNote, NoteWallet, nullifierOf, planWithdrawals, type OwnedNote, type Prover, type ProofCalldata } from "@supercuts/shielded";
 import { loadTree, syncTree, waitFor, Contracts, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
 import type { Store } from "@supercuts/store";
-import { RelayerError, type RelayerApi } from "./relayer-api.ts";
+import type { RelayerApi } from "./relayer-api.ts";
 
-export interface OwnerChallenge { handle: string; action: string; nonce: string; expiresAt: number }
-export const ownerMessage = (c: OwnerChallenge): string => `supercuts/v1/owner\n${JSON.stringify({ action: c.action, expiresAt: c.expiresAt, handle: c.handle, nonce: c.nonce })}`;
-export async function ownerHeaders(owner: LocalAccount, handle: string, action: string): Promise<Record<string, string>> {
-  const c: OwnerChallenge = { handle, action, nonce: crypto.randomUUID(), expiresAt: Math.floor(Date.now() / 1000) + 120 };
+export interface OwnerChallenge { handle: string; action: string; nonce: string; expiresAt: number; bodySha256: string }
+export const ownerMessage = (c: OwnerChallenge): string =>
+  `supercuts/v1/owner\n${JSON.stringify({ action: c.action, bodySha256: c.bodySha256, expiresAt: c.expiresAt, handle: c.handle, nonce: c.nonce })}`;
+export const bodyDigest = (body: string): string => createHash("sha256").update(body).digest("hex");
+/** The signature covers the action and the exact request body, so a captured header cannot carry other tags. */
+export async function ownerHeaders(owner: LocalAccount, handle: string, action: string, body = ""): Promise<Record<string, string>> {
+  const c: OwnerChallenge = { handle, action, nonce: crypto.randomUUID(), expiresAt: Math.floor(Date.now() / 1000) + 120, bodySha256: bodyDigest(body) };
   return { "x-supercuts-owner": Buffer.from(JSON.stringify({ ...c, signature: await owner.signMessage({ message: ownerMessage(c) }) })).toString("base64url") };
 }
 
@@ -23,7 +27,7 @@ export interface WithdrawDeps {
 export interface WithdrawRound { amount: string; txHash: Hex; ms: number }
 
 export async function fetchReceivedNotes(d: Pick<WithdrawDeps, "owner" | "sellerUrl" | "handle">) {
-  const r = await fetch(`${d.sellerUrl.replace(/\/$/, "")}/owner/notes`, { headers: await ownerHeaders(d.owner, d.handle, "notes") });
+  const r = await fetch(`${d.sellerUrl.replace(/\/$/, "")}/owner/notes`, { headers: await ownerHeaders(d.owner, d.handle, "notes"), signal: AbortSignal.timeout(30_000) });
   if (!r.ok) throw new Error(`owner notes: HTTP ${r.status} ${await r.text()}`);
   return ((await r.json()) as { notes: { commitment: string; amount: string; tagIndex: number; leafIndex: number; settlementNonce: string; dealId: string }[] }).notes;
 }
@@ -46,6 +50,28 @@ export async function ownerWithdraw(d: WithdrawDeps, opts: { recipient: Address;
     await wallet.importReceived(note);
   }
   const rounds: WithdrawRound[] = [];
+  // resume half-done rounds first: a journaled withdraw is relayed (or observed) and its change note promoted
+  for (const op of await d.store.listOps(["pending", "submitted"])) {
+    if (op.kind !== "withdraw") continue;
+    const p = op.payload as { proof: ProofCalldata; note: string; change: string };
+    const note = (await d.store.getNote<OwnedNote>(p.note))!.opening!;
+    let txHash = op.txHash as Hex | null;
+    if (!txHash && !(await contracts.noteConsumed(nullifierOf(note)))) {
+      txHash = (await d.relayer.withdraw(p.proof)).txHash;
+      await d.store.updateOp(op.opRef, { state: "submitted", txHash });
+    }
+    if (txHash) await waitFor(d.pub, txHash, { blocks: d.chainingBlocks ?? 2 }, { pollMs: d.pollMs ?? 500 });
+    await wallet.markSpent(p.note);
+    await syncTree(d.store, contracts, { chunk: d.net.logChunk });
+    const leaf = await d.store.findLeaf(d.deployment.pool, p.change);
+    if (leaf) await wallet.markInserted(p.change, leaf.leafIndex);
+    await d.store.updateOp(op.opRef, { state: "done" });
+    rounds.push({ amount: String(op.result?.amount ?? "resumed"), txHash: (txHash ?? "0x") as Hex, ms: 0 });
+  }
+  // a crash between reserve and journal leaves a note reserved with no op: release it (its pending change was never used)
+  for (const n of await d.store.listNotes<OwnedNote>(["reserved"])) {
+    if (n.reservedBy?.startsWith("withdraw:") && !(await d.store.getOp(n.reservedBy))) await wallet.release(n.commitment);
+  }
   let remainder = 0n;
   for (const start of await wallet.listSpendable()) {
     let cur = start;
@@ -64,12 +90,13 @@ export async function ownerWithdraw(d: WithdrawDeps, opts: { recipient: Address;
         const tree = await loadTree(d.store, d.deployment.pool);
         const proof = await d.prover.prove("withdraw", buildWithdrawInput({ note: cur.note, leafIndex: cur.leafIndex, tree, amount: piece, recipient: opts.recipient, change }));
         op = await d.store.journal(opRef, "withdraw", null, { proof, note: cur.commitment, change: changeCommitment });
+        await d.store.updateOp(opRef, { result: { amount: piece.toString() } });
       }
       const p = op.payload as { proof: ProofCalldata; note: string; change: string };
       change = (await d.store.getNote<OwnedNote>(p.change))!.opening!;
       let txHash = op.txHash as Hex | null;
       if (!txHash && !(await contracts.noteConsumed(nullifierOf(cur.note)))) {
-        try { txHash = (await d.relayer.withdraw(p.proof)).txHash; } catch (e) { if (!(e instanceof RelayerError)) throw e; throw e; }
+        txHash = (await d.relayer.withdraw(p.proof)).txHash;
         await d.store.updateOp(opRef, { state: "submitted", txHash });
       }
       if (txHash) await waitFor(d.pub, txHash, { blocks: d.chainingBlocks ?? 2 }, { pollMs: d.pollMs ?? 500 });
@@ -100,7 +127,8 @@ export async function generateTags(store: Store, handle: string, count: number):
   return out;
 }
 export async function uploadTags(owner: LocalAccount, sellerUrl: string, handle: string, tags: { index: number; tag: string }[]): Promise<{ added: number; unused: number }> {
-  const r = await fetch(`${sellerUrl.replace(/\/$/, "")}/owner/tags`, { method: "POST", headers: { "content-type": "application/json", ...(await ownerHeaders(owner, handle, "tags")) }, body: JSON.stringify({ tags }) });
+  const body = JSON.stringify({ tags });
+  const r = await fetch(`${sellerUrl.replace(/\/$/, "")}/owner/tags`, { method: "POST", headers: { "content-type": "application/json", ...(await ownerHeaders(owner, handle, "tags", body)) }, body, signal: AbortSignal.timeout(30_000) });
   if (!r.ok) throw new Error(`upload tags: HTTP ${r.status} ${await r.text()}`);
   return (await r.json()) as { added: number; unused: number };
 }
