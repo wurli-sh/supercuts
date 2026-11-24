@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-11-24T12:37:34.962Z",
+  "project": "supercuts-seoul",
+  "ref": "icnmxgltdvptmuyihrap",
+  "region": "ap-southeast-2",
+  "status": "ACTIVE_HEALTHY",
+  "pooler": {
+    "host": "aws-1-ap-southeast-2.pooler.supabase.com",
+    "port": 6543,
+    "mode": "transaction"
+  },
+  "before": {
+    "schemas": null,
+    "roles": null
+  },
+  "after": {
+    "schemas": "relayer,sellers",
+    "roles": "supercuts_relayer,supercuts_sellers"
+  },
+  "checks": {
+    "relayer role reads its own schema": true,
+    "sellers role reads its own schema": true,
+    "relayer role cannot read sellers": true,
+    "sellers role cannot read relayer": true,
+    "no spend_secrets table on hosted schemas": true,
+    "anon/authenticated have no access to relayer or sellers": true
+  },
+  "secretsStoredAt": "~/.supercuts/hosted/testnet.json (0600, not committed)",
+  "resourcesChanged": true
+}
