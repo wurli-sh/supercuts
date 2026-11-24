@@ -23,5 +23,8 @@
     "zod": "^4.6.7",
     "viem": "^2.58.4",
     "@supercuts/shielded": "workspace:*"
+  },
+  "devDependencies": {
+    "@supercuts/scripts": "workspace:*"
   }
 }
