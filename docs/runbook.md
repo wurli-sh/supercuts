@@ -80,3 +80,18 @@ Against the hosted services (no local services, no tunnels):
 
 Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
 HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 45).
+
+## Browser testing (D-33)
+
+All UI e2e, accessibility audits, screenshots and UI bug reproduction use `agent-browser`.
+
+| what | command |
+|---|---|
+| install / upgrade (user prefix) | `npm install -g --prefix ~/.local agent-browser@<version>`, then `agent-browser install` |
+| health | `agent-browser doctor` (add `--quick` to skip the launch test) |
+| usage guide (version-matched) | `agent-browser skills get core` (read before first use) |
+| session name | `agent-browser session id --scope worktree --prefix sc`; pass `--session <name>` on every command |
+| bug loop | `open <url>` → `snapshot -i` → `errors` / `console` → act on `@eN` refs → re-snapshot |
+| a11y | `agent-browser a11y --json` (vendored axe-core) |
+
+Never use the default unnamed session: it is shared with every agent on the machine.

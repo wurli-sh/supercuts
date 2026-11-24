@@ -250,3 +250,14 @@ first payment.
 - **Remote e2e runs only against the hosted services.** The passport accepts only `https://` seller endpoints off 31337, and
   the owner chose Render over a tunnel. Real-token runs use small amounts funded by the HSP payer and send the withdraw payout
   back to it; the reorg rehearsal stays local-only (needs anvil).
+
+## Browser testing tool (D-33), 2026-11-24
+- **Owner decision:** `agent-browser` (github.com/vercel-labs/agent-browser) for all e2e UI testing, accessibility checks,
+  screenshots and UI bug fixing, in place of Playwright (P3.3 is amended to match).
+- **Installed:** `agent-browser 0.44.0` at `~/.local/bin` (upgraded in place from 0.38.1; `agent-browser upgrade` tried to
+  write to root-owned `/usr/lib`). Browser: Chrome for Testing 158.0.8127.88 from `agent-browser install`, at
+  `~/.agent-browser/browsers/` (the system Chrome 150 is behind and is not used). `agent-browser doctor`: 10 pass, 0 fail.
+- **Smoke test passed:** `open`, `snapshot -i`, `a11y --json` (axe-core 4.12.1), `set viewport`, `set media reduced-motion`,
+  `eval`, `screenshot`, `errors`.
+- **Claude Code discovery skill** installed globally (`skills add vercel-labs/agent-browser -g --agent claude-code`) at
+  `~/.claude/skills/agent-browser`; it only points to `agent-browser skills get core`, which matches the installed version.
