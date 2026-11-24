@@ -51,7 +51,41 @@ const gates = {
     ["Render services healthy, URLs in docs/runbook.md", () => ({ ok: existsSync(resolve(root, "docs/runbook.md")) && /onrender\.com/.test(readFileSync(resolve(root, "docs/runbook.md"), "utf8")) && exists("docs/evidence", /^hosting-health-/), detail: "needs H-4 tokens and provisioning" })],
     ...["docs/privacy-model.md", "docs/security.md", "docs/hsp-integration.md", "docs/runbook.md"].map((f) => [`${f} written`, () => file(f)]),
   ],
+  g3: [
+    ["web: unit tests (explorer decoding)", () => sh(resolve(root, "web/node_modules/.bin/vitest"), ["run"], resolve(root, "web"))],
+    ["web: typecheck", () => {
+      const sync = sh("node", ["scripts/sync-config.mjs"], resolve(root, "web"));
+      return sync.ok ? sh(resolve(root, "web/node_modules/.bin/tsc"), ["--noEmit"], resolve(root, "web")) : sync;
+    }],
+    ["web: lint", () => sh(resolve(root, "web/node_modules/.bin/eslint"), ["."], resolve(root, "web"))],
+    ["web: build", () => sh(resolve(root, "web/node_modules/.bin/next"), ["build"], resolve(root, "web"))],
+    ["web: token parity with roof (--rq- -> --sc-)", () => sh("node", ["scripts/check-tokens.mjs"], resolve(root, "web"))],
+    ["web: agent-browser e2e, landing + explorer (fixture mode)", () => sh("node", ["e2e/run.mjs", "--no-screenshots"], resolve(root, "web"))],
+    ["web: screenshots committed (2 pages x 375/768/1440)", () => {
+      const r = spawnSync("git", ["ls-files", "web/e2e/screenshots"], { cwd: root, encoding: "utf8" });
+      const n = r.stdout.split("\n").filter((f) => /\.png$/.test(f)).length;
+      return { ok: n >= 6, detail: `${n} committed` };
+    }],
+    ["web: deployed URL serves the landing and the explorer", () => liveWeb()],
+  ],
 };
+
+/** The deployed landing: SC_WEB_URL, else the newest docs/evidence/web-deploy-*.json. Checks 200 + hero heading, then the e2e. */
+function liveWeb() {
+  let url = process.env.SC_WEB_URL;
+  if (!url && existsSync(resolve(root, "docs/evidence"))) {
+    const f = readdirSync(resolve(root, "docs/evidence")).filter((x) => /^web-deploy-.*\.json$/.test(x)).sort().at(-1);
+    if (f) url = JSON.parse(readFileSync(resolve(root, "docs/evidence", f), "utf8")).url;
+  }
+  if (!url) return { ok: false, detail: "not deployed: needs the Vercel deploy (H-0 deployLanding, H-4); set SC_WEB_URL or record docs/evidence/web-deploy-<date>.json" };
+  const home = spawnSync("curl", ["-sL", "-m", "60", "-w", "\n%{http_code}", url], { encoding: "utf8" });
+  const code = home.stdout.trim().split("\n").at(-1);
+  if (code !== "200" || !home.stdout.includes("Private deals")) return { ok: false, detail: `${url} -> ${code}, hero heading ${home.stdout.includes("Private deals") ? "found" : "missing"}` };
+  const explorer = spawnSync("curl", ["-sL", "-o", "/dev/null", "-m", "120", "-w", "%{http_code}", new URL("/explorer", url).href], { encoding: "utf8" }).stdout;
+  if (explorer !== "200") return { ok: false, detail: `${url}/explorer -> ${explorer}` };
+  return sh("node", ["e2e/run.mjs", "--url", url, "--no-screenshots"], resolve(root, "web"));
+}
+
 function coverage(dir) {
   const r = spawnSync(resolve(root, "node_modules/.bin/vitest"), ["run", "--coverage.enabled", "--coverage.reporter=json-summary", "--coverage.include=src/**"], { cwd: resolve(root, dir), encoding: "utf8", timeout: 900_000 });
   if (r.status !== 0) return { ok: false, detail: (r.stdout + r.stderr).trim().split("\n").slice(-6).join("\n") };

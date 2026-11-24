@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Eye } from "../../icons";
 import { TRANSITION } from "@/lib/motion";
 import styles from "./landing.module.css";
@@ -19,8 +19,24 @@ const SCRIPT: readonly Line[] = [
 const STEP_MS = 1500;
 const HOLD_MS = 4200;
 
+const QUERY = "(prefers-reduced-motion: reduce)";
+const subscribe = (cb: () => void) => {
+  const m = window.matchMedia(QUERY);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+
+/**
+ * Reduced-motion preference that is safe to hydrate: the server and the first client render both use `false`, then
+ * React re-renders with the real value. (motion's useReducedMotion reads it on the first render, which made a
+ * reduced-motion visitor's first render differ from the server HTML: React error #418.)
+ */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
+}
+
 export function HeroDemo() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [step, setStep] = useState(1);
   /** With reduced motion the whole exchange is shown at once and nothing loops. */
   const shown = reduce ? SCRIPT.length : step;

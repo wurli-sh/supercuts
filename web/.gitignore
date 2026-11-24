@@ -2,4 +2,6 @@
 next-env.d.ts
 lib/generated/
 *.tsbuildinfo
+AGENTS.md
+CLAUDE.md
 .vercel

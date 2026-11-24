@@ -1,4 +1,5 @@
 import "server-only";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createPublicClient, http, type Log } from "viem";
 import { unstable_cache } from "next/cache";
 import { chunkRanges, decodeActivity, summarize, type Summary } from "./activity";
@@ -7,6 +8,11 @@ import { SERVICES, type Deployment } from "./generated/config";
 
 /** HSK testnet answers "block range too large" above ~5k blocks per getLogs (5,001 ok, 10,000 refused on 2026-11-24). */
 const CHUNK = 5_000n;
+
+// testnet.hsk.xyz resolves to 3 IPv6 + 3 IPv4 Cloudflare addresses. Node's happy eyeballs gives each 250 ms; where IPv6
+// does not route and the IPv4 handshake is slower, every attempt times out (ETIMEDOUT in ~800 ms) while curl works.
+// 1.5 s per attempt fixed it (6/6 vs 1/5 on 2026-11-24). Affects all server fetches, including the health probes.
+setDefaultAutoSelectFamilyAttemptTimeout(1_500);
 const CONCURRENCY = 3;
 
 /** Per-network memo of logs already read, so a warm server only asks for the blocks since the last read. */
@@ -43,12 +49,13 @@ export function toJson<T>(v: T): unknown {
   return JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
 }
 
-const cached = unstable_cache(async (name: string, d: Deployment) => toJson(await load(d)), ["pool-activity"], { revalidate: 30 });
+/** The key carries the network and the mode, so fixture data and chain data never share a cache entry. */
+const cached = unstable_cache(async (_key: string, d: Deployment) => toJson(await load(d)), ["pool-activity-v1"], { revalidate: 30 });
 
 /** Never fakes data: an RPC failure is returned as an error for the page to show. */
 export async function getPoolActivity(d: Deployment): Promise<{ ok: true; data: SerializedActivity } | { ok: false; error: string }> {
   try {
-    return { ok: true, data: (await cached(d.name, d)) as SerializedActivity };
+    return { ok: true, data: (await cached(`${d.name}:${fixtureMode() ? "fixture" : d.chainId}`, d)) as SerializedActivity };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message.split("\n")[0]! : String(e) };
   }

@@ -81,6 +81,23 @@ Against the hosted services (no local services, no tunnels):
 Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
 HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 45).
 
+## Web: landing and explorer (`web/`, Phase 3)
+
+| what | command |
+|---|---|
+| dev server (port 3300) | `pnpm --filter @supercuts/web dev` |
+| unit tests, typecheck, lint, build | `pnpm --filter @supercuts/web test` / `typecheck` / `lint` / `build` |
+| e2e, fixture explorer data (needs a build; starts its own server on 3311) | `pnpm --filter @supercuts/web e2e` |
+| e2e against a running site, live chain data; rewrites `web/e2e/screenshots/` | `pnpm --filter @supercuts/web e2e --url <base>` |
+| token parity with roof | `pnpm --filter @supercuts/web check-tokens` |
+| OG image (`web/public/og.png`) | `pnpm --filter @supercuts/web og` |
+| gate | `pnpm gate g3` (the deployed-URL check needs `SC_WEB_URL` or `docs/evidence/web-deploy-<date>.json`) |
+
+- The site carries its network facts from `config/` through `web/scripts/sync-config.mjs` (runs before dev, build and
+  typecheck). Networks shown: `hsk-mainnet` (once deployed), `hsp-testnet`, and the `hsk-testnet` smoke run (mock USDC).
+- `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.
+- `RELAYER_URL` / `SELLERS_URL` override the hosted service URLs on the health strip; `RPC_<NETWORK>` overrides an RPC.
+
 ## Browser testing (D-33)
 
 All UI e2e, accessibility audits, screenshots and UI bug reproduction use `agent-browser`.

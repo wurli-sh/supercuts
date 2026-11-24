@@ -46,5 +46,4 @@
 
 /* Supercuts additions. The wordmark ghost scales with the footer width; PublicPage pages are forced dark like the landing. */
 .page { min-height: 100dvh; background: var(--sc-canvas); color: var(--sc-ink); }
-.ghost .ghostMark { display: flex; font-size: clamp(64px, 17vw, 240px); gap: 0.3em; }
-.ghost .ghostMark > span { width: 0.6em; height: 0.6em; }
+.ghost .ghostMark { height: auto; }

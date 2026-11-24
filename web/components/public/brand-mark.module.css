@@ -1,5 +1,6 @@
-/* Colours follow roof's brand-mark rules: ink on light, white on dark. */
-.mark { display: inline-flex; align-items: center; gap: 8px; flex: none; color: #0c0f10; font-size: 22px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+/* Colours follow roof's brand-mark rules: ink on light, white on dark; the split half is the accent. */
+.mark { display: block; flex: none; height: 26px; width: auto; aspect-ratio: 184 / 40; color: #0c0f10; overflow: visible; }
 :global([data-theme="dark"]) .mark { color: #fff; }
 :global([data-theme="dark"]) .mark[data-surface="light"] { color: #0c0f10; }
-.dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, var(--sc-accent) 50%); }
+.half { fill: var(--sc-accent); }
+.word { fill: currentColor; font-family: var(--sc-font-ui-stack); font-size: 31px; font-weight: 600; letter-spacing: -0.04em; }
