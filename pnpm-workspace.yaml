@@ -7,6 +7,7 @@ packages:
   - packaging/*
   - agents
   - scripts
+  - web
 allowBuilds:
   blake-hash: false # native hash addon; circomlibjs falls back to JS
   esbuild: true
