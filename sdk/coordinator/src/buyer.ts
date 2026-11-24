@@ -23,7 +23,7 @@ export interface BuyerTerms {
   sellerWallet: Address; sellerHandle: string; endpoint: string; card: AgentCard;
   serviceId?: string; last?: { from: "buyer" | "seller"; type: string; amount?: string; mode?: PaymentMode; expiry?: string; revision?: number; reason?: string };
   agreement?: Record<string, unknown>; sellerSig?: { R8x: string; R8y: string; S: string }; buyerSig?: { R8x: string; R8y: string; S: string };
-  approved?: boolean; pendingDecision?: string;
+  approved?: boolean; pendingDecision?: string; pendingAccept?: Extract<Message, { type: "accept" }>;
   settlement?: { kind: "shielded" | "hsp" | "eip3009"; txHash: Hex; blockNumber?: number; flowId?: string; paymentRequestId?: string; inlineFunding?: boolean };
   delivery?: unknown;
 }
@@ -193,13 +193,25 @@ export class BuyerCoordinator {
     if (row.state !== "needs-owner-approval") throw new Error("deal is not waiting for approval");
     t.approved = true;
     delete t.pendingDecision;
+    const pending = t.pendingAccept;
+    delete t.pendingAccept;
     await this.save(dealId, t, { state: "negotiating", reason: null });
-    return this.acceptOffer(dealId);
+    // the seller may already have signed (it accepted our offer directly): countersign that agreement
+    return pending ? this.countersign(dealId, pending) : this.acceptOffer(dealId);
   }
 
   private async countersign(dealId: string, reply: Extract<Message, { type: "accept" }>): Promise<DealStatus> {
     const { t } = await this.deal(dealId);
     const a = agreementFromJson(reply.agreement!);
+    // owner limits apply on every path to a signature, including a seller that accepted our offer outright
+    const dec = await this.decide(dealId, a.amount, a.mode);
+    if (dec.action === "reject") throw new Error(`policy: ${dec.reason}`);
+    if (dec.action === "needs-owner-approval") {
+      t.pendingDecision = dec.reason;
+      t.pendingAccept = reply;
+      await this.save(dealId, t, { state: "needs-owner-approval", reason: dec.reason });
+      return this.status(dealId);
+    }
     const tr = await this.store.listTranscript(dealId);
     const lastOut = [...tr].reverse().find((e) => e.direction === "out")!;
     await this.checkAgreement(a, t, lastOut.hash as Hex);

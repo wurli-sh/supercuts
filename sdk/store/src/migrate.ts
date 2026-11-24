@@ -4,7 +4,7 @@ import type { Db } from "./adapter.ts";
 
 export type Schema = "relayer" | "sellers" | "local";
 export const SCHEMAS: readonly Schema[] = ["relayer", "sellers", "local"];
-const dir = resolve(import.meta.dirname, "../migrations");
+const dir = process.env.SUPERCUTS_MIGRATIONS_DIR ?? resolve(import.meta.dirname, "../migrations");
 
 export function assertSchema(s: string): asserts s is Schema {
   if (!SCHEMAS.includes(s as Schema)) throw new Error(`bad schema ${s}`);
