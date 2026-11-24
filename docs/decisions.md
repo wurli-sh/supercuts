@@ -102,3 +102,15 @@ Published GitHub Release `circuits-v1` on `wurli-sh/supercuts-seoul` (9 artifact
 re-downloaded and its SHA-256 matched. URLs and hashes are in `config/artifacts.json` (`release`). **The repo is private**, so
 `supercuts proofs install` must download with an authenticated `gh` (wurli-sh) or a token; anonymous download fails. If the repo goes public
 later nothing changes. Script: `pnpm --filter @supercuts/circuits publish:artifacts`.
+
+## Supabase access (H-4), 2026-11-24
+
+The owner configured `SUPABASE_ACCESS_TOKEN` in the repository-root `.env` (git-ignored).
+A read-only request to `GET https://api.supabase.com/v1/projects` returned HTTP 200 and
+one accessible project. Evidence: [access check](evidence/supabase-access-2026-11-24.json).
+The check records no token, project identifiers, or response body, and changes no resources.
+
+Authentication and project-list access are verified. Project creation, database connectivity,
+and write permissions remain unverified. H-4 remains partial; no other provider token was
+checked. `scripts/provision-supabase.ts` and `pnpm hosting:check` are still planned, not
+implemented. Runtime services will use per-role Postgres `DATABASE_URL` values per D-25.

@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-24T09:58:16.796Z",
+  "method": "GET",
+  "endpoint": "https://api.supabase.com/v1/projects",
+  "httpStatus": 200,
+  "accessibleProjectCount": 1,
+  "verified": [
+    "authentication",
+    "project-list access"
+  ],
+  "unverified": [
+    "project creation",
+    "database connectivity",
+    "write permissions",
+    "other provider tokens"
+  ],
+  "resourcesChanged": false
+}
