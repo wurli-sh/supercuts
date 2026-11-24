@@ -19,8 +19,8 @@
     "@supercuts/prover": "workspace:*",
     "@supercuts/transport": "workspace:*",
     "@supercuts/shielded": "workspace:*",
-    "@supercuts/sellers": "workspace:*",
-    "viem": "^2.58.4"
+    "viem": "^2.58.4",
+    "@supercuts/hsp": "workspace:*"
   },
   "bin": {
     "supercuts": "./src/main.ts"
