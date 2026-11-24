@@ -1,6 +1,6 @@
 {
   "gate": "g3",
-  "date": "2026-11-24T14:39:21.242Z",
+  "date": "2026-11-24T15:28:12.841Z",
   "pass": true,
   "results": [
     {
@@ -20,7 +20,7 @@
       "pass": true
     },
     {
-      "check": "web: token parity with roof (--rq- -> --sc-)",
+      "check": "web: colour and shadow tokens match wotta (D-35)",
       "pass": true
     },
     {

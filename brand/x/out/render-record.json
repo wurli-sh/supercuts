@@ -1,14 +1,14 @@
 {
-  "renderedAt": "2026-11-24T15:25:14.037Z",
-  "api": "http://localhost:3300",
+  "renderedAt": "2026-11-24T15:27:02.213Z",
+  "api": "https://supercuts-seoul-web.vercel.app",
   "explorer": {
     "NETWORK": "HashKey Chain testnet",
     "NOTES": "9 notes hide",
     "DEALS": "2 shielded deals",
     "PUBLIC": "1 settlement is public.",
     "ROWS": "<div class=\"r\"><span class=\"b\">36169076</span><span>Shielded deal</span><span class=\"w\">0x1d45…bedd <span>amount <span class=\"redaction\"></span></span> <span>payee <span class=\"redaction\"></span></span></span></div><div class=\"r\"><span class=\"b\">36169088</span><span>Public settlement</span><span class=\"w\">0x262d…249B → 0x5f7a…53Cd <b>3.00 USDC</b></span></div><div class=\"r\"><span class=\"b\">36169073</span><span>Deposit</span><span class=\"w\">5.00 USDC into the pool</span></div>",
-    "HEAD": "36173604",
-    "TIME": "2026-11-24 15:24 UTC"
+    "HEAD": "36173677",
+    "TIME": "2026-11-24 15:26 UTC"
   },
   "assets": [
     {
