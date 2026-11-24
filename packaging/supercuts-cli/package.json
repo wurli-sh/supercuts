@@ -1,0 +1,28 @@
+{
+  "name": "@supercuts/cli",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supercuts/core": "workspace:*",
+    "@supercuts/store": "workspace:*",
+    "@supercuts/evm": "workspace:*",
+    "@supercuts/coordinator": "workspace:*",
+    "@supercuts/prover": "workspace:*",
+    "@supercuts/transport": "workspace:*",
+    "@supercuts/shielded": "workspace:*",
+    "@supercuts/sellers": "workspace:*",
+    "viem": "^2.58.4"
+  },
+  "bin": {
+    "supercuts": "./src/main.ts"
+  }
+}

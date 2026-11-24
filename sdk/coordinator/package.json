@@ -1,0 +1,23 @@
+{
+  "name": "@supercuts/coordinator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supercuts/core": "workspace:*",
+    "@supercuts/store": "workspace:*",
+    "@supercuts/shielded": "workspace:*",
+    "@supercuts/evm": "workspace:*",
+    "@supercuts/hsp": "workspace:*",
+    "@supercuts/transport": "workspace:*",
+    "viem": "^2.58.4"
+  }
+}

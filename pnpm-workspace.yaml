@@ -2,5 +2,13 @@ packages:
   - circuits
   - contracts/evm
   - sdk/*
+  - services/*
+  - mcp-server
+  - packaging/*
+  - agents
 allowBuilds:
   blake-hash: false # native hash addon; circomlibjs falls back to JS
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@electric-sql/pglite@0.6.0'
+  - hono@4.13.21

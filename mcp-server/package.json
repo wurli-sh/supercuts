@@ -1,0 +1,28 @@
+{
+  "name": "@supercuts/mcp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supercuts/core": "workspace:*",
+    "@supercuts/store": "workspace:*",
+    "@supercuts/evm": "workspace:*",
+    "@supercuts/coordinator": "workspace:*",
+    "@supercuts/prover": "workspace:*",
+    "@supercuts/transport": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7",
+    "viem": "^2.58.4"
+  },
+  "bin": {
+    "supercuts-mcp": "./src/stdio.ts"
+  }
+}

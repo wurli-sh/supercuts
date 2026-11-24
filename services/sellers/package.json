@@ -1,0 +1,26 @@
+{
+  "name": "@supercuts/sellers",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json && node ../../scripts/bundle.mjs src/server.ts dist/server.js",
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@supercuts/core": "workspace:*",
+    "@supercuts/store": "workspace:*",
+    "@supercuts/evm": "workspace:*",
+    "@supercuts/transport": "workspace:*",
+    "@supercuts/coordinator": "workspace:*",
+    "hono": "^4.13.21",
+    "@hono/node-server": "^2.1.11",
+    "zod": "^4.6.7",
+    "viem": "^2.58.4"
+  }
+}
