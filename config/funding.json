@@ -1,0 +1,21 @@
+{
+  "$comment": "Public addresses and minimum balances only (H-2, H-3). Keys stay in ~/.supercuts/wallets/. `pnpm funding:plan` prints this; `pnpm funding:status` checks it on chain. A null address means the wallet does not exist yet.",
+  "wallets": {
+    "deployer": { "address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A", "keyFile": "~/.supercuts/wallets/deployer.json" },
+    "relayer": { "address": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1", "keyFile": "~/.supercuts/wallets/relayer.json" },
+    "hspPayer": { "address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "keyFile": "~/.supercuts/wallets/hsp-payer-testnet.json", "testnetOnly": true },
+    "mainnetBuyer": { "address": null, "keyFile": "~/.supercuts/wallets/mainnet-buyer.json", "create": "node scripts/gen-wallet.mjs mainnet-buyer" }
+  },
+  "tokens": {
+    "hsk-testnet-usdc": { "network": "hsk-testnet", "address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6", "symbol": "USDC", "decimals": 6, "note": "HSP-listed token on 133 pending a live get_chain_config (U-1)" },
+    "hsk-mainnet-usdce": { "network": "hsk-mainnet", "address": "0x054ed45810DbBAb8B27668922D110669c9D88D0a", "symbol": "USDC.e", "decimals": 6 }
+  },
+  "requirements": [
+    { "step": "H-2", "wallet": "deployer", "network": "hsk-testnet", "asset": "native", "min": "0.1", "why": "pool redeploy on the HSP-listed USDC (hsp-testnet on 133)" },
+    { "step": "H-2", "wallet": "relayer", "network": "hsk-testnet", "asset": "native", "min": "0.05", "why": "claims, transfers, withdraws, passports on 133" },
+    { "step": "H-3", "wallet": "hspPayer", "network": "hsk-testnet", "asset": "hsk-testnet-usdc", "min": "75", "why": "HSP-funded deposits for e2e:testnet (prefund 50 + inline 5 + public 3 + HSP fee margin)" },
+    { "step": "H-2", "wallet": "deployer", "network": "hsk-mainnet", "asset": "native", "min": "0.1", "why": "mainnet deploy (H-0 cap maxMainnetGasHsk)" },
+    { "step": "H-2", "wallet": "relayer", "network": "hsk-mainnet", "asset": "native", "min": "0.1", "why": "mainnet relaying" },
+    { "step": "H-3", "wallet": "mainnetBuyer", "network": "hsk-mainnet", "asset": "hsk-mainnet-usdce", "min": "10", "why": "e2e:mainnet deals (H-0 cap maxMainnetSpendUsdc)" }
+  ]
+}

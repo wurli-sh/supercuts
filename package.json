@@ -2,7 +2,9 @@
   "name": "supercuts",
   "private": true,
   "packageManager": "pnpm@11.5.1",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "contracts:test": "cd contracts/evm && forge test -vvv --no-match-path 'test/fork/*'",
     "contracts:test:fork": "cd contracts/evm && forge test -vvv --match-path 'test/fork/*'",
@@ -18,7 +20,14 @@
     "e2e:hsk-testnet": "node scripts/e2e.ts hsk-testnet",
     "e2e:testnet": "node scripts/e2e.ts hsp-testnet",
     "e2e:mainnet": "node scripts/e2e.ts hsk-mainnet",
-    "gate": "node scripts/gate.mjs"
+    "gate": "node scripts/gate.mjs",
+    "approvals:check": "node scripts/approvals-check.ts",
+    "funding:plan": "node scripts/funding.ts plan",
+    "funding:status": "node scripts/funding.ts status",
+    "hsp:access": "node scripts/hsp-access.ts",
+    "hosting:check": "node scripts/hosting.ts check",
+    "hosting:warm": "node scripts/hosting.ts warm",
+    "evidence:verify": "node scripts/evidence-verify.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -27,10 +27,13 @@ const gates = {
     ["docs/architecture.md interfaces", () => file("docs/architecture.md")],
     ["hsk-testnet deployment + evidence (P1.5.4)", () => ({ ok: existsSync(resolve(root, "config/deployments/hsk-testnet.json")) && exists("docs/evidence", /^p1-hsk-testnet-/), detail: "run scripts/p1-hsk-testnet-check.mjs (needs funded deployer/relayer, H-2)" })],
     ["hsp-testnet deployment + HSP-funded evidence (P1.5.5)", () => ({ ok: existsSync(resolve(root, "config/deployments/hsp-testnet.json")) && exists("docs/evidence", /^p1-testnet-/), detail: "needs HSP access (H-1) and funded payer (H-3)" })],
+    ["evidence re-verified on chain (scripts/evidence-verify.ts)", () => sh("node", ["scripts/evidence-verify.ts"])],
     ["hsk-mainnet deployment (P1.5.6)", () => ({ ok: existsSync(resolve(root, "config/deployments/hsk-mainnet.json")), detail: "needs config/approvals.json (H-0), funded deployer (H-2), and the two checks above" })],
   ],
   g2: [
     ["pnpm verify (typecheck, check-deps, ABIs, fast tests)", () => sh("node", ["scripts/verify.ts"])],
+    ["scripts unit tests (approvals, funding, evidence)", () => sh("node", ["--test", "ops.test.mjs"], resolve(root, "scripts"))],
+    ["evidence re-verified on chain (scripts/evidence-verify.ts)", () => sh("node", ["scripts/evidence-verify.ts"])],
     ...["sdk/core", "sdk/store", "sdk/coordinator", "services/relayer"].map((d) => [`coverage >= 80% lines: ${d}`, () => coverage(d)]),
     ...["sdk/shielded", "sdk/prover", "sdk/evm", "sdk/hsp", "sdk/transport", "services/sellers"].map((d) => [`tests: ${d}`, () => sh(resolve(root, "node_modules/.bin/vitest"), ["run"], resolve(root, d))]),
     ["e2e:local passes twice in a row from a clean test:infra", () => {
