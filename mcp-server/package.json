@@ -20,7 +20,8 @@
     "@supercuts/transport": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7",
-    "viem": "^2.58.4"
+    "viem": "^2.58.4",
+    "@supercuts/hsp": "workspace:*"
   },
   "bin": {
     "supercuts-mcp": "./src/stdio.ts"
