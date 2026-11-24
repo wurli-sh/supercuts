@@ -59,7 +59,7 @@ const gates = {
     }],
     ["web: lint", () => sh(resolve(root, "web/node_modules/.bin/eslint"), ["."], resolve(root, "web"))],
     ["web: build", () => sh(resolve(root, "web/node_modules/.bin/next"), ["build"], resolve(root, "web"))],
-    ["web: token parity with roof (--rq- -> --sc-)", () => sh("node", ["scripts/check-tokens.mjs"], resolve(root, "web"))],
+    ["web: colour and shadow tokens match wotta (D-35)", () => sh("node", ["scripts/check-tokens.mjs"], resolve(root, "web"))],
     ["web: agent-browser e2e, landing + explorer (fixture mode)", () => sh("node", ["e2e/run.mjs", "--no-screenshots"], resolve(root, "web"))],
     ["web: screenshots committed (2 pages x 375/768/1440)", () => {
       const r = spawnSync("git", ["ls-files", "web/e2e/screenshots"], { cwd: root, encoding: "utf8" });
