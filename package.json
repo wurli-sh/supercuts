@@ -27,7 +27,9 @@
     "hsp:access": "node scripts/hsp-access.ts",
     "hosting:check": "node scripts/hosting.ts check",
     "hosting:warm": "node scripts/hosting.ts warm",
-    "evidence:verify": "node scripts/evidence-verify.ts"
+    "evidence:verify": "node scripts/evidence-verify.ts",
+    "provision:supabase": "node scripts/provision-supabase.ts",
+    "provision:render": "node scripts/provision-render.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

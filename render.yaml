@@ -1,22 +1,32 @@
-# Render Blueprint (D-7, walrus pattern): two free docker web services from main, auto-deployed on every commit.
-# Secrets are sync:false and set through the Render API by scripts/provision-render.ts (H-4); never committed.
+# Render Blueprint (D-7, the supercuts-walrus pattern): two free Docker web services from main, auto-deployed on every
+# commit. Both build the root Dockerfile and pick their entry point with SERVICE. They serve the hsp-testnet deployment
+# (HSK testnet 133, organizer USDC); the relayer also serves the eip3009 rail on it.
+# The Render CLI cannot create a Blueprint, so `pnpm provision:render --apply` creates these exact services with
+# `render services create` (as walrus's deploy script does) and sets the sync:false secrets from
+# ~/.supercuts/hosted/testnet.json. Nothing secret is in this file. Migrations run from `pnpm provision:supabase`,
+# not at boot (MIGRATE=0: the service roles cannot create schemas, D-25).
 # No scheduled keep-alive: `pnpm hosting:warm` wakes them right before a demo, recording or e2e run.
 services:
   - type: web
-    name: supercuts-relayer
+    name: supercuts-seoul-relayer
     runtime: docker
     region: singapore
     plan: free
     branch: main
-    dockerfilePath: ./services/relayer/Dockerfile
+    repo: https://github.com/wurli-sh/supercuts-seoul
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
         value: production
+      - key: SERVICE
+        value: relayer
       - key: NETWORK
-        value: hsk-testnet
+        value: hsp-testnet
+      - key: MIGRATE
+        value: "0"
       - key: DATABASE_URL
         sync: false
       - key: SUPERCUTS_STATE_KEY
@@ -24,24 +34,29 @@ services:
       - key: RELAYER_PRIVATE_KEY
         sync: false
   - type: web
-    name: supercuts-sellers
+    name: supercuts-seoul-sellers
     runtime: docker
     region: singapore
     plan: free
     branch: main
-    dockerfilePath: ./services/sellers/Dockerfile
+    repo: https://github.com/wurli-sh/supercuts-seoul
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
         value: production
+      - key: SERVICE
+        value: sellers
       - key: NETWORK
-        value: hsk-testnet
+        value: hsp-testnet
+      - key: MIGRATE
+        value: "0"
       - key: SELLER_ORIGIN
-        value: https://supercuts-sellers.onrender.com
+        value: https://supercuts-seoul-sellers.onrender.com
       - key: RELAYER_URL
-        value: https://supercuts-relayer.onrender.com
+        value: https://supercuts-seoul-relayer.onrender.com
       - key: DATABASE_URL
         sync: false
       - key: SUPERCUTS_STATE_KEY

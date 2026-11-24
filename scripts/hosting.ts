@@ -3,13 +3,13 @@
 // pnpm hosting:warm [--redeploy] -> wakes both services (free tier sleeps) by polling /health with backoff for up to
 //   10 minutes. --redeploy triggers `render deploys create` for a service still not healthy after 3 minutes (walrus hit
 //   services that accept requests but never start). No scheduled keep-alive (plan P2.7).
-// Service URLs: RELAYER_URL / SELLERS_URL if set, else the URL Render reports for supercuts-relayer / supercuts-sellers.
+// Service URLs: RELAYER_URL / SELLERS_URL if set, else the URL Render reports for the render.yaml services.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { envValue, out, root, today } from "./lib/ops.ts";
 
-const NAMES = { relayer: "supercuts-relayer", sellers: "supercuts-sellers" } as const;
+const NAMES = { relayer: "supercuts-seoul-relayer", sellers: "supercuts-seoul-sellers" } as const;
 type Svc = { id: string; name: string; repo: string; branch: string; url: string; suspended: string };
 
 // The repo is the identity of our services. Without a git remote, fall back to the Seoul repo (AGENTS.md) rather than
