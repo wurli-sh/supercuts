@@ -20,6 +20,9 @@ const poolAbi = [
   { type: "function", name: "accountedBalance", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "depositAddress", stateMutability: "view", inputs: [{ type: "uint256" }, { type: "uint256" }], outputs: [{ type: "address" }] },
   { type: "function", name: "poseidonTwo", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "depositVerifier", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "transferVerifier", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "withdrawVerifier", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
 ] as const;
 const passAbi = [
   { type: "function", name: "isAttester", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "bool" }] },
@@ -40,6 +43,7 @@ check("asset() matches", getAddress(await read("asset")) === getAddress(d.asset)
 check("verifierVersion()==1", (await read("verifierVersion")) === 1n);
 check("TREE_DEPTH()==20", (await read("TREE_DEPTH")) === 20n);
 check("poseidonTwo matches", getAddress(await read("poseidonTwo")) === getAddress(d.poseidon));
+for (const k of ["depositVerifier", "transferVerifier", "withdrawVerifier"] as const) check(`pool.${k}() is the recorded verifier`, getAddress(await read(k)) === getAddress(d[k]));
 check("vaultImplementation matches", getAddress(await read("vaultImplementation")) === getAddress(d.vaultImplementation));
 check("currentRoot() readable", typeof (await read("currentRoot")) === "bigint");
 check("accountedBalance <= pool token balance", await (async () => {

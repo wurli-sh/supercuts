@@ -18,12 +18,22 @@ if (net.chainId === 177 && net.asset === "mock") throw new Error("mock token ref
 const force = rest.includes("--force");
 const outFile = resolve(root, `config/deployments/${network}.json`);
 if (existsSync(outFile) && !anvil && !force) throw new Error(`${outFile} exists; pass --force to redeploy (this orphans the old deployment)`);
+// The RPC decides which chain we are on, not the config name: a mainnet RPC under a testnet name must not skip the guards.
+const rpcChainId = Number(await createPublicClient({ transport: http(rpc) }).getChainId());
+if (rpcChainId !== net.chainId) throw new Error(`RPC chain id ${rpcChainId} != ${network}'s ${net.chainId}; refusing`);
 if (net.chainId === 177) {
   // H-0 pre-authorization + gates (plan P1.5.6). Never deploy to mainnet without them.
   const ap = resolve(root, "config/approvals.json");
   if (!existsSync(ap) || JSON.parse(readFileSync(ap, "utf8")).mainnetDeploy !== true) throw new Error("mainnet deploy needs config/approvals.json with mainnetDeploy: true (H-0)");
-  const ev = existsSync(resolve(root, "docs/evidence")) ? readdirSync(resolve(root, "docs/evidence")) : [];
-  if (!ev.some((f) => f.startsWith("p1-hsk-testnet-")) || !ev.some((f) => f.startsWith("p1-testnet-"))) throw new Error("mainnet deploy needs the hsk-testnet and hsp-testnet evidence first (G1 prerequisites)");
+  const dir = resolve(root, "docs/evidence");
+  const ev = existsSync(dir) ? readdirSync(dir) : [];
+  // evidence must exist *and* record passing checks
+  const passed = (prefix: string) => ev.filter((f) => f.startsWith(prefix)).some((f) => {
+    const j = JSON.parse(readFileSync(resolve(dir, f), "utf8"));
+    const checks = j.checks && typeof j.checks === "object" ? Object.values(j.checks) : [];
+    return checks.length > 0 && checks.every((v) => v === true || (v as { pass?: boolean }).pass === true);
+  });
+  if (!passed("p1-hsk-testnet-") || !passed("p1-testnet-")) throw new Error("mainnet deploy needs passing hsk-testnet and hsp-testnet evidence first (G1 prerequisites)");
 }
 const relayer = process.env.RELAYER;
 if (!relayer) throw new Error("RELAYER (attester address) required");
