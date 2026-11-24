@@ -1,0 +1,283 @@
+{
+  "network": "local",
+  "date": "2026-11-24T10:32:25.386Z",
+  "confirmationsLogged": [
+    {
+      "tool": "approve_payment",
+      "dealId": "296564786140679695275418060154099965140",
+      "by": "test owner (scripted run)"
+    }
+  ],
+  "deployment": {
+    "network": "local",
+    "chainId": 31337,
+    "asset": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "depositVerifier": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "passport": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+    "pool": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+    "poseidon": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "transferVerifier": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "vaultImplementation": "0x61c36a8d610163660E21a8b7359e1Cac0C9133e1",
+    "withdrawVerifier": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "relayer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "verifierVersion": 1,
+    "deployedAtOrBeforeBlock": 3
+  },
+  "prefund": {
+    "commitmentPrefix": "9146992181",
+    "amount": "50",
+    "vault": "0x12D5587d405fcbbF593C0fc07612f863ba9A23fC",
+    "fundingTx": "0x56ccba2bf81b45333527b2b940b13af99cb5ff6b3ebc25b2f97c1dd2bfce0472",
+    "claimTx": "0xcbf964bd7362875af28bcc8d3917cac789f02bb9521516f41220e4f7177ddbfa",
+    "flowId": "db3211f6-f160-4244-91d1-5a6dfbeb11f0",
+    "rail": "hsp"
+  },
+  "shieldedDeal": {
+    "dealId": "1582827398954501140687802036542707573",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "negotiating",
+        "ms": 79
+      },
+      {
+        "tool": "accept_offer",
+        "state": "agreed",
+        "ms": 251
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 4017
+      }
+    ],
+    "settlement": {
+      "kind": "shielded",
+      "txHash": "0x750525971c95ef96276eeb93b6a8a986444d694513ab05d09e6bb1b3f9251ea7",
+      "blockNumber": 28,
+      "inlineFunding": false
+    }
+  },
+  "withdraw": {
+    "rounds": [
+      {
+        "amount": "10",
+        "txHash": "0x9e54b8cecb668d7e9ba1c78cef52a95cd42a1d83305198c38a9848af2e11b193",
+        "ms": 3250
+      },
+      {
+        "amount": "10",
+        "txHash": "0x60c42165d5c858125ca49b93eaa3c2c07509cd165940ddaa062edb3fd0b27645",
+        "ms": 3108
+      },
+      {
+        "amount": "10",
+        "txHash": "0x8ca1d9b0d05f1de586e9e4be4d4050ea739142d495bae02dd9c1f4b1931aa783",
+        "ms": 2930
+      },
+      {
+        "amount": "5",
+        "txHash": "0x398e17f17bb84251dab3d07f84b37ed9d2a31506929fcc11e4dbfc97eb159e19",
+        "ms": 2950
+      }
+    ],
+    "remainderPrivate": "2"
+  },
+  "disclosure-shielded": {
+    "ok": true,
+    "dealId": "1582827398954501140687802036542707573",
+    "amount": "37000000",
+    "mode": "shielded",
+    "checks": {
+      "buyerSignature": true,
+      "sellerSignature": true,
+      "passportKeys": true,
+      "transcriptChain": true,
+      "walletSignatures": true,
+      "bothWalletsSignedAgreement": true,
+      "transcriptRoot": true,
+      "finalized": true,
+      "dealTransferred": true
+    }
+  },
+  "disclosure-public": {
+    "ok": true,
+    "dealId": "70819738590679257745197686658547082916",
+    "amount": "3000000",
+    "mode": "public",
+    "checks": {
+      "buyerSignature": true,
+      "sellerSignature": true,
+      "passportKeys": true,
+      "transcriptChain": true,
+      "walletSignatures": true,
+      "bothWalletsSignedAgreement": true,
+      "transcriptRoot": true,
+      "finalized": true,
+      "paymentTransfer": true,
+      "publicSettlementRecorded": true
+    }
+  },
+  "leakCheck": {
+    "scope": [
+      "funding",
+      "claim",
+      "transfer",
+      "withdraw",
+      "withdraw",
+      "withdraw",
+      "withdraw"
+    ],
+    "findings": []
+  },
+  "timings": {
+    "boot": 11060,
+    "deposit": 2909,
+    "pre-funded-deal": 4394,
+    "seller-withdraw": 12542,
+    "fallback-deal": 6564,
+    "public-deal": 2034
+  },
+  "budgetsEnforced": false,
+  "pass": true,
+  "checks": [
+    {
+      "check": "relayer health",
+      "pass": true
+    },
+    {
+      "check": "artifacts installed through the production installer from a local fixture server",
+      "pass": true
+    },
+    {
+      "check": "owner generated 50 spend secrets locally and uploaded only tags",
+      "pass": true
+    },
+    {
+      "check": "buyer MCP exposes exactly the buyer tools",
+      "pass": true
+    },
+    {
+      "check": "find_agents lists the sellers",
+      "pass": true
+    },
+    {
+      "check": "prefund 50 via HSP: vault funded and claimed",
+      "pass": true
+    },
+    {
+      "check": "shielded deal delivered (offer 40, counter 37)",
+      "pass": true
+    },
+    {
+      "check": "buyer keeps 13 private change",
+      "pass": true
+    },
+    {
+      "check": "owner withdraw 10,10,10,5 with 2 private",
+      "pass": true
+    },
+    {
+      "check": "payout received 35",
+      "pass": true
+    },
+    {
+      "check": "fallback deal delivered with inline funding of 5",
+      "pass": true
+    },
+    {
+      "check": "public deal of 3 delivered via HSP",
+      "pass": true
+    },
+    {
+      "check": "ghost refused by buyer policy",
+      "pass": true
+    },
+    {
+      "check": "over-limit deal needed approval and completed",
+      "pass": true
+    },
+    {
+      "check": "auditor MCP exposes only verify_disclosure",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the shielded disclosure at a finalized block",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the public disclosure at a finalized block",
+      "pass": true
+    },
+    {
+      "check": "crash after-journal:transfer recovers to exactly one settlement",
+      "pass": true
+    },
+    {
+      "check": "crash after-broadcast:transfer recovers to exactly one settlement",
+      "pass": true
+    },
+    {
+      "check": "reorg rehearsal: claim after reverting the funding transfer is refused and changes nothing",
+      "pass": true
+    },
+    {
+      "check": "pool token balance = accountedBalance + unaccounted HSP-fee dust",
+      "pass": true
+    },
+    {
+      "check": "every credited deposit is a fixed amount",
+      "pass": true
+    },
+    {
+      "check": "note states: no reserved or pending-insert notes remain",
+      "pass": true
+    },
+    {
+      "check": "no open or duplicate operations in the buyer journal",
+      "pass": true
+    },
+    {
+      "check": "no duplicate settlements (each deal nullifier once)",
+      "pass": true
+    },
+    {
+      "check": "leak check self-test catches a planted seller address",
+      "pass": true
+    },
+    {
+      "check": "privacy leak check: no price, change or payee in the shielded deal's transactions",
+      "pass": true
+    },
+    {
+      "check": "relayer schema holds no deals, transcripts or notes",
+      "pass": true
+    },
+    {
+      "check": "sellers schema holds no hsp_orders",
+      "pass": true
+    },
+    {
+      "check": "relayer stores nothing for identity-free relays",
+      "pass": true
+    },
+    {
+      "check": "no spend_secrets table on the hosted schemas",
+      "pass": true
+    },
+    {
+      "check": "roles cannot read each other's schema",
+      "pass": true
+    },
+    {
+      "check": "relayer module graph has no snarkjs or @supercuts/prover",
+      "pass": true
+    },
+    {
+      "check": "sellers module graph has no snarkjs or @supercuts/prover",
+      "pass": true
+    }
+  ]
+}

@@ -164,3 +164,24 @@ The owner's reported GitHub connection, Seoul repository mapping and deployment
 remain unverified. A differently named project or another scope may hold the connection;
 inspect existing settings before creating or linking projects. No hosted resources changed.
 Evidence: [Vercel access recheck](evidence/vercel-access-2026-11-24.json).
+
+## Phase 2 choices (2026-11-24)
+- **Runtime:** workspace packages export their TypeScript sources (`exports: ./src/index.ts`) and run on Node 24's built-in type
+  stripping (erasable syntax only, `.ts` import specifiers). `tsc` (TypeScript 7) is typecheck only. Services are bundled with esbuild
+  into one ESM file for their Docker images, **instead of `pnpm deploy`** (plan P2.7): no workspace links or TS at runtime, and the bundle
+  step refuses any prover code (D-29). `scripts/` is a private workspace package so its tooling can import the SDK.
+- **HTTP framework:** Hono `4.13.21` with `@hono/node-server` for the relayer and sellers services.
+- **PGlite pinned at `@electric-sql/pglite` `0.6.0`** (D-6). Hosted services use `pg` (no named prepared statements).
+- **MCP:** `@modelcontextprotocol/sdk` `1.32.2`, stateless Streamable HTTP (one server per request) and stdio. zod `4.6.7`.
+- **Relayer addition:** `POST /passports` (signed by the wallet being registered) submits `registerFor`, because agents hold no gas
+  (D-26) and initial issuance goes through the relayer. Tiers stay an attester action.
+- **Transcript and agreement:** the seller authors the agreement (`accept` with agreement + seller EdDSA signature), the buyer
+  countersigns (`accept` with both signatures), the seller confirms. `transcriptRoot` = hash of the envelope the seller's agreement
+  answers. Each stored transcript entry keeps its message key, so a disclosure lets the auditor decrypt and check the wallet-signed
+  plaintext (stronger than trusting the discloser's plaintext).
+- **Seller strategy:** fixed price per service; any other offer gets a counter at the list price (the e2e offer 40 → counter 37).
+- **`tree_leaves`** is a public cache keyed by `(pool, leaf_index)`; its `agent_id` column defaults to `public`.
+- **HSP emulator:** `schemaSource: "guide"` (no live `listTools` snapshot yet, H-1).
+- **anvil `finalized`** = latest − 64 blocks (`safe` = latest − 32); e2e mines 70 blocks before the auditor's finality check.
+- **Remote e2e runners** (`hsk-testnet`, `hsp-testnet`, `hsk-mainnet`) print their missing prerequisites and exit 1 until the
+  services are deployed (H-4) and wallets are funded (H-2/H-3). Not run.
