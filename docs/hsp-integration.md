@@ -45,5 +45,10 @@ once HSP access works (H-1); the emulator must then be compared against it.
 
 ## Open items
 
-U-1, U-2, U-4 (Seoul server), U-6 (EIP-712 payload fixture) and U-9/U-10 measurements need HSP access (H-1) and a
-funded payer (H-3). Until then, `hsp-testnet` evidence does not exist and `e2e:testnet` reports its prerequisites.
+- **H-1:** our IP `113.199.234.125` is on HSP's QA access sheet, but on 2026-11-24 the server still returned 403. Waiting on HSP.
+- **Network:** Q4 is resolved. The payer holds 200 USDC `0x8FE3…53c6` on HSK testnet 133, so `hsp-testnet` becomes chain 133
+  (D-31); the Sepolia fallbacks are dropped. `config/networks.json` changes once a live `get_chain_config` lists that token (U-1).
+- **Organizer answers (not yet observed through the MCP):** same MCP server for Seoul; a no-code CREATE2 `pay_to` is accepted
+  (U-2, still confirmed with one 1-unit order); no registration, `merchant_name` only groups transactions (U-4).
+- **Still to measure:** U-6 (EIP-712 payload fixture), U-9 (funding latency), U-10 (`gas_fee_advanced` on 133). Until then,
+  `hsp-testnet` evidence does not exist and `e2e:testnet` reports its prerequisites.

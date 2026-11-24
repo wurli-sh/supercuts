@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-24",
+  "network": "hsk-testnet",
+  "chainId": 133,
+  "token": { "address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6", "name": "USD Coin", "symbol": "USDC", "version": "2", "decimals": 6, "eip3009AuthorizationState": true },
+  "incoming": [
+    { "tx": "0xabafd5bf6d94bff877dfc1e04024c27ecbb8a8c4f1879856b07f9ceaa8c37ff2", "from": "0x22f7C193d48cCC5d870C138C9B5BB11dD17A759D", "to": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "usdcRaw": "100000000000", "block": 36157811 },
+    { "tx": "0x896a1195eaaea73f15d04cebdaa0594cd4605b368cbeddf2fa56502ddd9c02f5", "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "to": "0x3797E35C26eB23432b62BBb209f4076f180d5605", "usdcRaw": "100000000000", "block": 36162980 },
+    { "tx": "0x6540746e9b0e3bfe4711d6caf38c8af7ed1a2025bcfae49feae8f583d88c91a9", "from": "0x3797E35C26eB23432b62BBb209f4076f180d5605", "to": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "usdcRaw": "200000000", "block": 36166741 }
+  ],
+  "gasTopUps": [
+    { "tx": "0xbdd3af1d993bd3ccdfd09825692a65614e0ff0d8dbfe08723ca77682fff56c51", "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A", "role": "deployer", "hsk": "0.5", "status": "success" },
+    { "tx": "0x7c11b5a9fd2e74e74b2b845f21f75f480f09c66652d1cf8f4752f061056c90e3", "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "to": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1", "role": "relayer", "hsk": "0.2", "status": "success" }
+  ],
+  "balancesAfter": {
+    "payer": { "address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "hsk": "1.304900529628999085", "usdcRaw": "200000000" },
+    "deployer": { "address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A", "hsk": "0.525235727958143275" },
+    "relayer": { "address": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1", "hsk": "0.221466697220694125" }
+  },
+  "hspMcp": { "url": "https://mcp-qa.hashkeymerchant.com/", "egressIpv4": "113.199.234.125", "warp": "disconnected", "result": "HTTP 403 (HTML body)", "retried": false }
+}

@@ -185,3 +185,32 @@ Evidence: [Vercel access recheck](evidence/vercel-access-2026-11-24.json).
 - **anvil `finalized`** = latest − 64 blocks (`safe` = latest − 32); e2e mines 70 blocks before the auditor's finality check.
 - **Remote e2e runners** (`hsk-testnet`, `hsp-testnet`, `hsk-mainnet`) print their missing prerequisites and exit 1 until the
   services are deployed (H-4) and wallets are funded (H-2/H-3). Not run.
+
+## HSP organizer answers, Q4 resolved, testnet gas (2026-11-24)
+Answers from the HSP team in the hackathon Telegram (reply on 2026-11-24 to our 2026-11-23 H-1 message). These are organizer
+statements, not yet observed through the MCP:
+- **IP allowlist:** changes go through the "HSP Agentic Payment — QA Access Request" spreadsheet, not chat. Our egress IPv4
+  changed from `113.199.232.210` (plan H-1) to **`113.199.234.125`**; the sheet holds the new one. A single `check:live` call at
+  ~17:30 +0545 (WARP disconnected) still got **HTTP 403** with an HTML body, so the allowlist is not active yet. Not retried (guide
+  rule); waiting on HSP. The ISP address changed within a day, so re-check `curl -4 ifconfig.me` before every HSP session.
+- **Seoul uses the same MCP server** (and guide) as the India edition.
+- **Mainnet:** "HSP payments operate on the QA testnet, while the smart contracts are deployed and run on the HSK Mainnet. This setup
+  is acceptable for project evaluation." No change: `hsk-mainnet` keeps `fundingRail: "eip3009"` (D-31).
+- **U-2 contract payee:** "Yes", including a CREATE2 address with no code. Still confirm with one 1-unit order on chain (P1.0).
+- **U-4 registration:** none. App Key/Secret are held by the HSP server; `merchant_name` ("Supercuts") only groups a team's
+  transactions for evaluation, it is not a merchant account.
+
+**Q4 resolved (on chain):** the payer `0xB3Ae212fC18A0551e64981A873a6AF3eE996E979` holds **200 USDC** of
+`0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6` on HSK testnet 133 ("USD Coin", v2, 6 decimals, exposes EIP-3009
+`authorizationState`). History: 100,000 USDC from the minter `0x22f7…759D` (tx `0xabafd5bf…7ff2`, 12:22 +0545), sent back out by the
+payer to `0x3797…5605` (tx `0x896a1195…02f5`, 15:15, by the owner's team), then 200 USDC from `0x3797…5605` (tx `0x6540746e…91a9`, 17:20).
+**Consequence per D-31:** `hsp-testnet` = HSK testnet 133 with this USDC; Ethereum/Base/Arbitrum Sepolia are dropped and need no
+gas. It stays a separate deployment from the mock-token `hsk-testnet` smoke set (a pool is bound to one asset). `config/networks.json`
+is switched only after a live `get_chain_config` lists this token on 133 (U-1); U-10 (`gas_fee_advanced` on 133) is measured on the
+first payment.
+
+**H-2 testnet gas:** at the owner's request, the payer sent testnet HSK to the gas wallets on chain 133: deployer +0.5 HSK
+(tx `0xbdd3af1d993bd3ccdfd09825692a65614e0ff0d8dbfe08723ca77682fff56c51`) and relayer +0.2 HSK
+(tx `0x7c11b5a9fd2e74e74b2b845f21f75f480f09c66652d1cf8f4752f061056c90e3`). Balances after: payer 1.305 HSK + 200 USDC, deployer
+0.525 HSK, relayer 0.221 HSK. HSK mainnet (177) gas for deployer and relayer is still 0 (H-2 open there). Evidence:
+[funding](evidence/funding-hsk-testnet-2026-11-24.json).
