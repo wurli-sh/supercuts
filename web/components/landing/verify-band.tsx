@@ -63,16 +63,23 @@ export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
             </a>{" "}
             has the long ones.
           </p>
-          <div className="grid md:col-span-8">
+          {/*
+            One answer open at a time: the shared `name` makes the <details> an exclusive accordion natively (no JS).
+            Fixed height: every answer reserves the longest answer's line count at that width (five lines on phones, four
+            from md, three from xl), and while
+            all are closed an invisible spacer of the same size holds that space, so opening one never moves the page.
+          */}
+          <div className="group/faq grid content-start md:col-span-8" data-testid="verify-faq">
             {faq.map((f) => (
-              <details key={f.q} className="group border-b border-night-line py-4">
+              <details key={f.q} name="verify-faq" className="group border-b border-night-line py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base text-night-ink">
                   {f.q}
-                  <span aria-hidden className="font-mono text-night-muted transition-transform duration-200 group-open:rotate-45">+</span>
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center font-mono text-2xl leading-none text-night-muted transition-[transform,color] duration-200 ease-out group-hover:text-night-ink group-open:rotate-45 group-open:text-night-ink">+</span>
                 </summary>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-night-muted">{f.a}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-night-muted min-h-30 md:min-h-24 xl:min-h-18">{f.a}</p>
               </details>
             ))}
+            <div aria-hidden className="mt-3 h-30 md:h-24 xl:h-18 group-has-[details[open]]/faq:hidden" />
           </div>
         </div>
       </div>
