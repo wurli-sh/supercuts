@@ -28,6 +28,8 @@ makes one HSP session.
 | Render services of this repo, their `/health`, Supabase access; `--record` writes `hosting-health-<date>.json` | `pnpm hosting:check` |
 | wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
 | re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
+| demo raw material into git-ignored `demo/` (scroll videos of landing, explorer, docs; ledger still; Blockscout stills once mainnet exists); lists what is missing | `pnpm demo:record [--url <site>]` |
+| DoraHacks text and evidence tables into `build/submission/submission.md`; lists what is still missing (exit 1) | `pnpm submission:pack` |
 
 `hsp:access` refuses to call HSP when the egress IPv4 HSP would see differs from `HSP_ALLOWLISTED_IP`, when WARP is
 connected (direct mode only; without `HSP_PROXY_SSH`), or when any earlier attempt got a 403 (state in `build/hsp-access-last.json`). After HSP confirms the allowlist, pass
@@ -101,6 +103,9 @@ HSP payer wallet, and send the withdraw payout back to it. The auditor check wai
   (about 3 MB) is uploaded. Then `node web/e2e/run.mjs --url <url> --no-screenshots` and `pnpm gate g3`.
 - The site carries its network facts from `config/` through `web/scripts/sync-config.mjs` (runs before dev, build and
   typecheck). Networks shown: `hsk-mainnet` (once deployed), `hsp-testnet`, and the `hsk-testnet` smoke run (mock USDC).
+- **Docs (D-39):** `/docs` (SDK, MCP, CLI) and `/llms.txt` both render `web/lib/docs.ts`; edit that file, not the page.
+  Every entry must exist in `mcp-server`, `packaging/supercuts-cli` or `sdk/` (`mcp-server/test/tools.test.ts` pins the
+  MCP tool list).
 - `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.
 - `RELAYER_URL` / `SELLERS_URL` override the hosted service URLs on the health strip; `RPC_<NETWORK>` overrides an RPC.
 

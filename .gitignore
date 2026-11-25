@@ -16,3 +16,4 @@ broadcast/
 coverage/
 .vercel
 !/brand/x/out/
+/demo/
