@@ -302,3 +302,17 @@ first payment.
 - **First set:** a 1500×500 header and three 1600×900 posts (launch, shielded vs public, live explorer totals read from the
   API at render time). No avatar until the logo exists. Nothing is posted.
 - **Limits:** polar-signals has no seed, so the exported PNGs are the record; see `brand/x/README.md`.
+
+## HSP answers on dynamic IP, hosted backend and limits (2026-11-25)
+Reply from HSP (Frances) in the hackathon Telegram, 2026-11-25 08:11, to our 2026-11-24 21:23 message. These are organizer
+statements, not yet observed through the MCP:
+- **No range allowlist.** We asked for `113.199.232.0/22` (covers all three addresses the ISP has handed out). HSP instead
+  "recommend[s] routing your QA requests through a server with a fixed outbound IP". **Consequence:** the laptop-direct path in
+  D-32 can't be kept stable. HSP traffic has to leave from one static-IP host, and that IP goes on the QA access sheet. Which
+  host is the owner's call (open). The home IP on the sheet stays until then; `hsp:access` still refuses on a mismatch.
+- **Hosted backend:** "The allowlist applies only to QA access." Nothing on Render calls HSP anyway (D-32: sellers and relayer
+  verify HSP payments on chain), so no change.
+- **Limits:** "no specific QA limits on order volume or order amounts". Our runs of a few 1–50 USDC orders in a row need no
+  throttling. Our own fixed amounts (D-22) and the payer's 200 USDC balance are still the real limits.
+- **Not answered:** whether the allowlist on `113.199.234.125` was ever activated. Still no `--confirmed`; the earlier 403
+  block stays.
