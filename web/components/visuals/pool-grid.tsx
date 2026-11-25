@@ -47,7 +47,7 @@ export function PoolGrid() {
           />
         ))}
       </div>
-      <p className="flex items-center justify-between font-mono text-micro tracking-wider">
+      <p className="grid h-[2lh] grid-cols-2 items-start gap-3 font-mono text-micro tracking-wider">
         <span className={spent ? "text-blue" : "text-ink-faint"}>{spent ? "● Nullifier published" : "○ Note waiting"}</span>
         <span className="text-ink-faint">Which one: hidden</span>
       </p>
