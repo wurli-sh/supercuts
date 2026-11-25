@@ -366,9 +366,9 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
 Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
 - **One source:** `web/lib/docs.ts` holds every tool, command, env var and package listed. `/docs` and `/llms.txt`
   (`web/lib/llms.ts`, served static by `web/app/llms.txt/route.ts`) both read it, so they cannot drift. Everything listed
-  exists in `mcp-server/src/server.ts`, `packaging/supercuts-cli/src/main.ts` and `sdk/*`; only *registered* MCP tools are
-  listed (the `TOOLS.seller` constant also names `respond_offer`, `accept_offer` and `deliver`, which the server never
-  registers for sellers: open).
+  exists in `mcp-server/src/server.ts`, `packaging/supercuts-cli/src/main.ts` and `sdk/*`. A new
+  `mcp-server/test/tools.test.ts` checks that each role's server registers exactly `TOOLS[role]` (seller
+  `respond_offer`, `accept_offer` and `deliver` are registered in a loop and are automatic, status-only tools).
 - **Visuals (pollar-news, adapted to D-37):** night plates with a soft CRT finish (`.crt`: scanlines, faint grille,
   vignette) and greyscale content where blue replaces pollar's yellow as the single "answer" colour. Fig. 1 node tree
   (what runs where; the dashed boundary is the user's machine), Fig. 2 deal timeline with a live counter, Fig. 3 counted

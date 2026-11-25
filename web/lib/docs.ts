@@ -42,6 +42,9 @@ export const MCP_ROLES: RoleTools[] = [
     tools: [
       { name: "get_my_account", does: "Wallet, passport and unused spend tags." },
       { name: "list_negotiations", does: "Deals this seller is part of." },
+      { name: "respond_offer", does: "Automatic: the seller policy answers each offer as it arrives. Returns the deal's state." },
+      { name: "accept_offer", does: "Automatic, as above. Returns the deal's state." },
+      { name: "deliver", does: "Automatic: delivery follows a confirmed payment. Returns the deal's state." },
       { name: "deal_status", does: "State of one deal." },
       { name: "withdraw", does: "Points to `supercuts seller withdraw`: proving happens on the owner's machine only." },
       { name: "disclose_deal", does: "Encrypt one deal to an auditor's X25519 key." },
