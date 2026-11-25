@@ -240,3 +240,28 @@
   background-image: radial-gradient(rgb(9 17 32 / 0.09) 1px, transparent 1px);
   background-size: 12px 12px;
 }
+
+/*
+ * pollar-news night plate for the docs visuals: near-black stage, soft scanlines and a faint vertical grille multiplied
+ * over the content (the reels' final CRT pass, toned down for reading). Decorative only; pointer events pass through.
+ */
+.crt {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-night);
+}
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(to right, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45) 100%);
+}
+.night-grid {
+  background-image: linear-gradient(var(--color-night-line) 1px, transparent 1px), linear-gradient(to right, var(--color-night-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

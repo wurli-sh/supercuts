@@ -21,7 +21,7 @@ export function Close() {
           Open the explorer
         </ButtonLink>
         <ButtonLink href={DOCS_URL} variant="mono-outline" size="lg">
-          Read the docs <Arrow up />
+          Read the docs <Arrow />
         </ButtonLink>
       </div>
       <CopyCommand command={SETUP_COMMAND} />

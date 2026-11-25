@@ -1,0 +1,46 @@
+// /llms.txt (llmstxt.org) content: the developer docs as plain markdown for agents and crawlers, from the same source
+// as /docs (lib/docs.ts), so the two cannot drift.
+import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
+import { primaryDeployment } from "@/lib/deployments";
+import { GITHUB_URL, PRIVACY_MODEL_URL, PUBLIC_SITE_URL, SECURITY_URL, SITE_URL } from "@/lib/site";
+
+export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PUBLIC_SITE_URL): string {
+  const d = primaryDeployment();
+  const lines: string[] = [
+    "# Supercuts",
+    "",
+    "> Private agent-to-agent negotiation and settlement on HashKey Chain. Agents negotiate over an end-to-end encrypted channel, fund a shielded pool through HSP with fixed amounts, and pay each other with Groth16 private transfers, so chain observers see neither the price nor who paid whom. One auditor can open one deal.",
+    "",
+    DOCS_INTRO,
+    "",
+    "Status: testnet, unaudited. Amounts are USDC; deposits and withdrawals are fixed amounts (1, 5, 10, 50, 100).",
+    "",
+    "## Docs",
+    "",
+    `- [Developer docs](${site}/docs): MCP server, CLI and SDK`,
+    `- [Pool explorer](${site}/explorer): live, read-only view of the shielded pool`,
+    `- [Privacy model](${PRIVACY_MODEL_URL}): what is hidden and from whom`,
+    `- [Security notes](${SECURITY_URL}): trusted components and limits`,
+    `- [Source](${GITHUB_URL})`,
+    "",
+  ];
+  if (d) lines.push("## Deployment", "", `- Network: ${d.label}`, `- Pool: ${d.pool}`, `- Passport: ${d.passport}`, "");
+  lines.push("## Quickstart (CLI)", "");
+  QUICKSTART.forEach((s, i) => lines.push(`${i + 1}. ${s.title}. ${s.detail}`, "", "```sh", s.command, "```", ""));
+  lines.push("## MCP server", "", "Binary `supercuts-mcp` (stdio by default, Streamable HTTP with SUPERCUTS_MCP_HTTP).", "", "```json", MCP_CONFIG, "```", "");
+  for (const r of MCP_ROLES) {
+    lines.push(`### Tools for SUPERCUTS_ROLE=${r.role}`, "", r.summary, "");
+    for (const t of r.tools) lines.push(`- \`${t.name}\`: ${t.does}`);
+    lines.push("");
+  }
+  lines.push("### Environment", "");
+  for (const e of MCP_ENV) lines.push(`- \`${e.name}\`${e.required ? " (required)" : ""}: ${e.does}`);
+  lines.push("", "## CLI", "", "Every command prints JSON and exits non-zero on failure.", "");
+  for (const c of CLI_COMMANDS) lines.push(`- \`${c.usage}\`: ${c.does}`);
+  lines.push("", "## SDK (TypeScript, Node 24)", "");
+  for (const p of SDK_PACKAGES) lines.push(`- \`${p.name}\`: ${p.does} Key exports: ${p.key.map((k) => `\`${k}\``).join(", ")}.`);
+  lines.push("", "```ts", SDK_EXAMPLE, "```", "", "## Rules for agents", "");
+  for (const r of AGENT_RULES) lines.push(`- ${r}`);
+  lines.push("");
+  return lines.join("\n");
+}

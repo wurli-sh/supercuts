@@ -254,6 +254,35 @@ async function main() {
       assert(body.summary && typeof body.summary.counts.notes === "number", JSON.stringify(body).slice(0, 200));
       return `${body.network}, ${body.summary.counts.notes} notes`;
     });
+
+    // ---- docs and llms.txt
+    pageChecks(base, "/docs", "docs");
+    check("docs: sections for quickstart, MCP, CLI and SDK, with all three figures", () => {
+      const ids = evalJs("['quickstart','mcp','cli','sdk','rules'].filter(id => !document.getElementById(id))");
+      assert(ids.length === 0, `missing sections: ${ids.join(", ")}`);
+      const figs = evalJs("['docs-stack-tree','docs-deal-timeline','docs-note-split'].filter(t => !document.querySelector(`[data-testid=${t}]`))");
+      assert(figs.length === 0, `missing figures: ${figs.join(", ")}`);
+    });
+    check("docs: every buyer MCP tool is documented", () => {
+      const text = evalJs("document.getElementById('mcp').parentElement.textContent");
+      const missing = ["get_my_account", "find_agents", "get_passport", "prefund", "open_negotiation", "propose_offer", "counter_offer", "accept_offer", "settle_deal", "deal_status", "approve_payment", "disclose_deal"].filter((t) => !text.includes(t));
+      assert(missing.length === 0, `undocumented: ${missing.join(", ")}`);
+    });
+    check("docs: figures freeze under reduced motion", () => {
+      ab("set", "media", "reduced-motion");
+      ab("reload");
+      ab("wait", "--load", "networkidle");
+      const a = evalJs("document.querySelector('[data-testid=docs-deal-timeline]').textContent");
+      ab("wait", "1500");
+      const b = evalJs("document.querySelector('[data-testid=docs-deal-timeline]').textContent");
+      ab("set", "media", "no-preference");
+      assert(a === b, "timeline still changes under reduced motion");
+    });
+    check("llms.txt: plain text with the MCP, CLI and SDK sections", () => {
+      const body = execFileSync("curl", ["-s", "-m", "30", "-D", "-", new URL("/llms.txt", base).href], { encoding: "utf8" });
+      assert(/content-type: text\/plain/i.test(body), "not text/plain");
+      for (const h of ["# Supercuts", "## MCP server", "## CLI", "## SDK"]) assert(body.includes(h), `missing ${h}`);
+    });
   } finally {
     try {
       ab("close");

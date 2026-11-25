@@ -361,3 +361,20 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   not reachable from the internet. HSP not called yet.
 - **Open (owner):** put `192.9.173.215` on HSP's QA access sheet in place of the home IP, and tell HSP. Then one
   `hsp:access --confirmed` run.
+
+## Developer docs page and llms.txt (D-39), 2026-11-25
+Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
+- **One source:** `web/lib/docs.ts` holds every tool, command, env var and package listed. `/docs` and `/llms.txt`
+  (`web/lib/llms.ts`, served static by `web/app/llms.txt/route.ts`) both read it, so they cannot drift. Everything listed
+  exists in `mcp-server/src/server.ts`, `packaging/supercuts-cli/src/main.ts` and `sdk/*`; only *registered* MCP tools are
+  listed (the `TOOLS.seller` constant also names `respond_offer`, `accept_offer` and `deliver`, which the server never
+  registers for sellers: open).
+- **Visuals (pollar-news, adapted to D-37):** night plates with a soft CRT finish (`.crt`: scanlines, faint grille,
+  vignette) and greyscale content where blue replaces pollar's yellow as the single "answer" colour. Fig. 1 node tree
+  (what runs where; the dashed boundary is the user's machine), Fig. 2 deal timeline with a live counter, Fig. 3 counted
+  grid (one cell = 1 USDC). Fig. 2 and 3 use the recorded `e2e-local-2026-11-24.json` numbers (offer 87 ms, accept 310 ms,
+  settle 2813 ms; deposit 50, deal 37, withdraw 10+10+10+5, 2 kept private). All freeze under reduced motion.
+- **Nav:** "Docs" is now an internal rail link (`/docs`); the footer links `/llms.txt`. `llms.txt` uses the production
+  URL for absolute links whenever `NEXT_PUBLIC_SITE_URL` is not https.
+- **Tests:** web e2e adds docs checks (sections, figures, every buyer tool documented, reduced motion, axe, no
+  horizontal scroll at 375/768/1440) and an `llms.txt` content-type and sections check. 34/34 locally.

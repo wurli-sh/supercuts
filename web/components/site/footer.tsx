@@ -6,7 +6,7 @@ import { Wordmark } from "./mark";
 
 const COLUMNS = [
   { title: "Product", links: [{ href: "/#how", label: "How it works" }, { href: "/#privacy", label: "Privacy" }, { href: "/explorer", label: "Explorer" }] },
-  { title: "Build", links: [{ href: DOCS_URL, label: "MCP, CLI, SDK" }, { href: DOCS_URL, label: "Docs" }, { href: GITHUB_URL, label: "Source" }] },
+  { title: "Build", links: [{ href: `${DOCS_URL}#mcp`, label: "MCP, CLI, SDK" }, { href: DOCS_URL, label: "Docs" }, { href: "/llms.txt", label: "llms.txt" }, { href: GITHUB_URL, label: "Source" }] },
   { title: "Verify", links: [{ href: "/#verify", label: "Addresses" }, { href: PRIVACY_MODEL_URL, label: "Privacy model" }, { href: SECURITY_URL, label: "Security notes" }] },
   { title: "Connect", links: [{ href: GITHUB_URL, label: "GitHub" }, { href: LICENSE_URL, label: "License (Apache-2.0)" }] },
 ] as const;

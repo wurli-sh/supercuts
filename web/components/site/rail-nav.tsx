@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { swap } from "@/lib/motion";
-import { DOCS_URL, GITHUB_URL, NAV_LINKS } from "@/lib/site";
+import { GITHUB_URL, NAV_LINKS } from "@/lib/site";
 import { Wordmark } from "./mark";
 
 type LinkId = (typeof NAV_LINKS)[number]["id"];
@@ -30,10 +30,7 @@ function useActiveSection(enabled: boolean): LinkId | null {
   return enabled ? (active ?? "top") : null;
 }
 
-const EXTERNAL = [
-  { href: GITHUB_URL, label: "GitHub" },
-  { href: DOCS_URL, label: "Docs" },
-] as const;
+const EXTERNAL = [{ href: GITHUB_URL, label: "GitHub" }] as const;
 
 function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
   return (
@@ -44,7 +41,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
             <Link
               href={l.href as Route}
               onClick={onNavigate}
-              aria-current={active === l.id ? (l.id === "explorer" ? "page" : "location") : undefined}
+              aria-current={active === l.id ? (l.id === "explorer" || l.id === "docs" ? "page" : "location") : undefined}
               className={cn("group flex items-center gap-2 py-1 text-sm transition-colors duration-200 ease-out", active === l.id ? "text-ink" : "text-ink-faint hover:text-ink")}
             >
               <span className={cn("size-1 transition-colors duration-200", active === l.id ? "bg-blue" : "bg-transparent")} aria-hidden />
@@ -71,7 +68,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
 export function RailNav({ network }: { network: string }) {
   const pathname = usePathname();
   const section = useActiveSection(pathname === "/");
-  const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : section;
+  const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : pathname.startsWith("/docs") ? "docs" : section;
   const [open, setOpen] = useState(false);
   const [openedOn, setOpenedOn] = useState(pathname);
   // Close the sheet when the route changes (including browser back).
