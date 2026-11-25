@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const id = process.argv[2];
-const sh = (cmd, args, cwd = root) => {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 1_800_000 });
+const sh = (cmd, args, cwd = root, env = {}) => {
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 1_800_000, env: { ...process.env, ...env } });
   return { ok: r.status === 0, detail: (r.stdout + r.stderr).trim().split("\n").slice(-6).join("\n") };
 };
 const exists = (dir, re) => existsSync(resolve(root, dir)) && readdirSync(resolve(root, dir)).some((f) => re.test(f));
@@ -32,7 +32,7 @@ const gates = {
   ],
   g2: [
     ["pnpm verify (typecheck, check-deps, ABIs, fast tests)", () => sh("node", ["scripts/verify.ts"])],
-    ["scripts unit tests (approvals, funding, evidence)", () => sh("node", ["--test", "ops.test.mjs"], resolve(root, "scripts"))],
+    ["scripts unit tests (approvals, funding, evidence, submission)", () => sh("node", ["--test", "ops.test.mjs", "submission.test.mjs"], resolve(root, "scripts"))],
     ["evidence re-verified on chain (scripts/evidence-verify.ts)", () => sh("node", ["scripts/evidence-verify.ts"])],
     ...["sdk/core", "sdk/store", "sdk/coordinator", "services/relayer"].map((d) => [`coverage >= 80% lines: ${d}`, () => coverage(d)]),
     ...["sdk/shielded", "sdk/prover", "sdk/evm", "sdk/hsp", "sdk/transport", "services/sellers"].map((d) => [`tests: ${d}`, () => sh(resolve(root, "node_modules/.bin/vitest"), ["run"], resolve(root, d))]),
@@ -91,8 +91,16 @@ function liveWeb() {
   return sh("node", ["e2e/run.mjs", "--url", url, "--no-screenshots"], resolve(root, "web"));
 }
 
+// The store suite runs on PGlite always and on server Postgres when TEST_DATABASE_URL is set (D-6): the gate covers both.
+const TEST_PG = "postgres://postgres:supercuts-test@127.0.0.1:54329/supercuts";
 function coverage(dir) {
-  const r = spawnSync(resolve(root, "node_modules/.bin/vitest"), ["run", "--coverage.enabled", "--coverage.reporter=json-summary", "--coverage.include=src/**"], { cwd: resolve(root, dir), encoding: "utf8", timeout: 900_000 });
+  let env = {};
+  if (dir === "sdk/store") {
+    const up = sh("docker", ["compose", "-f", "docker-compose.test.yml", "up", "-d", "--wait", "postgres"]);
+    if (!up.ok) return { ok: false, detail: `test Postgres did not start: ${up.detail}` };
+    env = { TEST_DATABASE_URL: process.env.TEST_DATABASE_URL ?? TEST_PG };
+  }
+  const r = spawnSync(resolve(root, "node_modules/.bin/vitest"), ["run", "--coverage.enabled", "--coverage.reporter=json-summary", "--coverage.include=src/**"], { cwd: resolve(root, dir), encoding: "utf8", timeout: 900_000, env: { ...process.env, ...env } });
   if (r.status !== 0) return { ok: false, detail: (r.stdout + r.stderr).trim().split("\n").slice(-6).join("\n") };
   const pct = JSON.parse(readFileSync(resolve(root, dir, "coverage/coverage-summary.json"), "utf8")).total.lines.pct;
   return { ok: pct >= 80, detail: `${pct}% lines` };

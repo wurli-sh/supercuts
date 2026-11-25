@@ -1,0 +1,100 @@
+{
+  "gate": "g2",
+  "date": "2026-11-25T11:16:50.829Z",
+  "pass": false,
+  "results": [
+    {
+      "check": "pnpm verify (typecheck, check-deps, ABIs, fast tests)",
+      "pass": true
+    },
+    {
+      "check": "scripts unit tests (approvals, funding, evidence)",
+      "pass": true
+    },
+    {
+      "check": "evidence re-verified on chain (scripts/evidence-verify.ts)",
+      "pass": true
+    },
+    {
+      "check": "coverage >= 80% lines: sdk/core",
+      "pass": true
+    },
+    {
+      "check": "coverage >= 80% lines: sdk/store",
+      "pass": false,
+      "detail": "74.31% lines"
+    },
+    {
+      "check": "coverage >= 80% lines: sdk/coordinator",
+      "pass": false,
+      "detail": "79.48% lines"
+    },
+    {
+      "check": "coverage >= 80% lines: services/relayer",
+      "pass": true
+    },
+    {
+      "check": "tests: sdk/shielded",
+      "pass": true
+    },
+    {
+      "check": "tests: sdk/prover",
+      "pass": true
+    },
+    {
+      "check": "tests: sdk/evm",
+      "pass": true
+    },
+    {
+      "check": "tests: sdk/hsp",
+      "pass": true
+    },
+    {
+      "check": "tests: sdk/transport",
+      "pass": true
+    },
+    {
+      "check": "tests: services/sellers",
+      "pass": true
+    },
+    {
+      "check": "e2e:local passes twice in a row from a clean test:infra",
+      "pass": true
+    },
+    {
+      "check": "e2e:hsk-testnet evidence committed",
+      "pass": false,
+      "detail": "needs deployed services (H-4) and funded wallets"
+    },
+    {
+      "check": "e2e:testnet (real HSP) evidence committed",
+      "pass": false,
+      "detail": "needs H-1 allowlisting and H-3 funding"
+    },
+    {
+      "check": "e2e:mainnet evidence committed",
+      "pass": false,
+      "detail": "needs hsk-mainnet deployment (G1) and H-3"
+    },
+    {
+      "check": "Render services healthy, URLs in docs/runbook.md",
+      "pass": true
+    },
+    {
+      "check": "docs/privacy-model.md written",
+      "pass": true
+    },
+    {
+      "check": "docs/security.md written",
+      "pass": true
+    },
+    {
+      "check": "docs/hsp-integration.md written",
+      "pass": true
+    },
+    {
+      "check": "docs/runbook.md written",
+      "pass": true
+    }
+  ]
+}
