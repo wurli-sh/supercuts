@@ -73,7 +73,7 @@ export default async function ExplorerPage() {
             {`Chain unreachable. The ${d.label} RPC did not answer, so nothing is shown rather than old or made-up numbers. Try again in a minute.`}
           </p>
         ) : (
-          <Ledger feed={data.summary.feed} explorer={d.explorer} />
+          <Ledger feed={data.summary.feed} explorer={d.explorer} head={data.head} fetchedAt={data.fetchedAt} />
         )}
         {d && !d.explorer && data ? <p className="font-mono text-xs text-ink-soft">This network has no working block explorer, so transaction hashes are shown in full instead of linked.</p> : null}
       </div>

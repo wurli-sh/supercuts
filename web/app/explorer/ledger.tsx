@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, Globe, IdCard, Layers, ShieldCheck, type LucideIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Redacted } from "@/components/ui/redacted";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatUnits6, shortNum } from "@/lib/activity";
@@ -30,6 +30,33 @@ const FILTERS: readonly { value: Filter; label: string }[] = [
 ];
 
 const usdc = (v: string) => `${formatUnits6(BigInt(v))} USDC`;
+
+/** "8s ago", "4m ago", "3h ago", "2d ago". Block times can sit a second past our clock, so negatives read as "now". */
+function ago(seconds: number): string {
+  if (seconds < 5) return "now";
+  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 3_600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86_400) return `${Math.floor(seconds / 3_600)}h ago`;
+  return `${Math.floor(seconds / 86_400)}d ago`;
+}
+
+/** Exact UTC time for tooltips and the detail panel: "2026-11-25 13:02:11 UTC". */
+const utc = (t: number) => `${new Date(t * 1000).toISOString().slice(0, 19).replace("T", " ")} UTC`;
+
+/**
+ * Seconds-resolution clock for relative ages. It starts at the server's fetch time, so the first client render matches
+ * the server HTML, then switches to the real clock after mount and ticks every 15 s.
+ */
+function useNow(fetchedAt: string): number {
+  const [now, setNow] = useState(() => Math.floor(Date.parse(fetchedAt) / 1000));
+  useEffect(() => {
+    const tick = () => setNow(Math.floor(Date.now() / 1000));
+    tick();
+    const id = setInterval(tick, 15_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
 
 /** What the chain shows for one event, as a single line. Shielded deals carry redaction bars where values would be. */
 function Shows({ e }: { e: FeedEvent }) {
@@ -66,7 +93,8 @@ function Shows({ e }: { e: FeedEvent }) {
   }
 }
 
-export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explorer: string | null }) {
+export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly FeedEvent[]; explorer: string | null; head: string; fetchedAt: string }) {
+  const now = useNow(fetchedAt);
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState(0);
   const rows = useMemo(() => feed.filter((e) => filter === "all" || KIND[e.kind].filter === filter), [feed, filter]);
@@ -83,7 +111,15 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
   return (
     <div className="grid gap-4">
       <SegmentedTabs
-        items={FILTERS.map((f) => ({ value: f.value, label: <>{f.label}<span className="font-mono text-xs text-ink-soft">{counts[f.value]}</span></> }))}
+        items={FILTERS.map((f) => ({
+          value: f.value,
+          label: (
+            <>
+              {f.label}
+              <span className={cn("tabular-nums", f.value === filter ? "text-blue" : "opacity-70")}>{counts[f.value]}</span>
+            </>
+          ),
+        }))}
         value={filter}
         onValueChange={(v) => {
           setFilter(v);
@@ -91,11 +127,17 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
         }}
         ariaLabel="Filter events"
         layoutId="ledger-filter"
+        trailing={
+          <span className="font-mono text-micro tracking-wider whitespace-nowrap text-ink-soft max-sm:hidden" data-testid="ledger-head">
+            Head {Number(head).toLocaleString("en-US")} · updated {ago(Math.max(0, now - Math.floor(Date.parse(fetchedAt) / 1000)))}
+          </span>
+        }
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="overflow-hidden bg-bg shadow-card lg:col-span-2">
           <div className="flex gap-4 border-b border-line px-5 py-3 font-mono text-micro tracking-wider text-ink-soft max-md:hidden">
             <span className="w-24 shrink-0">Block</span>
+            <span className="w-16 shrink-0">Age</span>
             <span className="w-44 shrink-0">Event</span>
             <span>What the chain shows</span>
           </div>
@@ -116,7 +158,17 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
                       on ? "bg-blue-tint" : "hover:bg-surface",
                     )}
                   >
-                    <span className="font-mono text-xs text-ink-soft md:w-24 md:shrink-0">{e.block}</span>
+                    <span className="font-mono text-xs text-ink-soft tabular-nums md:w-24 md:shrink-0">
+                      {e.block}
+                      {e.time !== null ? <span className="md:hidden"> · {ago(Math.max(0, now - e.time))}</span> : null}
+                    </span>
+                    <span className="font-mono text-xs text-ink-soft tabular-nums max-md:hidden md:w-16 md:shrink-0" title={e.time !== null ? utc(e.time) : undefined}>
+                      {e.time !== null ? (
+                        <time dateTime={new Date(e.time * 1000).toISOString()}>{ago(Math.max(0, now - e.time))}</time>
+                      ) : (
+                        "–"
+                      )}
+                    </span>
                     <span className="inline-flex items-center gap-2 font-medium md:w-44 md:shrink-0">
                       <Icon className={cn("size-4", e.kind === "publicSettlement" ? "text-ink" : "text-blue")} aria-hidden />
                       {k.label}
@@ -134,7 +186,10 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
         <aside className="stack-cell bg-night p-6 text-night-ink max-lg:hidden" aria-live="polite" data-testid="row-detail">
           {sel ? (
             <div className="grid content-start gap-4">
-              <p className="font-mono text-micro tracking-wider text-night-muted">Block {sel.block}</p>
+              <p className="font-mono text-micro tracking-wider text-night-muted">
+                Block {sel.block}
+                {sel.time !== null ? ` · ${utc(sel.time)}` : null}
+              </p>
               <p className="text-xl font-semibold">{KIND[sel.kind].label}</p>
               <div className="grid gap-2">
                 <p className="text-xs font-medium text-night-muted">What a competitor learns</p>

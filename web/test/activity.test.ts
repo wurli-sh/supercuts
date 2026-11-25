@@ -71,6 +71,12 @@ describe("decodeActivity", () => {
     expect(d).not.toHaveProperty("amount");
     expect(d).not.toHaveProperty("to");
   });
+  it("reads the block time from an HSK-style raw blockTimestamp, and null when the RPC omits it", () => {
+    const [first] = LOGS;
+    const withTime = decodeActivity([{ ...first!, blockTimestamp: "0x6b05887e" } as never]);
+    expect(withTime[0]!.time).toBe(0x6b05887e);
+    expect(events[0]!.time).toBeNull();
+  });
 });
 
 describe("summarize", () => {

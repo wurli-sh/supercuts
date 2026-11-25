@@ -8,6 +8,7 @@ type Item<T extends string> = { value: T; label: ReactNode };
 /**
  * Mono tabs with a blue underline on the active tab (supermemory's segment style). The underline does not slide:
  * tabs are switched often and by arrow keys, so the change is instant. Arrow keys, Home and End move between tabs. `tone="night"` and `tone="blue"` are the same control on dark and blue panels.
+ * `trailing` stretches the rule to full width and puts quiet meta text at its right end.
  */
 export function SegmentedTabs<T extends string>({
   items,
@@ -16,6 +17,7 @@ export function SegmentedTabs<T extends string>({
   ariaLabel,
   layoutId,
   tone = "light",
+  trailing,
   className,
 }: {
   items: readonly Item<T>[];
@@ -24,6 +26,7 @@ export function SegmentedTabs<T extends string>({
   ariaLabel: string;
   layoutId: string;
   tone?: "light" | "night" | "blue";
+  trailing?: ReactNode;
   className?: string;
 }) {
   const focusTab = (i: number) => {
@@ -37,7 +40,8 @@ export function SegmentedTabs<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex w-fit max-w-full flex-wrap items-stretch border-b",
+        "flex-wrap items-stretch border-b",
+        trailing ? "flex w-full" : "inline-flex w-fit max-w-full",
         tone === "light" && "border-line",
         tone === "night" && "border-night-line",
         tone === "blue" && "border-white/20",
@@ -73,6 +77,7 @@ export function SegmentedTabs<T extends string>({
           </button>
         );
       })}
+      {trailing ? <span className="ml-auto self-center py-2 pl-3">{trailing}</span> : null}
     </div>
   );
 }
