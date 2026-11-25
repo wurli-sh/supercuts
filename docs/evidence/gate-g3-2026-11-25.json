@@ -1,0 +1,39 @@
+{
+  "gate": "g3",
+  "date": "2026-11-25T16:06:36.253Z",
+  "pass": true,
+  "results": [
+    {
+      "check": "web: unit tests (explorer decoding)",
+      "pass": true
+    },
+    {
+      "check": "web: typecheck",
+      "pass": true
+    },
+    {
+      "check": "web: lint",
+      "pass": true
+    },
+    {
+      "check": "web: build",
+      "pass": true
+    },
+    {
+      "check": "web: Space Grotesk + Geist Mono only, no Onest (D-37)",
+      "pass": true
+    },
+    {
+      "check": "web: agent-browser e2e, landing + explorer (fixture mode)",
+      "pass": true
+    },
+    {
+      "check": "web: screenshots committed (2 pages x 375/768/1440)",
+      "pass": true
+    },
+    {
+      "check": "web: deployed URL serves the landing and the explorer",
+      "pass": true
+    }
+  ]
+}
