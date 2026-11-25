@@ -40,9 +40,9 @@ function Bar({ label, note, value, blue }: { label: string; note: string; value:
       <div className="flex items-center gap-3">
         <div className="h-7 flex-1">
           <motion.div
-            className={cn("h-full", blue ? "bg-blue-strong" : "hatch bg-surface-3")}
+            className={cn("h-full origin-left", blue ? "bg-blue-strong" : "hatch bg-surface-3")}
             initial={false}
-            animate={{ width: `${Math.max(value, 0.15) * 20}%` }}
+            animate={{ scaleX: Math.max(value, 0.15) / 5 }}
             transition={reduce ? { duration: 0 } : { duration: 0.6, ease: EASE }}
           />
         </div>

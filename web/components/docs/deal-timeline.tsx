@@ -20,34 +20,41 @@ const STEPS = [
 const REACHED = STEPS.reduce<number[]>((acc, s, i) => [...acc, (acc[i - 1] ?? 0) + s.ms], []);
 const TOTAL = REACHED.at(-1)!;
 const HOLD = 1600;
+const reachedAt = (ms: number) => REACHED.filter((r) => r <= ms).length - 1;
+const fmt = (ms: number) => `+${(ms / 1000).toFixed(3)} s`;
 
 export function DealTimeline() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const reduce = useReducedAfterMount();
-  const [t, setT] = useState(0);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const [step, setStep] = useState(0);
   useEffect(() => {
     if (reduce || !inView) return;
     const start = performance.now();
     let raf = 0;
-    // Slowed 1.5x so each state can be read; the label shows the real recorded time.
+    // Slowed 1.5x so each state can be read; the label shows the real recorded time. The clock text is written to the
+    // DOM directly and React re-renders only when the state changes, not every frame.
     const tick = (now: number) => {
-      setT(((now - start) / 1.5) % (TOTAL + HOLD));
+      const c = Math.min(((now - start) / 1.5) % (TOTAL + HOLD), TOTAL);
+      // Update React's own text node so a later render never writes to a detached one.
+      const text = clockRef.current?.firstChild;
+      if (text) text.nodeValue = fmt(c);
+      setStep(reachedAt(c));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, reduce]);
-  const clock = reduce ? TOTAL : Math.min(t, TOTAL);
-  const current = REACHED.filter((r) => r <= clock).length - 1;
+  const current = reduce ? STEPS.length - 1 : step;
 
   return (
     <figure ref={ref} className="border border-line bg-surface" data-testid="docs-deal-timeline">
       <div className="grid gap-5 p-4 md:p-6">
         <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
           <span>Fig. 2 · one shielded deal, recorded run</span>
-          <span className="tabular-nums text-blue" aria-hidden>
-            +{(clock / 1000).toFixed(3)} s
+          <span ref={clockRef} className="tabular-nums text-blue" aria-hidden>
+            {fmt(reduce ? TOTAL : 0)}
           </span>
         </div>
         <ol className="grid grid-cols-5 gap-1" aria-label="Deal states in order: draft, negotiating, agreed, settling, delivered. The recorded run took 3.2 seconds.">
