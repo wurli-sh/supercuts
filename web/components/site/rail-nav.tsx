@@ -111,7 +111,7 @@ export function RailNav({ network }: { network: string }) {
           aria-controls="mobile-nav"
           onClick={() => setOpen((o) => !o)}
           data-testid="menu-button"
-          className="inline-flex h-9 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink uppercase"
+          className="inline-flex h-9 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink"
         >
           {open ? "Close" : "Menu"}
         </button>

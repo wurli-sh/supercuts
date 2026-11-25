@@ -215,7 +215,7 @@ async function main() {
     pageChecks(base, "/explorer", "explorer");
     check("explorer: the totals read as one sentence", () => {
       const t = evalJs("document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? ''");
-      assert(/\d+ notes? hides? \d+ shielded deals?/.test(t), `sentence: ${t}`);
+      assert(/^[A-Z][a-z-]*( [a-z-]+)* notes? hides? [a-z][a-z-]*( [a-z-]+)* shielded deals?\./.test(t.replace(/\s+/g, " ").trim()), `sentence: ${t}`);
       return t;
     });
     check("explorer: shielded rows hide amount and payee, public rows show an amount", () => {

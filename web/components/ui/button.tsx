@@ -9,7 +9,7 @@ import { buttonHover, buttonTap } from "@/lib/motion";
 
 /**
  * wisp's layered button. The outer shell is a motion span that lifts on hover and presses on tap; the inner element
- * carries colour, gloss and an inset highlight. `mono` is supermemory's uppercase CTA: a blue block with an inner square
+ * carries colour, gloss and an inset highlight. `mono` is supermemory's CTA: a blue block with an inner square
  * icon cell. Colour changes run over 180 ms (supermemory's hover duration).
  */
 type Variant = "primary" | "secondary" | "ghost" | "mono" | "mono-outline" | "night";
@@ -19,8 +19,8 @@ const VARIANTS: Record<Variant, string> = {
   primary: "gloss bg-blue text-white shadow-blue hover:bg-blue-strong",
   secondary: "bg-bg text-ink shadow-soft hover:bg-surface",
   ghost: "text-ink-soft hover:bg-surface hover:text-ink",
-  mono: "gloss bg-blue font-mono uppercase tracking-wider text-white shadow-blue hover:bg-blue-strong",
-  "mono-outline": "border border-dashed border-blue-stroke bg-blue-tint font-mono uppercase tracking-wider text-ink hover:border-blue hover:bg-blue-mist",
+  mono: "gloss bg-blue font-mono tracking-wider text-white shadow-blue hover:bg-blue-strong",
+  "mono-outline": "border border-dashed border-blue-stroke bg-blue-tint font-mono tracking-wider text-ink hover:border-blue hover:bg-blue-mist",
   night: "border border-night-line bg-night-raised text-night-ink hover:bg-night-line",
 };
 

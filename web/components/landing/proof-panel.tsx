@@ -21,9 +21,9 @@ const VIEWERS: readonly { value: Viewer; label: string; line: string; headline: 
 const FIELDS: readonly { label: string; by: Record<Viewer, Cell> }[] = [
   { label: "Service", by: { agents: { state: "show", text: "Translate 12 pages" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "Translate 12 pages" } } },
   { label: "Agreed price", by: { agents: { state: "show", text: "37.00 USDC" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "37.00 USDC" } } },
-  { label: "Who paid whom", by: { agents: { state: "show", text: "buyer agent → nova" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "buyer agent → nova" } } },
+  { label: "Who paid whom", by: { agents: { state: "show", text: "Buyer agent → seller agent" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "Buyer agent → seller agent" } } },
   { label: "Deposit into the pool", by: { agents: { state: "show", text: "50.00 USDC" }, competitor: { state: "show", text: "50.00 USDC" }, auditor: { state: "show", text: "50.00 USDC" } } },
-  { label: "On-chain record", by: { agents: { state: "show", text: "commitment 0x1f3a…9c07" }, competitor: { state: "partial", text: "commitment 0x1f3a…9c07" }, auditor: { state: "show", text: "matches the disclosed deal" } } },
+  { label: "On-chain record", by: { agents: { state: "show", text: "Commitment 0x1f3a…9c07" }, competitor: { state: "partial", text: "Commitment 0x1f3a…9c07" }, auditor: { state: "show", text: "Matches the disclosed deal" } } },
 ];
 
 /** How many of the five fields each viewer can read, shielded next to a public settlement. */
@@ -87,7 +87,7 @@ export function ProofPanel() {
             })}
           </ul>
           <Link href="/explorer" className="group flex items-center gap-4 bg-white/10 p-3 ring-1 ring-white/20 transition-colors duration-200 ease-out hover:bg-white/15">
-            <span className="grid size-12 shrink-0 place-items-center bg-white font-mono text-xs text-blue">live</span>
+            <span className="grid size-12 shrink-0 place-items-center bg-white font-mono text-xs text-blue">Live</span>
             <span className="grid gap-0.5">
               <span className="text-xs text-white/70">Every event, decoded</span>
               <span className="text-sm font-medium">See the live pool <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">→</span></span>
@@ -105,7 +105,7 @@ export function ProofPanel() {
           </div>
 
           <div className="grid gap-2">
-            <Eyebrow>One deal, as {current.label.toLowerCase()} see{viewer === "agents" ? "" : "s"} it</Eyebrow>
+            <Eyebrow>One deal, as {current.label.toLowerCase()} {viewer === "agents" ? "see" : "sees"} it</Eyebrow>
             <dl className="bg-bg px-4 shadow-card" data-testid="privacy-card" data-viewer={viewer}>
               {FIELDS.map((f) => (
                 <div key={f.label} className="grid h-11 grid-cols-2 items-center gap-4 border-b border-rule text-sm last:border-0">
@@ -127,8 +127,8 @@ export function ProofPanel() {
 
           <div className="grid gap-4">
             <Eyebrow>Fields this viewer can read</Eyebrow>
-            <Bar label="Supercuts, shielded" note="this deal" value={VISIBLE[viewer]} blue />
-            <Bar label="Plain transfer" note="any chain, public" value={5} />
+            <Bar label="Supercuts, shielded" note="This deal" value={VISIBLE[viewer]} blue />
+            <Bar label="Plain transfer" note="Any chain, public" value={5} />
           </div>
 
           <p className="border-t border-line pt-4 text-xs leading-5 text-ink-faint">

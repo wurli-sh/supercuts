@@ -14,14 +14,6 @@ const BLUE = "#175cd4";
 const COBALT = "#1148f7";
 const LINE = "#e1e2e5";
 
-const S_CELLS: readonly (readonly [number, number, boolean])[] = [
-  [1, 0, false], [2, 0, false], [3, 0, false], [4, 0, false],
-  [0, 1, false],
-  [1, 2, false], [2, 2, false], [3, 2, true],
-  [4, 3, true],
-  [0, 4, true], [1, 4, true], [2, 4, true], [3, 4, true],
-];
-
 const TILES = [true, true, false, true, true, false, true, true, false, true, true];
 
 export default async function Image() {
@@ -33,12 +25,8 @@ export default async function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", padding: 72, fontFamily: "Space Grotesk", color: INK }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ display: "flex", position: "relative", width: 40, height: 40 }}>
-            {S_CELLS.map(([x, y, blue]) => (
-              <div key={`${x}-${y}`} style={{ position: "absolute", left: x * 8, top: y * 8, width: 7, height: 7, background: blue ? BLUE : INK }} />
-            ))}
-          </div>
-          <div style={{ fontSize: 34, letterSpacing: -0.5 }}>supercuts</div>
+          <div style={{ width: 22, height: 22, background: BLUE }} />
+          <div style={{ fontSize: 34, letterSpacing: -0.5 }}>Supercuts</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -47,7 +35,7 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${LINE}`, paddingTop: 28 }}>
-          <div style={{ fontFamily: "Geist Mono", fontSize: 22, color: FAINT, letterSpacing: 1 }}>SHIELDED POOL · HSP · GROTH16</div>
+          <div style={{ fontFamily: "Geist Mono", fontSize: 22, color: FAINT, letterSpacing: 1 }}>Shielded pool · HSP · Groth16</div>
           <div style={{ display: "flex", gap: 10 }}>
             {TILES.map((blue, i) => (
               <div key={i} style={{ width: 30, height: 12, background: blue ? (i % 2 ? COBALT : BLUE) : "#ffffff", border: blue ? "none" : `1.5px solid ${FAINT}`, opacity: 1 - i * 0.07 }} />

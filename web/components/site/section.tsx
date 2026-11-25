@@ -21,7 +21,7 @@ export function Statement({ id, children, muted, className, night = false }: { i
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("font-mono text-micro tracking-wider text-ink-faint uppercase", className)}>{children}</p>;
+  return <p className={cn("font-mono text-micro tracking-wider text-ink-faint", className)}>{children}</p>;
 }
 
 export function Dek({ children, className }: { children: ReactNode; className?: string }) {

@@ -47,12 +47,12 @@ export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
           <p className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-night-muted">
             {deployment ? (
               <>
-                <Ext href={addr(deployment.pool)}>pool {shortHex(deployment.pool)}</Ext>
-                <Ext href={addr(deployment.passport)}>passport {shortHex(deployment.passport)}</Ext>
+                <Ext href={addr(deployment.pool)}>Pool {shortHex(deployment.pool)}</Ext>
+                <Ext href={addr(deployment.passport)}>Passport {shortHex(deployment.passport)}</Ext>
               </>
             ) : null}
-            <Ext href="/explorer">watch the pool live</Ext>
-            <Ext href={GITHUB_URL}>read the source</Ext>
+            <Ext href="/explorer">Watch the pool live</Ext>
+            <Ext href={GITHUB_URL}>Read the source</Ext>
           </p>
         </div>
         <div className="grid gap-6 border-t border-night-line pt-10 md:grid-cols-12">

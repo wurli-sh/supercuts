@@ -14,7 +14,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main id="main" className="outline-none" tabIndex={-1}>
           {children}
         </main>
-        <Footer network={network} />
+        <Footer />
       </div>
     </div>
   );

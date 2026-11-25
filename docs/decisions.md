@@ -319,6 +319,10 @@ first payment.
   now checks that no web source uses Onest instead of token parity.
 - **Explorer:** shows the real testnet deployment only; the mock-USDC smoke run is no longer selectable on the page or
   through `/api/pool-activity`.
+- **Copy and brand (owner, 2026-11-25):** sentence case everywhere, including mono labels (no all-caps); the demo seller
+  is "seller agent", not a handle. The brand mark is a single blue square beside "Supercuts". The footer has no
+  fine-print row. The explorer reads its counts as words ("Nine notes hide two shielded deals."), highlighted with wisp's
+  sliding block, and drops the totals and service-health rows.
 - **Tests:** e2e drops the six-equal-sections rule and the hero-demo count; it checks headings, fonts, rail versus menu,
   that interaction does not grow the page, CLS and long tasks, and that every animated scene freezes under reduced motion.
 

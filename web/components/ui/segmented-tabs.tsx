@@ -8,7 +8,7 @@ import { tabSpring } from "@/lib/motion";
 type Item<T extends string> = { value: T; label: ReactNode };
 
 /**
- * Mono uppercase tabs with a sliding blue underline (supermemory's segment style). Arrow keys, Home and End move
+ * Mono tabs with a sliding blue underline (supermemory's segment style). Arrow keys, Home and End move
  * between tabs. `tone="night"` and `tone="blue"` are the same control on dark and blue panels.
  */
 export function SegmentedTabs<T extends string>({
@@ -66,7 +66,7 @@ export function SegmentedTabs<T extends string>({
                 if (k === "End") focusTab(items.length - 1);
               }}
               className={cn(
-                "relative -mb-px inline-flex min-h-10 cursor-pointer items-center gap-2 px-3 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-colors duration-200 ease-out",
+                "relative -mb-px inline-flex min-h-10 cursor-pointer items-center gap-2 px-3 font-mono text-xs tracking-wider whitespace-nowrap transition-colors duration-200 ease-out",
                 tone === "light" && (active ? "text-ink" : "text-ink-faint hover:text-ink"),
                 tone === "night" && (active ? "text-night-ink" : "text-night-muted hover:text-night-ink"),
                 tone === "blue" && (active ? "text-white" : "text-white/60 hover:text-white"),

@@ -42,7 +42,7 @@ export function CopyCommand({ command, className, tone = "light" }: { command: s
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={copied ? "y" : "n"} initial={{ opacity: 0, filter: "blur(4px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(4px)" }} transition={swap} className={copied ? "text-blue" : undefined}>
-            {copied ? "copied" : "copy"}
+            {copied ? "Copied" : "Copy"}
           </motion.span>
         </AnimatePresence>
       </button>

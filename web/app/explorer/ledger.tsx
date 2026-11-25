@@ -40,8 +40,8 @@ function Shows({ e }: { e: FeedEvent }) {
       return (
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>{shortNum(BigInt(e.dealCommitment))}</span>
-          <span className="inline-flex items-center gap-1.5 text-ink-soft">amount <Redacted width="w-10" /></span>
-          <span className="inline-flex items-center gap-1.5 text-ink-soft">payee <Redacted width="w-10" /></span>
+          <span className="inline-flex items-center gap-1.5 text-ink-soft">Amount <Redacted width="w-10" /></span>
+          <span className="inline-flex items-center gap-1.5 text-ink-soft">Payee <Redacted width="w-10" /></span>
         </span>
       );
     case "publicSettlement":
@@ -96,7 +96,7 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="overflow-hidden bg-bg shadow-card lg:col-span-2">
-          <div className="flex gap-4 border-b border-line px-5 py-3 font-mono text-micro uppercase tracking-wider text-ink-soft max-md:hidden">
+          <div className="flex gap-4 border-b border-line px-5 py-3 font-mono text-micro tracking-wider text-ink-soft max-md:hidden">
             <span className="w-24 shrink-0">Block</span>
             <span className="w-44 shrink-0">Event</span>
             <span>What the chain shows</span>
@@ -136,7 +136,7 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
         <aside className="stack-cell bg-night p-6 text-night-ink max-lg:hidden" aria-live="polite" data-testid="row-detail">
           {sel ? (
             <motion.div key={`${sel.tx}-${sel.logIndex}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={swap} className="grid content-start gap-4">
-              <p className="font-mono text-micro uppercase tracking-wider text-night-muted">Block {sel.block}</p>
+              <p className="font-mono text-micro tracking-wider text-night-muted">Block {sel.block}</p>
               <p className="text-xl font-semibold">{KIND[sel.kind].label}</p>
               <div className="grid gap-2">
                 <p className="text-xs font-medium text-night-muted">What a competitor learns</p>

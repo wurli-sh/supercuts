@@ -32,8 +32,8 @@ export function PoolGrid() {
 
   return (
     <div ref={ref} className="mx-auto grid w-full max-w-72 gap-3 border border-line bg-bg p-4 shadow-float">
-      <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint uppercase">
-        <span>shielded pool</span>
+      <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
+        <span>Shielded pool</span>
         <span className="tabular-nums">{filled} notes</span>
       </div>
       <div className="grid grid-cols-10 gap-1" aria-hidden>
@@ -47,9 +47,9 @@ export function PoolGrid() {
           />
         ))}
       </div>
-      <p className="flex items-center justify-between font-mono text-micro tracking-wider uppercase">
-        <span className={spent ? "text-blue" : "text-ink-faint"}>{spent ? "● nullifier published" : "○ note waiting"}</span>
-        <span className="text-ink-faint">which one: hidden</span>
+      <p className="flex items-center justify-between font-mono text-micro tracking-wider">
+        <span className={spent ? "text-blue" : "text-ink-faint"}>{spent ? "● Nullifier published" : "○ Note waiting"}</span>
+        <span className="text-ink-faint">Which one: hidden</span>
       </p>
     </div>
   );

@@ -14,7 +14,7 @@ export function DiscloseCard() {
 }
 proof:  matches pool root ✓`}</code>
       </pre>
-      <p className="flex items-center justify-between border border-blue-stroke bg-blue-tint px-3 py-2 font-mono text-micro tracking-wider uppercase">
+      <p className="flex items-center justify-between border border-blue-stroke bg-blue-tint px-3 py-2 font-mono text-micro tracking-wider">
         <span className="text-blue">● 1 deal disclosed</span>
         <span className="text-ink-soft">41 still private</span>
       </p>

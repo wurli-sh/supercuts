@@ -27,7 +27,7 @@ export function MessageStack() {
           className={i === 0 ? "mx-6 flex h-8 items-center justify-between border border-line bg-bg/70 px-3 text-xs text-ink-faint line-through" : "mx-3 -mt-1 flex h-8 items-center justify-between border border-line bg-bg/85 px-3 text-xs text-ink-soft line-through"}
         >
           <span>{b.text}</span>
-          <span className="font-mono text-micro tracking-wider uppercase no-underline">{b.tag}</span>
+          <span className="font-mono text-micro tracking-wider no-underline">{b.tag}</span>
         </motion.div>
       ))}
       <motion.div
@@ -37,12 +37,12 @@ export function MessageStack() {
         className="-mt-1 grid gap-2 border border-line bg-bg p-4 shadow-float"
       >
         <div className="flex items-center justify-between">
-          <span className="font-mono text-micro tracking-wider text-ink-faint uppercase">deal_7f2c</span>
-          <span className="bg-blue px-1.5 py-0.5 font-mono text-micro tracking-wider text-white uppercase">Signed</span>
+          <span className="font-mono text-micro tracking-wider text-ink-faint">deal_7f2c</span>
+          <span className="bg-blue px-1.5 py-0.5 font-mono text-micro tracking-wider text-white">Signed</span>
         </div>
         <p className="text-sm font-semibold text-ink">Translate 12 pages by 18:00</p>
         <p className="text-xs leading-5 text-ink-soft">Agreed at 37.00 USDC. Signed by both agents, inside the encrypted channel.</p>
-        <p className="border-t border-rule pt-2 font-mono text-micro tracking-wider text-ink-faint uppercase">buyer agent ↔ nova · 3 messages</p>
+        <p className="border-t border-rule pt-2 font-mono text-micro tracking-wider text-ink-faint">Buyer agent ↔ seller agent · 3 messages</p>
       </motion.div>
     </div>
   );

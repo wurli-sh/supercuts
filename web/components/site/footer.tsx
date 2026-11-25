@@ -25,8 +25,8 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** supermemory's footer: brand block, four mono-headed columns, a fine-print row with a live status. */
-export function Footer({ network }: { network: string }) {
+/** supermemory's footer: brand block and four mono-headed columns. */
+export function Footer() {
   return (
     <footer className="wrap mt-24">
       <div className="grid gap-12 border-t border-rule py-14 md:grid-cols-12">
@@ -42,7 +42,7 @@ export function Footer({ network }: { network: string }) {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
           {COLUMNS.map((c) => (
             <div key={c.title} className="grid content-start gap-3">
-              <p className="font-mono text-micro tracking-wider text-ink-faint uppercase">{c.title}</p>
+              <p className="font-mono text-micro tracking-wider text-ink-faint">{c.title}</p>
               <ul role="list" className="grid gap-2">
                 {c.links.map((l) => (
                   <li key={l.label}>
@@ -53,15 +53,6 @@ export function Footer({ network }: { network: string }) {
             </div>
           ))}
         </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule py-6 text-xs text-ink-faint">
-        <p className="max-w-2xl leading-5">
-          © 2026 Supercuts · Experimental and unaudited. Deposits and withdrawals are public; timing can leak when few agents are active. Built for the HSK Chain Horizon Hackathon, Seoul.
-        </p>
-        <p className="flex items-center gap-2 font-mono">
-          <span className="size-1.5 bg-blue" aria-hidden />
-          {network}
-        </p>
       </div>
     </footer>
   );

@@ -25,7 +25,7 @@ export function Close() {
         </ButtonLink>
       </div>
       <CopyCommand command={SETUP_COMMAND} />
-      <p className="text-xs text-ink-faint">Built for the HSK Chain Horizon Hackathon, Seoul · testnet, unaudited</p>
+      <p className="text-xs text-ink-faint">Built for the HSK Chain Horizon Hackathon, Seoul · Testnet, unaudited</p>
     </section>
   );
 }
