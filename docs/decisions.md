@@ -283,7 +283,7 @@ first payment.
 - **Open:** the repository is private, so the site's GitHub links 404 for visitors until it is made public; the wordmark
   and art are placeholders (`docs/friction.md`).
 
-## Frontend restyle to the wotta system (D-35), 2026-11-24
+## Frontend restyle to the wotta system (D-35), 2026-11-24 (superseded by D-37)
 - **Owner decision:** the web app moves from roof's look to the wotta system (`/home/probin-sir/Documents/hackathons/wotta/apps/web`):
   Tailwind v4 (CSS-only `@theme`), wotta's colour palette (cobalt brand, charcoal nav and dark sections, light surfaces),
   wotta's button (inner highlight + outer shadow, 100 ms colour transitions, 0.99 press), island nav, segmented tabs,
@@ -295,13 +295,32 @@ first payment.
 - **Token check:** `web/scripts/check-tokens.mjs` now compares our colour tokens with wotta's `@theme`, not roof's tokens
   (plan P3.1 and P3.3 amended locally).
 
-## X visuals pipeline (D-36), 2026-11-24
+## X visuals pipeline (D-36), 2026-11-24 (removed by D-37)
 - **Owner request:** visuals for an X account in the style of Toolcraft's polar-signals bars. Roof has no social pipeline,
   so `brand/x/` holds one: native polar-signals PNG exports (wotta cobalt, light and charcoal variants) plus HTML
   templates rendered to exact sizes by agent-browser (`node brand/x/render.mjs`).
 - **First set:** a 1500×500 header and three 1600×900 posts (launch, shielded vs public, live explorer totals read from the
   API at render time). No avatar until the logo exists. Nothing is posted.
 - **Limits:** polar-signals has no seed, so the exported PNGs are the record; see `brand/x/README.md`.
+
+## Web revamp after supermemory.ai (D-37), 2026-11-25
+- **Owner decision:** `web/` takes supermemory.ai's layout and style near 1:1 with Supercuts content: a sticky left rail
+  nav, a statement hero over an animated isometric showcase, three feature cards, a blue/grey proof panel, a dark verify
+  band and a centered closing CTA. Testimonials, writing and the "what agents do" bento are left out.
+- **Type and colour:** Space Grotesk for all text, Geist Mono for labels, code, addresses and amounts (Onest removed).
+  Monochrome plus one blue family (`#175cd4`, cobalt `#1148f7`, and their tints); no other hues, status uses ink or blue.
+  No border radius anywhere (a base rule forces 0).
+- **Motion and visuals:** SVG scenes drawn for Supercuts' own mechanism (agents and encrypted channel, HSP deposit,
+  shielded pool with its Merkle path, Groth16 verifier, public versus auditor view; six step scenes; three verify
+  scenes), in pollar-news' idiom (hatch for hidden values, blur-in entrances, Bézier wires). SMIL runs only on screen and
+  freezes under reduced motion. Buttons, hovers and skeletons follow wisp (outer spring shell, inner glossed face).
+- **Retired:** the wotta token parity check (D-35, `web/scripts/check-tokens.mjs`), the static `og.png` and its scripts
+  (replaced by `web/app/opengraph-image.tsx`), the chain logo icons, `brand/x/` (D-36) and the logo concepts. Gate g3
+  now checks that no web source uses Onest instead of token parity.
+- **Explorer:** shows the real testnet deployment only; the mock-USDC smoke run is no longer selectable on the page or
+  through `/api/pool-activity`.
+- **Tests:** e2e drops the six-equal-sections rule and the hero-demo count; it checks headings, fonts, rail versus menu,
+  that interaction does not grow the page, CLS and long tasks, and that every animated scene freezes under reduced motion.
 
 ## HSP answers on dynamic IP, hosted backend and limits (2026-11-25)
 Reply from HSP (Frances) in the hackathon Telegram, 2026-11-25 08:11, to our 2026-11-24 21:23 message. These are organizer

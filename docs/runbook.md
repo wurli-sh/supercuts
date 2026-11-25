@@ -89,8 +89,7 @@ HSP payer wallet, and send the withdraw payout back to it. The auditor check wai
 | unit tests, typecheck, lint, build | `pnpm --filter @supercuts/web test` / `typecheck` / `lint` / `build` |
 | e2e, fixture explorer data (needs a build; starts its own server on 3311) | `pnpm --filter @supercuts/web e2e` |
 | e2e against a running site, live chain data; rewrites `web/e2e/screenshots/` | `pnpm --filter @supercuts/web e2e --url <base>` |
-| token parity with roof | `pnpm --filter @supercuts/web check-tokens` |
-| OG image (`web/public/og.png`) | `pnpm --filter @supercuts/web og` |
+| OG image | generated at build by `web/app/opengraph-image.tsx` (fonts in `web/assets/og/`) |
 | gate | `pnpm gate g3` (the deployed-URL check needs `SC_WEB_URL` or `docs/evidence/web-deploy-<date>.json`) |
 
 - **Deployed:** https://supercuts-seoul-web.vercel.app (Vercel project `wurli-shs-projects/supercuts-seoul-web`, root

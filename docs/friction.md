@@ -2,15 +2,15 @@
 
 Things that are knowingly temporary or that slowed the build down, so they are not forgotten before submission.
 
-## Placeholders and third-party assets (D-35)
+## Placeholders and third-party assets (D-37)
 
 | What | Where | Status |
 |---|---|---|
-| Logo | nav, footer, OG image | No logo and no placeholder: the name is plain text until the logo is chosen. Then re-render `web/public/og.png` (`pnpm --filter @supercuts/web og`) and the X assets in `brand/x/`. |
-| HashKey Chain and USDC logos | `web/public/icons/{hashkey,usdc}.svg` | From GMWalletApp/crypto-icons `assets/networks/branded/hashkey.svg` and `assets/tokens/branded/usdc.svg` (fetched 2026-11-24, plain paths, no scripts). The repo has no LICENSE file; its README states MIT and says the icons are synced from web3icons (MIT). Logos remain their owners' marks. |
-| Fonts | `web/public/fonts/` | Onest VF and Geist Mono VF, each with its OFL licence alongside. |
+| Logo | nav, footer, OG image | A pixel "S" drawn in code (`web/components/site/mark.tsx`), ink and blue. No image file. The old logo concepts and `brand/x/` renders were removed. |
+| Chain and token logos | none | Removed with D-37; the "built on" strip uses mono text wordmarks only. |
+| Fonts | `web/public/fonts/`, `web/assets/og/` | Space Grotesk VF (site) and Geist Mono VF, plus static WOFF cuts for the OG image, each with its OFL licence alongside. Onest was removed. |
 
-The roof art (`glow.webp`, `ledger.webp`) and the roof fonts were removed with the restyle.
+The roof art (`glow.webp`, `ledger.webp`), the roof fonts and the wotta-era icons were removed with the restyles.
 
 ## Friction met while building Phase 3
 
