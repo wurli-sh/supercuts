@@ -2,6 +2,7 @@
 
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, Globe, IdCard, Layers, RefreshCw, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { Redacted } from "@/components/ui/redacted";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatUnits6, shortNum } from "@/lib/activity";
@@ -29,7 +30,14 @@ const FILTERS: readonly { value: Filter; label: string }[] = [
   { value: "agents", label: "Agents" },
 ];
 
-const usdc = (v: string) => `${formatUnits6(BigInt(v))} USDC`;
+function UsdcAmount({ value }: { value: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap align-middle">
+      {formatUnits6(BigInt(value))}
+      <Image src="/icons/usdc.svg" alt="USDC" title="USDC" width={20} height={20} className="size-5 shrink-0" />
+    </span>
+  );
+}
 
 /** "8s ago", "4m ago", "3h ago", "2d ago". Block times can sit a second past our clock, so negatives read as "now". */
 function ago(seconds: number): string {
@@ -75,15 +83,15 @@ function Shows({ e }: { e: FeedEvent }) {
           <span>{shortNum(e.from)}</span>
           <ArrowRight className="size-3.5 text-ink-soft" aria-hidden />
           <span>{shortNum(e.to)}</span>
-          <span className="font-semibold text-ink">{usdc(e.amount)}</span>
+          <span className="font-semibold text-ink"><UsdcAmount value={e.amount} /></span>
         </span>
       );
     case "depositClaimed":
-      return <span>{usdc(e.amount)} into the pool</span>;
+      return <span><UsdcAmount value={e.amount} /> into the pool</span>;
     case "noteWithdrawn":
       return (
         <span className="inline-flex items-center gap-2">
-          {usdc(e.amount)} <ArrowRight className="size-3.5 text-ink-soft" aria-hidden /> {shortNum(e.recipient)}
+          <UsdcAmount value={e.amount} /> <ArrowRight className="size-3.5 text-ink-soft" aria-hidden /> {shortNum(e.recipient)}
         </span>
       );
     case "noteInserted":

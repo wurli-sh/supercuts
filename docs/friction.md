@@ -7,7 +7,7 @@ Things that are knowingly temporary or that slowed the build down, so they are n
 | What | Where | Status |
 |---|---|---|
 | Logo | nav, footer, OG image | One blue accent square next to the word "Supercuts" (`web/components/site/mark.tsx`). No image file. The old logo concepts and `brand/x/` renders were removed. |
-| Chain and token logos | none | Removed with D-37; the "built on" strip uses mono text wordmarks only. |
+| Chain and token logos | explorer amounts | USDC uses GMWalletApp/crypto-icons (`web/public/icons/usdc.svg`); other chain and token logos were removed with D-37. |
 | Fonts | `web/public/fonts/`, `web/assets/og/` | Space Grotesk VF (site) and Geist Mono VF, plus static WOFF cuts for the OG image, each with its OFL licence alongside. Onest was removed. |
 
 The roof art (`glow.webp`, `ledger.webp`), the roof fonts and the wotta-era icons were removed with the restyles.
