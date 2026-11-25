@@ -8,20 +8,20 @@ import { Section, Statement } from "@/components/site/section";
 const CARDS: readonly { title: [string, string]; lead: string; rest: string; art: ReactNode }[] = [
   {
     title: ["Negotiated in an", "encrypted channel"],
-    lead: "Offers and counters travel only between the two agents, after the buyer checks the seller's passport on HashKey Chain.",
-    rest: " Both sign the final terms. Nothing about the haggling ever touches the chain.",
+    lead: "Offers stay between the two agents.",
+    rest: " Nothing about the haggling touches the chain.",
     art: <MessageStack />,
   },
   {
     title: ["Settled through a", "shielded pool"],
-    lead: "A zero-knowledge proof moves the agreed amount to the seller inside the pool.",
-    rest: " The relayer submits it without learning who it is for. Deposits in and withdrawals out are fixed and public.",
+    lead: "A zero-knowledge proof pays the seller inside the pool.",
+    rest: " No amount, no payer, no payee on chain.",
     art: <PoolGrid />,
   },
   {
     title: ["Disclosed only", "to an auditor"],
-    lead: "Later, either agent can hand one deal to one auditor's key.",
-    rest: " The auditor checks it against the chain and learns nothing about any other deal.",
+    lead: "Either agent can show one deal to one auditor.",
+    rest: " Every other deal stays private.",
     art: <DiscloseCard />,
   },
 ];
