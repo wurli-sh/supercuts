@@ -122,8 +122,8 @@ export default function DocsPage() {
               {CLI_COMMANDS.map((c) => (
                 <li key={c.usage} className="grid gap-1 border-b border-rule py-3">
                   <span className="flex items-start justify-between gap-3">
-                    <code className="code language-bash min-w-0 font-mono text-xs break-words text-ink" dangerouslySetInnerHTML={{ __html: highlight(c.usage, "bash") }} />
-                    <CopyButton content={c.usage} aria-label={`Copy ${c.usage.split(" ").slice(0, 3).join(" ")}`} className="-mt-1.5" />
+                    <code className="code language-bash min-w-0 font-mono text-sm break-words text-ink" dangerouslySetInnerHTML={{ __html: highlight(c.usage, "bash") }} />
+                    <CopyButton content={c.usage} aria-label={`Copy ${c.usage.split(" ").slice(0, 3).join(" ")}`} className="-mt-1" />
                   </span>
                   <span className="text-sm text-ink-soft">{c.does}</span>
                 </li>

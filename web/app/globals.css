@@ -157,6 +157,10 @@
   background-color: var(--color-blue-mist);
   background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(23 92 212 / 0.45) 4px 6px);
 }
+/* Faint white hatch over solid blue or ink cells. */
+.hatch-light {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(255 255 255 / 0.16) 4px 6px);
+}
 .hatch-night {
   background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(244 245 247 / 0.22) 4px 6px);
 }

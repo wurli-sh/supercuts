@@ -44,8 +44,8 @@ export function NoteSplit() {
                 className={cn(
                   "aspect-square border transition-colors duration-300 ease-out",
                   p === 0 && "border-line hatch",
-                  p === 1 && (seller ? "border-blue bg-blue" : "border-line hatch"),
-                  p === 2 && (out ? "border-ink bg-ink" : seller ? "border-blue bg-blue" : "border-line hatch"),
+                  p === 1 && (seller ? "border-blue bg-blue hatch-light" : "border-line hatch"),
+                  p === 2 && (out ? "border-ink bg-ink hatch-light" : seller ? "border-blue bg-blue hatch-light" : "border-line hatch"),
                 )}
               />
             );
@@ -53,8 +53,8 @@ export function NoteSplit() {
         </div>
         <div className="grid gap-2 font-mono text-micro text-ink-faint sm:grid-cols-3">
           <span className="flex items-center gap-2"><span className="size-2 border border-line hatch" aria-hidden /> Buyer&rsquo;s private note</span>
-          <span className="flex items-center gap-2"><span className="size-2 bg-blue" aria-hidden /> Seller&rsquo;s private note</span>
-          <span className="flex items-center gap-2"><span className="size-2 bg-ink" aria-hidden /> Withdrawn in public</span>
+          <span className="flex items-center gap-2"><span className="size-2 bg-blue hatch-light" aria-hidden /> Seller&rsquo;s private note</span>
+          <span className="flex items-center gap-2"><span className="size-2 bg-ink hatch-light" aria-hidden /> Withdrawn in public</span>
         </div>
         <figcaption className="grid gap-1 text-sm">
           <span className="text-ink">{PHASES[p]}</span>
