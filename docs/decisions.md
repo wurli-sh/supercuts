@@ -361,6 +361,9 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   not reachable from the internet. HSP not called yet.
 - **Open (owner):** put `192.9.173.215` on HSP's QA access sheet in place of the home IP, and tell HSP. Then one
   `hsp:access --confirmed` run.
+- **2026-11-25 12:36 UTC:** the owner reported `192.9.173.215` on the sheet and access granted; one `hsp:access --confirmed`
+  through the tunnel (egress checked: `192.9.173.215`) got **HTTP 403 from HSP**. Not retried. Waiting on HSP to confirm
+  the IP is active; then one more `--confirmed` run.
 
 ## Developer docs page and llms.txt (D-39), 2026-11-25
 Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
