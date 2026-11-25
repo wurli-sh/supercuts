@@ -40,7 +40,7 @@ RapidSnark numbers are **OPEN** (see below).
 - **PSE publishes no per-file hash.** The BLAKE2b-512 below was recorded on first download (trust on first use),
   then pinned in `circuits/scripts/setup.mjs`:
   `3010cec42bdd1583bb4477dfa1b11853a67e8611feaa39cd7b3311a353b3e1d8b3f318509d75208078dc6887500b61f3f46bc72c61abbb624bec3bad5ef16012`.
-  `snarkjs powersoftau verify` result: see the addendum below. The per-circuit zkeys are verified against r1cs + ptau
+  `snarkjs powersoftau verify` result: **passed** (addendum below). The per-circuit zkeys are verified against r1cs + ptau
   (`zKey.verifyFromR1cs`) in `setup.mjs`.
 - Setup done 2026-11-23: two contributions per circuit (entropy from `crypto.randomBytes(64)`, never written), then a
   beacon from HSK mainnet block 30549481 (`0x67c193a1…5003e5`, chosen after the contributions). Evidence:
@@ -72,8 +72,10 @@ deployments, and the HSK mainnet deploy. See the status section in `docs/archite
 
 ## Addendum: ptau verification (2026-11-23)
 `node circuits/node_modules/snarkjs/build/cli.cjs powersoftau verify circuits/build/ppot_0080_17.ptau` was started on Node 24 and had
-produced no output after 25+ minutes (it re-verifies all 80 contributions). **Result not yet recorded.** Re-run it to completion before
-trusting the file for anything beyond the hackathon; a failure means redo setup with another ptau.
+produced no output after 25+ minutes; that run was stopped. **RESOLVED 2026-11-25: PASSED.** A full re-run (snarkjs 0.7.6, Node 24.18)
+finished with "Powers of Tau Ok!" and exit 0 after 6136 s (1 h 42 min): it recomputed the initial challenge hash over the power-28
+sections, validated all 62 contribution records in the file (the last, #62, is the random beacon), and checked the powers and Lagrange
+sections up to power 17. The file on disk still matched the pinned BLAKE2b. Evidence: `docs/evidence/ptau-verify-2026-11-25.json`.
 
 ## hsk-testnet smoke (P1.5.4), 2026-11-23 — PASSED
 - Funding: the owner approved moving HSK from their existing testnet wallet (`0x60f8…959B`, keystore from the earlier project) to the new

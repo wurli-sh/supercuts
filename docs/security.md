@@ -4,7 +4,8 @@ Status: unaudited. Circuits, contracts and the trusted setup are hackathon-grade
 
 ## Trusted pieces (D-20)
 - **Trusted setup:** per-circuit zkeys come from two random contributions plus a beacon (HSK block hash), on top of the PSE perpetual
-  powers of tau (contribution 0080). The ptau file hash was pinned on first download (PSE publishes no per-file hash). If *all* setup
+  powers of tau (contribution 0080). The ptau file hash was pinned on first download (PSE publishes no per-file hash), and a full
+  `snarkjs powersoftau verify` passed on 2026-11-25 (62 contribution records and the final beacon; `docs/evidence/ptau-verify-2026-11-25.json`). If *all* setup
   participants (here: this machine) kept their toxic waste, proofs could be forged. The first run's beacon used the then-latest block; the
   script now uses a finalized block.
 - **Relayer / passport attester:** liveness only for the pool. Attester can set tiers and write public-settlement records. The pool has no
