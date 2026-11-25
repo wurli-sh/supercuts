@@ -1,0 +1,136 @@
+"use client";
+
+import Link from "next/link";
+import type { Route } from "next";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
+import { swap } from "@/lib/motion";
+import { DOCS_URL, GITHUB_URL, NAV_LINKS } from "@/lib/site";
+import { Wordmark } from "./mark";
+
+type LinkId = (typeof NAV_LINKS)[number]["id"];
+
+/** The landing section currently in the middle of the viewport. */
+function useActiveSection(enabled: boolean): LinkId | null {
+  const [active, setActive] = useState<LinkId | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const els = NAV_LINKS.map((l) => document.getElementById(l.id)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id as LinkId);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [enabled]);
+  return enabled ? (active ?? "top") : null;
+}
+
+const EXTERNAL = [
+  { href: GITHUB_URL, label: "GitHub" },
+  { href: DOCS_URL, label: "Docs" },
+] as const;
+
+function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
+  return (
+    <>
+      <ul role="list" className="grid gap-0.5">
+        {NAV_LINKS.map((l) => (
+          <li key={l.id}>
+            <Link
+              href={l.href as Route}
+              onClick={onNavigate}
+              aria-current={active === l.id ? (l.id === "explorer" ? "page" : "location") : undefined}
+              className={cn("group flex items-center gap-2 py-1 text-sm transition-colors duration-200 ease-out", active === l.id ? "text-ink" : "text-ink-faint hover:text-ink")}
+            >
+              <span className={cn("size-1 transition-colors duration-200", active === l.id ? "bg-blue" : "bg-transparent")} aria-hidden />
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ul role="list" className="grid gap-0.5">
+        {EXTERNAL.map((l) => (
+          <li key={l.href}>
+            <a href={l.href} target="_blank" rel="noreferrer" onClick={onNavigate} className="flex items-center gap-2 py-1 text-sm text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
+              <span className="size-1" aria-hidden />
+              {l.label} <span aria-hidden>↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** supermemory's left rail on wide screens; a top bar with a sheet below 1024px. */
+export function RailNav({ network }: { network: string }) {
+  const pathname = usePathname();
+  const section = useActiveSection(pathname === "/");
+  const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : section;
+  const [open, setOpen] = useState(false);
+  const [openedOn, setOpenedOn] = useState(pathname);
+  // Close the sheet when the route changes (including browser back).
+  if (open && openedOn !== pathname) setOpen(false);
+  if (openedOn !== pathname) setOpenedOn(pathname);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <nav aria-label="Site" data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col justify-between px-10 py-14 lg:flex">
+        <div className="grid gap-8">
+          <Link href="/" aria-label="Supercuts home">
+            <Wordmark />
+          </Link>
+          <div className="grid gap-6">
+            <Links active={active} />
+          </div>
+        </div>
+        <p className="flex items-center gap-2 font-mono text-micro text-ink-faint">
+          <span className="size-1.5 bg-blue motion-safe:animate-blink" aria-hidden />
+          {network}
+        </p>
+      </nav>
+
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-rule bg-bg/90 px-5 backdrop-blur lg:hidden">
+        <Link href="/" aria-label="Supercuts home">
+          <Wordmark />
+        </Link>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((o) => !o)}
+          data-testid="menu-button"
+          className="inline-flex h-9 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink uppercase"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
+        <AnimatePresence>
+          {open ? (
+            <motion.nav
+              id="mobile-nav"
+              aria-label="Site"
+              initial={{ opacity: 0, filter: "blur(6px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: "blur(6px)" }}
+              transition={swap}
+              className="absolute inset-x-0 top-14 grid gap-6 border-b border-rule bg-bg px-5 py-6 shadow-card"
+            >
+              <Links active={active} onNavigate={() => setOpen(false)} />
+            </motion.nav>
+          ) : null}
+        </AnimatePresence>
+      </header>
+    </>
+  );
+}

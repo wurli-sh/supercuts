@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { PublicPage } from "@/components/public/public-chrome";
-import { Hero } from "@/components/public/landing/hero";
-import { Modes } from "@/components/public/landing/modes";
-import { PrivacyViewer } from "@/components/public/landing/privacy-viewer";
-import { HowItWorks } from "@/components/public/landing/how-it-works";
-import { Developers } from "@/components/public/landing/developers";
-import { CheckIt } from "@/components/public/landing/check-it";
+import { Shell } from "@/components/site/shell";
+import { Hero } from "@/components/landing/hero";
+import { Features } from "@/components/landing/features";
+import { ProofPanel } from "@/components/landing/proof-panel";
+import { VerifyBand } from "@/components/landing/verify-band";
+import { Close } from "@/components/landing/close";
 import { primaryDeployment } from "@/lib/deployments";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Landing() {
   return (
-    <PublicPage>
+    <Shell>
       <Hero />
-      <HowItWorks />
-      <PrivacyViewer />
-      <Modes />
-      <Developers />
-      <CheckIt deployment={primaryDeployment()} />
-    </PublicPage>
+      <Features />
+      <ProofPanel />
+      <VerifyBand deployment={primaryDeployment()} />
+      <Close />
+    </Shell>
   );
 }

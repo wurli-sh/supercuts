@@ -40,17 +40,17 @@ function Shows({ e }: { e: FeedEvent }) {
       return (
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>{shortNum(BigInt(e.dealCommitment))}</span>
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground">amount <Redacted width="w-10" icon={false} /></span>
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground">payee <Redacted width="w-10" icon={false} /></span>
+          <span className="inline-flex items-center gap-1.5 text-ink-soft">amount <Redacted width="w-10" /></span>
+          <span className="inline-flex items-center gap-1.5 text-ink-soft">payee <Redacted width="w-10" /></span>
         </span>
       );
     case "publicSettlement":
       return (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>{shortNum(e.from)}</span>
-          <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+          <ArrowRight className="size-3.5 text-ink-soft" aria-hidden />
           <span>{shortNum(e.to)}</span>
-          <span className="font-semibold text-foreground">{usdc(e.amount)}</span>
+          <span className="font-semibold text-ink">{usdc(e.amount)}</span>
         </span>
       );
     case "depositClaimed":
@@ -58,7 +58,7 @@ function Shows({ e }: { e: FeedEvent }) {
     case "noteWithdrawn":
       return (
         <span className="inline-flex items-center gap-2">
-          {usdc(e.amount)} <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /> {shortNum(e.recipient)}
+          {usdc(e.amount)} <ArrowRight className="size-3.5 text-ink-soft" aria-hidden /> {shortNum(e.recipient)}
         </span>
       );
     case "noteInserted":
@@ -85,7 +85,7 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
   return (
     <div className="grid gap-4">
       <SegmentedTabs
-        items={FILTERS.map((f) => ({ value: f.value, label: <>{f.label}<span className="font-mono text-xs text-muted-foreground">{counts[f.value]}</span></> }))}
+        items={FILTERS.map((f) => ({ value: f.value, label: <>{f.label}<span className="font-mono text-xs text-ink-soft">{counts[f.value]}</span></> }))}
         value={filter}
         onValueChange={(v) => {
           setFilter(v);
@@ -94,15 +94,15 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
         ariaLabel="Filter events"
         layoutId="ledger-filter"
       />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="overflow-hidden rounded-feature border border-border bg-card shadow-card">
-          <div className="grid grid-cols-[6rem_11rem_minmax(0,1fr)] gap-4 border-b border-border px-5 py-3 font-mono text-xs uppercase tracking-widest text-muted-foreground max-md:hidden">
-            <span>Block</span>
-            <span>Event</span>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="overflow-hidden bg-bg shadow-card lg:col-span-2">
+          <div className="flex gap-4 border-b border-line px-5 py-3 font-mono text-micro uppercase tracking-wider text-ink-soft max-md:hidden">
+            <span className="w-24 shrink-0">Block</span>
+            <span className="w-44 shrink-0">Event</span>
             <span>What the chain shows</span>
           </div>
           <ol className="h-112 overflow-y-auto overscroll-contain" data-testid="ledger" aria-label="Pool and passport events">
-            {rows.length === 0 ? <li className="px-5 py-8 text-sm text-muted-foreground">Nothing of this kind on this network yet.</li> : null}
+            {rows.length === 0 ? <li className="px-5 py-8 text-sm text-ink-soft">Nothing of this kind on this network yet.</li> : null}
             {rows.map((e, i) => {
               const k = KIND[e.kind];
               const Icon = k.icon;
@@ -114,13 +114,13 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
                     aria-pressed={on}
                     onClick={() => setSelected(i)}
                     className={cn(
-                      "grid w-full cursor-pointer gap-1 border-b border-border px-5 py-3 text-left text-sm transition-colors duration-100 outline-none focus-visible:bg-brand-mist md:grid-cols-[6rem_11rem_minmax(0,1fr)] md:items-center md:gap-4",
-                      on ? "bg-brand-mist" : "hover:bg-muted/60",
+                      "grid w-full cursor-pointer gap-1 border-b border-line px-5 py-3 text-left text-sm transition-colors duration-100 outline-none focus-visible:bg-blue-tint md:flex md:items-center md:gap-4",
+                      on ? "bg-blue-tint" : "hover:bg-surface",
                     )}
                   >
-                    <span className="font-mono text-xs text-muted-foreground">{e.block}</span>
-                    <span className="inline-flex items-center gap-2 font-medium">
-                      <Icon className={cn("size-4", e.kind === "publicSettlement" ? "text-warning" : "text-brand")} aria-hidden />
+                    <span className="font-mono text-xs text-ink-soft md:w-24 md:shrink-0">{e.block}</span>
+                    <span className="inline-flex items-center gap-2 font-medium md:w-44 md:shrink-0">
+                      <Icon className={cn("size-4", e.kind === "publicSettlement" ? "text-ink" : "text-blue")} aria-hidden />
                       {k.label}
                     </span>
                     <span className="min-w-0 font-mono text-xs">
@@ -133,28 +133,28 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
           </ol>
         </div>
 
-        <aside className="stack-cell rounded-feature bg-primary p-6 text-primary-foreground max-lg:hidden" aria-live="polite" data-testid="row-detail">
+        <aside className="stack-cell bg-night p-6 text-night-ink max-lg:hidden" aria-live="polite" data-testid="row-detail">
           {sel ? (
             <motion.div key={`${sel.tx}-${sel.logIndex}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={swap} className="grid content-start gap-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-primary-foreground/60">Block {sel.block}</p>
+              <p className="font-mono text-micro uppercase tracking-wider text-night-muted">Block {sel.block}</p>
               <p className="text-xl font-semibold">{KIND[sel.kind].label}</p>
               <div className="grid gap-2">
-                <p className="text-xs font-medium text-primary-foreground/60">What a competitor learns</p>
+                <p className="text-xs font-medium text-night-muted">What a competitor learns</p>
                 <p className="text-sm leading-6">{KIND[sel.kind].learns}</p>
               </div>
               <div className="grid gap-1">
-                <p className="text-xs font-medium text-primary-foreground/60">Transaction</p>
+                <p className="text-xs font-medium text-night-muted">Transaction</p>
                 {explorer ? (
                   <a href={`${explorer}/tx/${sel.tx}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline">
                     {shortNum(sel.tx, 10, 8)} <ArrowUpRight className="size-3.5" aria-hidden />
                   </a>
                 ) : (
-                  <p className="font-mono text-xs break-all text-primary-foreground/80">{sel.tx}</p>
+                  <p className="font-mono text-xs break-all text-night-ink">{sel.tx}</p>
                 )}
               </div>
             </motion.div>
           ) : (
-            <p className="text-sm text-primary-foreground/70">Select an event to see what it gives away.</p>
+            <p className="text-sm text-night-muted">Select an event to see what it gives away.</p>
           )}
         </aside>
       </div>

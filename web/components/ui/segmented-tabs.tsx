@@ -3,13 +3,13 @@
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { buttonTap, tabSpring } from "@/lib/motion";
+import { tabSpring } from "@/lib/motion";
 
 type Item<T extends string> = { value: T; label: ReactNode };
 
 /**
- * wotta's segmented control: a pill group whose active item carries a sliding pill (shared layoutId). `tone="night"` is
- * the same control on a charcoal section.
+ * Mono uppercase tabs with a sliding blue underline (supermemory's segment style). Arrow keys, Home and End move
+ * between tabs. `tone="night"` and `tone="blue"` are the same control on dark and blue panels.
  */
 export function SegmentedTabs<T extends string>({
   items,
@@ -25,11 +25,10 @@ export function SegmentedTabs<T extends string>({
   onValueChange: (v: T) => void;
   ariaLabel: string;
   layoutId: string;
-  tone?: "light" | "night";
+  tone?: "light" | "night" | "blue";
   className?: string;
 }) {
   const reduce = useReducedMotion();
-  const night = tone === "night";
   const focusTab = (i: number) => {
     const t = items[i];
     if (!t) return;
@@ -41,19 +40,23 @@ export function SegmentedTabs<T extends string>({
       <div
         role="group"
         aria-label={ariaLabel}
-        className={cn("radius-control inline-flex w-fit max-w-full flex-wrap items-center gap-0.5 p-1", night ? "bg-night-raised ring-1 ring-night-line" : "border border-border bg-card shadow-soft", className)}
+        className={cn(
+          "inline-flex w-fit max-w-full flex-wrap items-stretch border-b",
+          tone === "light" && "border-line",
+          tone === "night" && "border-night-line",
+          tone === "blue" && "border-white/20",
+          className,
+        )}
       >
         {items.map((item, i) => {
           const active = item.value === value;
           return (
-            <motion.button
-              data-motion-button
+            <button
               key={item.value}
               id={`${layoutId}-${item.value}`}
               type="button"
               aria-pressed={active}
               onClick={() => onValueChange(item.value)}
-              whileTap={reduce ? undefined : buttonTap}
               onKeyDown={(e) => {
                 const k = e.key;
                 if (k === "ArrowRight" || k === "ArrowLeft" || k === "Home" || k === "End") e.preventDefault();
@@ -63,27 +66,22 @@ export function SegmentedTabs<T extends string>({
                 if (k === "End") focusTab(items.length - 1);
               }}
               className={cn(
-                "radius-control relative min-h-9 cursor-pointer px-4 py-2 text-sm whitespace-nowrap outline-none transition-colors duration-100 ease-out focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                night ? "focus-visible:ring-offset-night" : "focus-visible:ring-offset-card",
-                active
-                  ? night
-                    ? "font-semibold text-night-foreground"
-                    : "font-semibold text-selection-foreground"
-                  : night
-                    ? "font-medium text-night-muted hover:bg-nav-hover hover:text-night-foreground"
-                    : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                "relative -mb-px inline-flex min-h-10 cursor-pointer items-center gap-2 px-3 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-colors duration-200 ease-out",
+                tone === "light" && (active ? "text-ink" : "text-ink-faint hover:text-ink"),
+                tone === "night" && (active ? "text-night-ink" : "text-night-muted hover:text-night-ink"),
+                tone === "blue" && (active ? "text-white" : "text-white/60 hover:text-white"),
               )}
             >
+              {item.label}
               {active ? (
                 <motion.span
-                  layoutId="tab-pill"
+                  layoutId="tab-underline"
                   initial={false}
                   transition={reduce ? { duration: 0 } : tabSpring}
-                  className={cn("radius-control absolute inset-0", night ? "bg-nav-active" : "border border-selection-hover bg-selection shadow-soft")}
+                  className={cn("absolute inset-x-0 bottom-0 h-0.5", tone === "blue" ? "bg-white" : "bg-blue")}
                 />
               ) : null}
-              <span className="relative z-10 inline-flex items-center gap-2">{item.label}</span>
-            </motion.button>
+            </button>
           );
         })}
       </div>

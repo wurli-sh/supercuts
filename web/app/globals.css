@@ -1,131 +1,97 @@
 /*
- * Supercuts web styles (D-35). Tailwind v4, CSS-only configuration.
- * Colour tokens and shadows are wotta's (apps/web/src/app/globals.css), copied verbatim; web/scripts/check-tokens.mjs
- * keeps them in sync. Radii are Supercuts' own (unchanged by the restyle). The "night" tokens are derived from wotta's
- * charcoal values for the dark sections wotta itself does not have.
+ * Supercuts web styles (D-37). Tailwind v4, CSS-only configuration.
+ * Monochrome plus one blue family, laid out after supermemory.ai. Space Grotesk for text, Geist Mono for labels, code,
+ * addresses and amounts. No other hues: status uses ink or blue.
  */
 @import "tailwindcss";
 
 @theme {
-  /* Cobalt is reserved for primary actions and keyboard focus. */
-  --color-brand: #2c5cc5;
-  --color-brand-dark: #244ca6;
-  --color-brand-soft: #e7eeff;
-  --color-brand-muted: #c8d8fb;
-  --color-brand-mist: #f3f6ff;
-  --color-brand-ink: #203d79;
-  --color-brand-lavender: #dce7ff;
-  --color-brand-sky: #4674d2;
-  --color-brand-foreground: #ffffff;
-  --color-primary: #171a20;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #e8ebf0;
-  --color-primary-dark: #101217;
-  --color-charcoal: #171a20;
-  --color-charcoal-soft: #292d35;
-  --color-charcoal-panel: #121419;
-  --color-charcoal-panel-soft: #1c1f26;
-  --color-background: #f6f7f9;
-  --color-foreground: #191c22;
-  --color-card: #ffffff;
-  --color-card-foreground: #191c22;
-  --color-border: #dce1e8;
-  --color-border-strong: #b7c0cd;
-  --color-muted: #eef1f5;
-  --color-muted-foreground: #586273;
-  --color-selection: #e5e9ef;
-  --color-selection-hover: #dce1e8;
-  --color-selection-foreground: #1b1e25;
-  --color-nav: #171a20;
-  --color-nav-foreground: #f7f8fa;
-  --color-nav-active: #363b45;
-  --color-nav-hover: #292e37;
-  --color-skeleton: #e4e9f1;
-  --color-skeleton-shine: #f7f9fc;
-  --color-destructive: #b93834;
-  --color-success: #14785f;
-  --color-warning: #805500;
-  --color-warning-surface: #fff6d9;
-  --color-warning-border: #eccb72;
-  /* Mainnet accents — aligned with success/toast green for real-funds mode. */
-  --color-mainnet: #14785f;
-  --color-mainnet-bright: #22a882;
-  --color-mainnet-soft: #ecfdf5;
-  --color-mainnet-muted: #d1fae5;
-  --color-mainnet-ink: #0f4f3f;
-  --color-mainnet-strong: #14785f;
-  --color-mainnet-foreground: #ffffff;
-  --color-mainnet-border: #6ee7b7;
-  --color-ring: #2c5cc5;
-  --color-ink: #171a20;
-  --color-paper: #ffffff;
+  /* Monochrome */
+  --color-page: #f7f7f8;
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-surface-2: #f1f2f4;
+  --color-surface-3: #ececee;
+  --color-ink: #091120;
+  --color-ink-soft: #5b6472;
+  --color-ink-faint: #646c79;
+  --color-rule: #ededed;
+  --color-line: #e1e2e5;
 
-  /* Dark sections, derived from the charcoal values above. */
-  --color-night: #121419;
-  --color-night-raised: #1c1f26;
-  --color-night-line: #292d35;
-  --color-night-foreground: #f7f8fa;
-  --color-night-muted: #a3abb8;
+  /* Night band */
+  --color-night: #0a0b0d;
+  --color-night-raised: #15171b;
+  --color-night-line: #26292f;
+  --color-night-ink: #f4f5f7;
+  --color-night-muted: #9aa1ad;
 
-  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Blue, the only accent */
+  --color-blue: #175cd4;
+  --color-blue-strong: #1148f7;
+  --color-blue-bright: #2f86ff;
+  --color-blue-ice: #6fa8ff;
+  --color-blue-pale: #a5c9ff;
+  --color-blue-mist: #d7e7ff;
+  --color-blue-tint: #f5f9ff;
+  --color-blue-stroke: #b8d1ff;
 
-  /* Supercuts radii, kept from the previous design. */
-  --radius-control: 9999px;
-  --radius-input: 12px;
-  --radius-panel: 16px;
-  --radius-large: 20px;
-  --radius-feature: 24px;
+  --color-skeleton: #ececee;
+  --color-skeleton-shine: #f7f7f8;
+  --color-ring: #175cd4;
 
-  --shadow-action:
-    inset 0 1px 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 oklch(0 0 0 / 0.14),
-    0 2px 5px oklch(0.39 0.15 260 / 0.2);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* Type scale additions (supermemory): statement headings, dek, mono micro labels. */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-dek: 1.125rem;
+  --text-dek--line-height: 1.6;
+  --text-statement: 2.75rem;
+  --text-statement--line-height: 1.08;
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.04;
+
+  --radius-control: 0px;
+
+  --shadow-card: 0 0 0 1px #0911200f, 0 1px 2px #0911200d, 0 8px 24px #0911201a;
+  --shadow-float: 0 0 0 1px #0911200f, 0 2px 4px #0911200d, 0 28px 72px -16px #09112052;
   --shadow-soft:
-    inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(0 0 0 / 0.04),
-    inset 0 0 0 1px oklch(0 0 0 / 0.03), 0 1px 2px oklch(0 0 0 / 0.05);
+    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(9 17 32 / 0.04), 0 0 0 1px rgb(9 17 32 / 0.08),
+    0 1px 2px rgb(9 17 32 / 0.06);
+  --shadow-blue:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.16), inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(9 17 32 / 0.12), 0 0 16px rgb(23 92 212 / 0.26);
 
-  --shadow-card:
-    0 1px 2px oklch(0.2 0.02 260 / 0.05), 0 8px 20px oklch(0.2 0.02 260 / 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
+  --animate-text-shimmer: text-shimmer-sweep 1.2s ease-in-out infinite;
+  --animate-blink: blink 1.6s steps(2, start) infinite;
+  --animate-travel: travel 18s linear infinite;
+}
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+/* The deal-steps packet: runs the track left to right, one step every 3 s. */
+@keyframes travel {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
   }
 }
 
-@keyframes image-skeleton-shimmer {
-  0% {
-    transform: translateX(-100%) skewX(-12deg);
-    opacity: 0.55;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(220%) skewX(-12deg);
-    opacity: 0.55;
+@keyframes blink {
+  to {
+    opacity: 0.25;
   }
 }
 
-@keyframes skeleton-pulse {
-  0%,
-  100% {
-    opacity: 1;
+@keyframes skeleton-sweep {
+  from {
+    transform: translateX(-100%);
   }
-  50% {
-    opacity: 0.72;
+  to {
+    transform: translateX(100%);
   }
 }
 
@@ -139,15 +105,29 @@
 }
 
 @layer base {
+  /* Square everywhere (owner rule, D-37): no radius on any element. */
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
   html {
     scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
   body {
     margin: 0;
     font-family: var(--font-sans);
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    font-size: 16px;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01" off;
+  }
+  ::selection {
+    background: var(--color-blue-mist);
+    color: var(--color-ink);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -156,107 +136,69 @@
   button:disabled {
     cursor: not-allowed;
   }
-  main {
-    color: inherit;
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
   }
-}
-
-button:not(:disabled):not([data-motion-button]) {
-  transition:
-    background-color 100ms ease-out,
-    border-color 100ms ease-out,
-    color 100ms ease-out,
-    box-shadow 100ms ease-out;
-}
-
-.shadow-action {
-  box-shadow: var(--shadow-action);
-}
-
-.shadow-soft {
-  box-shadow: var(--shadow-soft);
 }
 
 .shadow-card {
   box-shadow: var(--shadow-card);
 }
-
-.radius-control {
-  border-radius: var(--radius-control);
+.shadow-float {
+  box-shadow: var(--shadow-float);
+}
+.shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+.shadow-blue {
+  box-shadow: var(--shadow-blue);
 }
 
-
-
-.app-atmosphere {
-  background:
-    radial-gradient(
-      ellipse 70% 42% at 50% -14%,
-      oklch(0.82 0.05 260 / 0.16),
-      transparent
-    ),
-    var(--color-background);
+/* wisp's button gloss: a light top, a slightly darker foot. */
+.gloss {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.08) 100%);
 }
 
-.skeleton-shimmer {
+/* pollar-news hatch, used for hidden values and bars. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(9 17 32 / 0.18) 4px 6px);
+}
+.hatch-blue {
+  background-color: var(--color-blue-mist);
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(23 92 212 / 0.45) 4px 6px);
+}
+.hatch-night {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(244 245 247 / 0.22) 4px 6px);
+}
+
+/* The blue proof panel: fine dot noise over a blue-to-cobalt fall. */
+.blue-panel {
+  background-color: var(--color-blue);
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-blue) 0%, var(--color-blue-strong) 100%);
+  background-size: 6px 6px, 100% 100%;
+}
+
+/* wisp's skeleton: a flat block with a sweeping highlight. */
+.skeleton {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-skeleton) 88%, white) 0%,
-    var(--color-skeleton) 48%,
-    color-mix(in oklab, var(--color-skeleton) 92%, black) 100%
-  );
-  isolation: isolate;
-  animation: skeleton-pulse 1.8s ease-in-out infinite;
+  background: var(--color-skeleton);
 }
-.skeleton-shimmer::after {
+.skeleton::after {
   content: "";
   position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 48%;
+  inset: 0;
   background: linear-gradient(
-    100deg,
+    90deg,
     transparent 0%,
-    color-mix(in oklab, var(--color-skeleton-shine) 35%, transparent) 35%,
-    color-mix(in oklab, var(--color-skeleton-shine) 90%, white) 50%,
-    color-mix(in oklab, var(--color-skeleton-shine) 35%, transparent) 65%,
+    color-mix(in srgb, var(--color-skeleton-shine) 80%, transparent) 45%,
+    color-mix(in srgb, var(--color-skeleton-shine) 95%, white) 55%,
     transparent 100%
   );
-  animation: image-skeleton-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-.animate-rise {
-  animation: var(--animate-rise);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer {
-    animation: none;
-  }
-  .skeleton-shimmer::after {
-    animation: none;
-    opacity: 0;
-  }
-  .animate-rise {
-    animation: none !important;
-  }
-}
-
-
-/* Supercuts additions */
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
-  }
-  ::selection {
-    background: var(--color-brand-soft);
-    color: var(--color-brand-ink);
-  }
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
 }
 
 .skip-link {
@@ -266,45 +208,46 @@ button:not(:disabled):not([data-motion-button]) {
   z-index: 100;
   padding: 10px 16px;
   border-radius: var(--radius-control);
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
+  background: var(--color-ink);
+  color: #fff;
   font-weight: 600;
 }
 .skip-link:focus {
   top: 16px;
 }
 
-/* A hidden value: a solid bar that keeps the field's width, instead of dots. */
-.redaction {
-  display: inline-block;
-  height: 0.8em;
-  border-radius: 3px;
-  background: currentColor;
-  opacity: 0.22;
-  vertical-align: -0.05em;
+/* Page frame (supermemory): content column sits right of a fixed rail on wide screens. */
+@utility wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 768px) {
+    padding-inline: 40px;
+  }
+}
+
+/* One grid cell for every state of an interactive region, so swaps never move layout. */
+@utility stack-cell {
+  display: grid;
+  & > * {
+    grid-area: 1 / 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-/*
- * Landing sections share one height (D-35): the viewport, at least 760px, fixed from 768px up so no section grows or
- * shrinks with its content or with interaction. Below 768px it is a minimum and sections may run longer.
- */
-@utility h-section {
-  min-height: max(100svh, 760px);
-  @media (min-width: 768px) {
-    height: max(100svh, 760px);
+  .skeleton::after {
+    animation: none;
+    opacity: 0;
   }
 }
 
-/* One grid cell for every state of an interactive region: the cell sizes to the tallest state, so swaps never move layout. */
-@utility stack-cell {
-  display: grid;
-  & > * {
-    grid-area: 1 / 1;
-  }
+/* Light dot grid behind feature-card art. */
+.dot-grid {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(rgb(9 17 32 / 0.09) 1px, transparent 1px);
+  background-size: 12px 12px;
 }
