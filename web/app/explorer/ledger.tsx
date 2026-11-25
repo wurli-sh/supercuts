@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, Globe, IdCard, Layers, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, Globe, IdCard, Layers, RefreshCw, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Redacted } from "@/components/ui/redacted";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -54,7 +54,7 @@ function useNow(fetchedAt: string): number {
     tick();
     const id = setInterval(tick, 15_000);
     return () => clearInterval(id);
-  }, []);
+  }, [fetchedAt]);
   return now;
 }
 
@@ -93,12 +93,20 @@ function Shows({ e }: { e: FeedEvent }) {
   }
 }
 
-export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly FeedEvent[]; explorer: string | null; head: string; fetchedAt: string }) {
+export function Ledger({ feed, explorer, head, fetchedAt, onRefresh, refreshing, refreshStatus }: {
+  feed: readonly FeedEvent[];
+  explorer: string | null;
+  head: string;
+  fetchedAt: string;
+  onRefresh: () => void;
+  refreshing: boolean;
+  refreshStatus: string;
+}) {
   const now = useNow(fetchedAt);
   const [filter, setFilter] = useState<Filter>("all");
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   const rows = useMemo(() => feed.filter((e) => filter === "all" || KIND[e.kind].filter === filter), [feed, filter]);
-  const sel = rows[Math.min(selected, rows.length - 1)] ?? null;
+  const sel = rows.find((e) => `${e.tx}-${e.logIndex}` === selected) ?? rows[0] ?? null;
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { all: feed.length, shielded: 0, public: 0, flows: 0, agents: 0 };
     for (const e of feed) {
@@ -123,16 +131,31 @@ export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly Fee
         value={filter}
         onValueChange={(v) => {
           setFilter(v);
-          setSelected(0);
+          setSelected(null);
         }}
         ariaLabel="Filter events"
         layoutId="ledger-filter"
         trailing={
-          <span className="font-mono text-micro tracking-wider whitespace-nowrap text-ink-soft max-sm:hidden" data-testid="ledger-head">
-            Head {Number(head).toLocaleString("en-US")} · updated {ago(Math.max(0, now - Math.floor(Date.parse(fetchedAt) / 1000)))}
+          <span className="inline-flex items-center gap-2">
+            <span className="font-mono text-micro tracking-wider whitespace-nowrap text-ink-soft max-sm:hidden" data-testid="ledger-head">
+              Head {Number(head).toLocaleString("en-US")} · updated {ago(Math.max(0, now - Math.floor(Date.parse(fetchedAt) / 1000)))}
+            </span>
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={refreshing}
+              aria-label="Refresh activity"
+              title="Refresh activity"
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-ink-soft transition-[color,transform] duration-150 hover:text-blue active:scale-[0.97] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue motion-reduce:transform-none motion-reduce:transition-none"
+            >
+              <RefreshCw className={cn("size-3.5", refreshing && "animate-spin motion-reduce:animate-none")} aria-hidden />
+            </button>
           </span>
         }
       />
+      <p role="status" className={cn("font-mono text-xs text-ink-soft", !refreshStatus.startsWith("Refresh failed") && "sr-only")}>
+        {refreshStatus}
+      </p>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="overflow-hidden bg-bg shadow-card lg:col-span-2">
           <div className="flex gap-4 border-b border-line px-5 py-3 font-mono text-micro tracking-wider text-ink-soft max-md:hidden">
@@ -143,7 +166,7 @@ export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly Fee
           </div>
           <ol className="h-112 overflow-y-auto overscroll-contain" data-testid="ledger" aria-label="Pool and passport events">
             {rows.length === 0 ? <li className="px-5 py-8 text-sm text-ink-soft">Nothing of this kind on this network yet.</li> : null}
-            {rows.map((e, i) => {
+            {rows.map((e) => {
               const k = KIND[e.kind];
               const Icon = k.icon;
               const on = sel === e;
@@ -152,7 +175,7 @@ export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly Fee
                   <button
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setSelected(i)}
+                    onClick={() => setSelected(`${e.tx}-${e.logIndex}`)}
                     className={cn(
                       "grid w-full cursor-pointer gap-1 border-b border-line px-5 py-3 text-left text-sm transition-colors duration-100 outline-none focus-visible:bg-blue-tint md:flex md:items-center md:gap-4",
                       on ? "bg-blue-tint" : "hover:bg-surface",

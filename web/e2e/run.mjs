@@ -255,6 +255,50 @@ async function main() {
       return `${body.network}, ${body.summary.counts.notes} notes`;
     });
 
+    check("explorer: refresh fetches activity without resetting the filter", () => {
+      ab("find", "role", "button", "click", "--name", "Shielded");
+      ab("find", "role", "button", "click", "--name", "Refresh activity");
+      ab("wait", "--fn", "!document.querySelector('[aria-label=\"Refresh activity\"]').disabled");
+      const r = evalJs(`({
+        status: document.querySelector('[role=status]').textContent,
+        filtered: document.getElementById('ledger-filter-shielded').getAttribute('aria-pressed'),
+        rows: document.querySelectorAll('[data-testid=ledger] li').length,
+      })`);
+      assert(/Activity (refreshed|is up to date)/.test(r.status), r.status);
+      assert(r.filtered === "true" && r.rows > 0, JSON.stringify(r));
+    });
+    check("explorer: refresh keeps rows while pending and on failure, then recovers", () => {
+      const before = evalJs("document.querySelector('[data-testid=ledger]').textContent");
+      evalJs(`(() => {
+        window.savedFetch = window.fetch;
+        window.refreshRequests = 0;
+        window.fetch = () => {
+          window.refreshRequests++;
+          return new Promise(resolve => { window.finishRefresh = () => resolve(new Response('{}', { status: 502 })); });
+        };
+      })()`);
+      try {
+        ab("find", "role", "button", "click", "--name", "Refresh activity");
+        const pending = evalJs(`(() => {
+          const button = document.querySelector('[aria-label="Refresh activity"]');
+          button.click();
+          return { disabled: button.disabled, requests: window.refreshRequests,
+            rows: document.querySelector('[data-testid=ledger]').textContent };
+        })()`);
+        assert(pending.disabled && pending.requests === 1, JSON.stringify(pending));
+        assert(pending.rows === before, "rows changed during refresh");
+        evalJs("window.finishRefresh()");
+        ab("wait", "--text", "Refresh failed. Try again.");
+        assert(evalJs("document.querySelector('[data-testid=ledger]').textContent") === before, "failure cleared rows");
+      } finally {
+        evalJs("window.fetch = window.savedFetch");
+      }
+      ab("find", "role", "button", "click", "--name", "Refresh activity");
+      ab("wait", "--fn", "!document.querySelector('[aria-label=\"Refresh activity\"]').disabled");
+      assert(!evalJs("document.querySelector('[role=status]').textContent.includes('failed')"), "retry failed");
+      ab("find", "role", "button", "click", "--name", "All");
+    });
+
     // ---- docs and llms.txt
     pageChecks(base, "/docs", "docs");
     check("docs: sections for quickstart, MCP, CLI and SDK, with all three figures", () => {
