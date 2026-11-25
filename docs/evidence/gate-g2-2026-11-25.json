@@ -1,6 +1,6 @@
 {
   "gate": "g2",
-  "date": "2026-11-25T11:16:50.829Z",
+  "date": "2026-11-25T11:38:12.035Z",
   "pass": false,
   "results": [
     {
@@ -8,7 +8,7 @@
       "pass": true
     },
     {
-      "check": "scripts unit tests (approvals, funding, evidence)",
+      "check": "scripts unit tests (approvals, funding, evidence, submission)",
       "pass": true
     },
     {
@@ -21,13 +21,11 @@
     },
     {
       "check": "coverage >= 80% lines: sdk/store",
-      "pass": false,
-      "detail": "74.31% lines"
+      "pass": true
     },
     {
       "check": "coverage >= 80% lines: sdk/coordinator",
-      "pass": false,
-      "detail": "79.48% lines"
+      "pass": true
     },
     {
       "check": "coverage >= 80% lines: services/relayer",
