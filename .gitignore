@@ -5,6 +5,7 @@
 /supercuts-hashkey-india/
 /supercuts-walrus/
 /*.md
+!/README.md
 node_modules/
 build/
 out/
