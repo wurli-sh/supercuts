@@ -1,6 +1,4 @@
 import type { Deployment } from "@/lib/generated/config";
-import { SmilGate } from "@/components/ui/smil-gate";
-import { PassportArt, PoolArt, SourceArt } from "@/components/visuals/verify-art";
 import { Statement } from "@/components/site/section";
 import { shortHex } from "@/lib/deployments";
 import { GITHUB_URL } from "@/lib/site";
@@ -17,21 +15,16 @@ function Ext({ href, children }: { href: string | null; children: React.ReactNod
   if (!href) return <span className="text-night-muted">{children}</span>;
   const external = /^https?:/.test(href);
   return (
-    <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="group inline-flex items-center gap-1 text-sm text-night-ink transition-colors duration-200 ease-out hover:text-blue-ice">
+    <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="group inline-flex items-center gap-1 text-night-ink transition-colors duration-200 ease-out hover:text-blue-ice">
       {children} <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
     </a>
   );
 }
 
-/** supermemory's dark band: three animated isometric scenes with numbered links, then a trust row (here, the FAQ). */
+/** supermemory's dark band: statement, deployment line, then a trust row (here, the FAQ). */
 export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
   const network = deployment ? deployment.label : "Not deployed";
   const addr = (a: string) => (deployment?.explorer ? `${deployment.explorer}/address/${a}` : null);
-  const items = [
-    { n: "001", art: <PoolArt />, title: "Watch the pool live", sub: `Deals and settlements on ${network}`, href: "/explorer", label: "Open the explorer" },
-    { n: "002", art: <PassportArt />, title: "Read the contracts", sub: deployment ? `pool ${shortHex(deployment.pool)} · passport ${shortHex(deployment.passport)}` : "Addresses appear after deployment", href: (deployment && addr(deployment.pool)) ?? `${GITHUB_URL}/tree/main/contracts`, label: deployment && addr(deployment.pool) ? "Shielded pool on Blockscout" : "Read the contracts source" },
-    { n: "003", art: <SourceArt />, title: "Read the source", sub: "Circuits, contracts, services, agents", href: GITHUB_URL, label: "Open the repository" },
-  ];
   const faq = [
     {
       q: "Is this live on mainnet?",
@@ -51,28 +44,17 @@ export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
           <p className="max-w-xl text-sm leading-6 text-night-muted" data-testid="verify-network">
             {deployment ? `Contracts on ${network}.${deployment.mainnet ? "" : " Mainnet addresses replace these once deployed."}` : "Contracts are not deployed yet."}
           </p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-night-muted">
+            {deployment ? (
+              <>
+                <Ext href={addr(deployment.pool)}>pool {shortHex(deployment.pool)}</Ext>
+                <Ext href={addr(deployment.passport)}>passport {shortHex(deployment.passport)}</Ext>
+              </>
+            ) : null}
+            <Ext href="/explorer">watch the pool live</Ext>
+            <Ext href={GITHUB_URL}>read the source</Ext>
+          </p>
         </div>
-        <SmilGate>
-        <ul role="list" aria-label="Things you can verify" className="grid gap-10 md:grid-cols-3">
-          {items.map((it) => (
-            <li key={it.n} className="grid content-start gap-5">
-              <div className="grid h-44 place-items-center border-b border-night-line pb-4">
-                {it.art}
-              </div>
-              <div className="grid gap-1.5">
-                <p className="flex items-baseline gap-3 text-lg">
-                  <span className="font-mono text-micro text-night-muted">{it.n}</span>
-                  {it.title}
-                </p>
-                <p className="pl-9 font-mono text-xs break-all text-night-muted">{it.sub}</p>
-                <p className="pl-9">
-                  <Ext href={it.href}>{it.label}</Ext>
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        </SmilGate>
         <div className="grid gap-6 border-t border-night-line pt-10 md:grid-cols-12">
           <p className="text-sm leading-6 text-night-muted md:col-span-4">
             Questions people ask before trusting a private payment rail. Short answers; the{" "}

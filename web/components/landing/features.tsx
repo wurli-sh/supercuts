@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
-import { SmilGate } from "@/components/ui/smil-gate";
-import { DealSteps } from "@/components/visuals/deal-steps";
 import { DiscloseCard } from "@/components/visuals/disclose-card";
 import { MessageStack } from "@/components/visuals/message-stack";
 import { PoolGrid } from "@/components/visuals/pool-grid";
@@ -49,9 +47,6 @@ export function Features() {
           </RevealItem>
         ))}
       </Reveal>
-      <SmilGate className="mt-14" frame={1.6}>
-        <DealSteps />
-      </SmilGate>
     </Section>
   );
 }

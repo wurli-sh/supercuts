@@ -67,17 +67,6 @@
 
   --animate-text-shimmer: text-shimmer-sweep 1.2s ease-in-out infinite;
   --animate-blink: blink 1.6s steps(2, start) infinite;
-  --animate-travel: travel 18s linear infinite;
-}
-
-/* The deal-steps packet: runs the track left to right, one step every 3 s. */
-@keyframes travel {
-  from {
-    left: 0%;
-  }
-  to {
-    left: 100%;
-  }
 }
 
 @keyframes blink {

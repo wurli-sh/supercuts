@@ -3,9 +3,8 @@ import { CopyCommand } from "@/components/ui/copy-command";
 import { DealPipeline } from "@/components/visuals/deal-pipeline";
 import { SETUP_COMMAND } from "@/lib/site";
 
-const BUILT_ON = ["HashKey Chain", "HSP", "USDC", "Groth16", "Poseidon", "MCP", "A2A cards", "Blockscout", "viem", "circom"] as const;
 
-/** supermemory's hero: statement, two-tone dek, CTA row with a copyable command, the showcase, then the "built on" wall. */
+/** supermemory's hero: statement, two-tone dek, CTA row with a copyable command, the showcase. */
 export function Hero() {
   return (
     <section id="top" aria-labelledby="hero-title" className="pt-16 lg:pt-20">
@@ -36,16 +35,6 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="wrap mt-8 grid gap-4">
-        <p className="text-sm text-ink-soft">Built on open infrastructure, end to end</p>
-        <ul role="list" aria-label="Built on" className="grid grid-cols-2 gap-px bg-surface sm:grid-cols-5">
-          {BUILT_ON.map((b) => (
-            <li key={b} className="grid h-16 place-items-center bg-surface font-mono text-sm text-ink-soft transition-colors duration-200 ease-out hover:text-ink">
-              {b}
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

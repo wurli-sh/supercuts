@@ -205,7 +205,7 @@ async function main() {
       const running = evalJs("document.getAnimations().filter(a => a.playState === 'running' && (a.effect?.getTiming().duration ?? 0) > 1).length");
       const r = evalJs("({ flags: [...document.querySelectorAll('[data-static]')].map(e => e.dataset.static), live: [...document.querySelectorAll('svg')].filter(s => s.querySelector('animate,animateTransform,animateMotion') && !s.animationsPaused()).length })");
       assert(running === 0, `${running} animations running`);
-      assert(r.flags.length >= 3 && r.flags.every((f) => f === "true"), `static flags ${r.flags.join(",")}`);
+      assert(r.flags.length >= 1 && r.flags.every((f) => f === "true"), `static flags ${r.flags.join(",")}`);
       assert(r.live === 0, `${r.live} SVG scenes still animating`);
       return `${r.flags.length} animated scenes frozen on one frame`;
     });
