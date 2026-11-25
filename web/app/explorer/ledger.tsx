@@ -116,7 +116,7 @@ export function Ledger({ feed, explorer, head, fetchedAt }: { feed: readonly Fee
           label: (
             <>
               {f.label}
-              <span className={cn("tabular-nums", f.value === filter ? "text-blue" : "opacity-70")}>{counts[f.value]}</span>
+              <span className={cn("tabular-nums", f.value === filter ? "text-blue" : "text-ink-soft")}>{counts[f.value]}</span>
             </>
           ),
         }))}
