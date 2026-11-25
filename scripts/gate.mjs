@@ -59,7 +59,12 @@ const gates = {
     }],
     ["web: lint", () => sh(resolve(root, "web/node_modules/.bin/eslint"), ["."], resolve(root, "web"))],
     ["web: build", () => sh(resolve(root, "web/node_modules/.bin/next"), ["build"], resolve(root, "web"))],
-    ["web: colour and shadow tokens match wotta (D-35)", () => sh("node", ["scripts/check-tokens.mjs"], resolve(root, "web"))],
+    ["web: Space Grotesk + Geist Mono only, no Onest (D-37)", () => {
+      const r = spawnSync("git", ["grep", "-il", "onest", "--", "web/app", "web/components", "web/public", "web/lib"], { cwd: root, encoding: "utf8" });
+      if (r.status === null || r.status > 1) return { ok: false, detail: `git grep failed: ${r.stderr}` };
+      const hits = r.stdout.split("\n").filter(Boolean);
+      return { ok: hits.length === 0, detail: hits.length ? hits.join(", ") : "clean" };
+    }],
     ["web: agent-browser e2e, landing + explorer (fixture mode)", () => sh("node", ["e2e/run.mjs", "--no-screenshots"], resolve(root, "web"))],
     ["web: screenshots committed (2 pages x 375/768/1440)", () => {
       const r = spawnSync("git", ["ls-files", "web/e2e/screenshots"], { cwd: root, encoding: "utf8" });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Landing and explorer e2e, driven by agent-browser (D-33). Plan P3.3 + P3.4.
+// Landing and explorer e2e, driven by agent-browser (D-33). Plan P3.3 + P3.4; layout checks follow D-37.
 //
 //   pnpm --filter @supercuts/web e2e                 starts `next start` on :3311 with SC_EXPLORER_FIXTURE=1 (needs a build)
 //   pnpm --filter @supercuts/web e2e --url <base>    checks a running site (local or the Vercel URL); live chain data
@@ -20,10 +20,17 @@ const shots = !argv.includes("--no-screenshots");
 const SESSION = `sc-e2e-${process.pid}`;
 const WIDTHS = [375, 768, 1440];
 
-const LANDING_HEADINGS = ["Private deals between agents", "From a passport check to an audit", "What the chain sees", "Two ways to pay", "Plug an agent in", "Check it yourself"];
+const LANDING_HEADINGS = [
+  "Private deals between agents",
+  "Every deal, end to end private.",
+  "What the chain sees",
+  "Check it yourself. Every address, on chain.",
+  "Privacy without proof is just a promise.",
+];
 
-/** Heights of the landing sections, rounded to the pixel. */
-const SECTION_HEIGHTS = "[...document.querySelectorAll('main section')].map(s => Math.round(s.getBoundingClientRect().height))";
+/** Document height, rounded: interaction may swap content but must not grow the page. */
+const DOC_HEIGHT = "Math.round(document.documentElement.scrollHeight)";
+
 
 /** Runs one agent-browser command with --json and returns its `data`, throwing on failure. */
 function ab(...args) {
@@ -99,6 +106,8 @@ function pageChecks(base, path, label) {
       assert(sw <= iw, `scrollWidth ${sw} > innerWidth ${iw}`);
     });
     if (shots) {
+      // Scroll through once so scroll-triggered reveals have played before the full-page capture.
+      evalJs("new Promise(async r => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(t => setTimeout(t, 120)); } scrollTo(0, 0); r(true); })");
       ab("wait", "1500");
       ab("screenshot", "--full", resolve(shotsDir, `${label}-${w}.png`));
     }
@@ -152,21 +161,28 @@ async function main() {
       assert(agents[1] === 0 && comp[1] > 0, `hidden fields: agents ${agents[1]}, competitor ${comp[1]}`);
       return `competitor hides ${comp[1]} fields`;
     });
-    check("landing: every section has the same height at 1440px", () => {
-      const hs = evalJs(SECTION_HEIGHTS);
-      assert(hs.length === 6, `${hs.length} sections`);
-      assert(new Set(hs).size === 1, `heights ${hs.join(", ")}`);
-      const over = evalJs("[...document.querySelectorAll('main section')].filter(s => s.scrollHeight > s.clientHeight + 1).map(s => s.id || s.getAttribute('aria-labelledby'))");
-      assert(over.length === 0, `content overflows: ${over.join(", ")}`);
-      return `${hs.length} x ${hs[0]}px`;
+    check("landing: fonts are Space Grotesk and Geist Mono, never Onest", () => {
+      const f = evalJs("({ h1: getComputedStyle(document.querySelector('h1')).fontFamily, code: getComputedStyle(document.querySelector('code')).fontFamily, onest: [...document.querySelectorAll('*')].some(e => /onest/i.test(getComputedStyle(e).fontFamily)), loaded: [...document.fonts].filter(x => x.status === 'loaded').map(x => x.family) })");
+      assert(/space.?grotesk/i.test(f.h1), `h1 font: ${f.h1}`);
+      assert(/geist.?mono/i.test(f.code), `code font: ${f.code}`);
+      assert(!f.onest, "an element still uses Onest");
+      return f.loaded.join(", ");
     });
-    check("landing: interaction never changes a section's height", () => {
-      const before = evalJs(SECTION_HEIGHTS);
+    check("landing: rail nav on wide screens, menu button on phones", () => {
+      const wide = evalJs("[getComputedStyle(document.querySelector('[data-testid=rail-nav]')).display, getComputedStyle(document.querySelector('[data-testid=menu-button]')).display]");
+      ab("set", "viewport", "375", "800");
+      const narrow = evalJs("[getComputedStyle(document.querySelector('[data-testid=rail-nav]')).display, getComputedStyle(document.querySelector('[data-testid=menu-button]')).display]");
+      ab("set", "viewport", "1440", "900");
+      assert(wide[0] !== "none" && narrow[0] === "none", `rail display ${wide[0]} / ${narrow[0]}`);
+      assert(narrow[1] !== "none", "menu button hidden on a phone");
+    });
+    check("landing: interaction never grows the page", () => {
+      const before = evalJs(DOC_HEIGHT);
       const n = evalJs("document.querySelectorAll('main section button').length");
       for (let i = 0; i < n; i++) evalJs(`document.querySelectorAll('main section button')[${i}].click()`);
       ab("wait", "800");
-      const after = evalJs(SECTION_HEIGHTS);
-      assert(JSON.stringify(before) === JSON.stringify(after), `before ${before.join(",")} after ${after.join(",")}`);
+      const after = evalJs(DOC_HEIGHT);
+      assert(Math.abs(after - before) <= 2, `height ${before} -> ${after}`);
       return `${n} controls clicked`;
     });
     check("landing: no layout shift and no long tasks while the hero animates", () => {
@@ -187,10 +203,11 @@ async function main() {
       const errs = ab("errors").errors;
       assert(errs.length === 0, `page errors with reduced motion (hydration?): ${JSON.stringify(errs).slice(0, 200)}`);
       const running = evalJs("document.getAnimations().filter(a => a.playState === 'running' && (a.effect?.getTiming().duration ?? 0) > 1).length");
-      const demoLines = evalJs("document.querySelectorAll('[data-testid=hero-demo] li[data-shown=true]').length");
+      const r = evalJs("({ flags: [...document.querySelectorAll('[data-static]')].map(e => e.dataset.static), live: [...document.querySelectorAll('svg')].filter(s => s.querySelector('animate,animateTransform,animateMotion') && !s.animationsPaused()).length })");
       assert(running === 0, `${running} animations running`);
-      assert(demoLines === 4, `hero demo shows ${demoLines} of 4 lines`);
-      return "hero demo shows the whole exchange";
+      assert(r.flags.length >= 3 && r.flags.every((f) => f === "true"), `static flags ${r.flags.join(",")}`);
+      assert(r.live === 0, `${r.live} SVG scenes still animating`);
+      return `${r.flags.length} animated scenes frozen on one frame`;
     });
     ab("set", "media", "no-preference");
 
