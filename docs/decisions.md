@@ -339,3 +339,25 @@ statements, not yet observed through the MCP:
   throttling. Our own fixed amounts (D-22) and the payer's 200 USDC balance are still the real limits.
 - **Not answered:** whether the allowlist on `113.199.234.125` was ever activated. Still no `--confirmed`; the earlier 403
   block stays.
+
+## Static-IP HSP egress host (D-38), 2026-11-25
+Follows HSP's 2026-11-25 advice (above): QA calls leave from one fixed IP. Supersedes the laptop-direct path of D-32 for HSP
+traffic; nothing else in D-32 changes (Render still never calls HSP).
+- **Host:** Oracle Cloud Always Free, owner's tenancy, home region `ap-sydney-1`. VM `supercuts-hsp-proxy`
+  (`VM.Standard.E2.1.Micro`, Ubuntu 24.04 minimal) with reserved public IPv4 **`192.9.173.215`**. Cost: $0 (Always Free
+  shape and one reserved IP). Oracle may reclaim an idle Always Free VM after 7 days; upgrading the account to
+  Pay-As-You-Go stops that.
+- **Shape of the proxy:** tinyproxy bound to the VM's `127.0.0.1:8888` (CONNECT to 443 only). The security list opens only
+  SSH, and only from the home ISP's `113.199.232.0/22`. Callers reach the proxy through an SSH tunnel with a dedicated key
+  (`~/.ssh/supercuts_hsp_proxy`, owner-only). It is not an open proxy.
+- **Scope:** only HSP MCP traffic is proxied. `mcpCaller` uses `HSP_PROXY_URL` (undici `ProxyAgent`) when set; RPC and
+  relayer traffic stay direct.
+- **Use:** `HSP_PROXY_SSH=ubuntu@192.9.173.215 HSP_ALLOWLISTED_IP=192.9.173.215 pnpm hsp:access`. It opens the tunnel,
+  checks that the IP seen through it matches the sheet, and refuses on mismatch or an earlier 403 (unless `--confirmed`).
+  `e2e:testnet` with the HSP rail opens its own tunnel the same way and refuses unless the egress IP equals the one the last
+  successful `hsp:access` saw. WARP does not matter in tunnel mode (HSP sees the VM's IP; SSH from a Cloudflare IP is
+  refused by the security list, which fails loudly).
+- **Verified:** curl, Node 24.18 global fetch and `hspFetch` all report `192.9.173.215` through the tunnel; port 8888 is
+  not reachable from the internet. HSP not called yet.
+- **Open (owner):** put `192.9.173.215` on HSP's QA access sheet in place of the home IP, and tell HSP. Then one
+  `hsp:access --confirmed` run.

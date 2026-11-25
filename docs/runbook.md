@@ -24,14 +24,16 @@ makes one HSP session.
 | H-0 approvals file is present and well formed | `pnpm approvals:check` |
 | every wallet, network and minimum to fund (from `config/funding.json`) | `pnpm funding:plan` |
 | balances on chain against that plan; `--wait <s>` polls every 30 s | `pnpm funding:status [--network hsk-testnet]` |
-| one HSP session (tool list + `get_chain_config` into `docs/evidence/hsp-tools-<date>.json`) | `HSP_ALLOWLISTED_IP=<ip on HSP's sheet> pnpm hsp:access` |
+| one HSP session (tool list + `get_chain_config` into `docs/evidence/hsp-tools-<date>.json`) through the static-IP host (D-38) | `HSP_PROXY_SSH=ubuntu@192.9.173.215 HSP_ALLOWLISTED_IP=192.9.173.215 pnpm hsp:access` |
 | Render services of this repo, their `/health`, Supabase access; `--record` writes `hosting-health-<date>.json` | `pnpm hosting:check` |
 | wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
 | re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
 
-`hsp:access` refuses to call HSP when WARP is connected, when the egress IPv4 differs from `HSP_ALLOWLISTED_IP`, or when
-any earlier attempt got a 403 (state in `build/hsp-access-last.json`). After HSP confirms the allowlist, pass
-`--confirmed` once. The HSP guide says not to retry a blocked endpoint.
+`hsp:access` refuses to call HSP when the egress IPv4 HSP would see differs from `HSP_ALLOWLISTED_IP`, when WARP is
+connected (direct mode only; without `HSP_PROXY_SSH`), or when any earlier attempt got a 403 (state in `build/hsp-access-last.json`). After HSP confirms the allowlist, pass
+`--confirmed` once. The HSP guide says not to retry a blocked endpoint. `e2e:testnet` with the HSP rail needs the same
+`HSP_PROXY_SSH`; it opens its own tunnel. For a manual session: `ssh -i ~/.ssh/supercuts_hsp_proxy -f -N -L
+8888:127.0.0.1:8888 ubuntu@192.9.173.215`, then `HSP_PROXY_URL=http://127.0.0.1:8888`.
 
 ## Agent homes (CLI)
 

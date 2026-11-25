@@ -1,0 +1,45 @@
+// SSH tunnel to the static-IP HSP egress host (docs/decisions.md, D-38). HSP allowlists one fixed IP; the home ISP's IP
+// is dynamic, so HSP calls go out through tinyproxy on that host (bound to its 127.0.0.1:8888, reachable only via SSH).
+//   HSP_PROXY_SSH  user@host of the egress host (unset = call HSP directly, the old D-32 path)
+//   HSP_PROXY_KEY  SSH private key (default ~/.ssh/supercuts_hsp_proxy)
+import { spawn } from "node:child_process";
+import { createServer, connect } from "node:net";
+import { homedir } from "node:os";
+import { resolve } from "node:path";
+import { hspFetch } from "@supercuts/hsp";
+
+export type Tunnel = { proxyUrl: string; close(): void };
+
+const freePort = () => new Promise<number>((ok, no) => {
+  const s = createServer().once("error", no).listen(0, "127.0.0.1", () => { const p = (s.address() as { port: number }).port; s.close(() => ok(p)); });
+});
+const canConnect = (port: number) => new Promise<boolean>((ok) => {
+  const c = connect(port, "127.0.0.1").once("connect", () => { c.destroy(); ok(true); }).once("error", () => ok(false));
+});
+
+/** Opens `ssh -N -L <free port>:127.0.0.1:8888` to `target`; resolves once the local port accepts connections. */
+export async function openTunnel(target: string, key = process.env.HSP_PROXY_KEY ?? resolve(homedir(), ".ssh/supercuts_hsp_proxy")): Promise<Tunnel> {
+  if (!/^[\w.-]+@[\w.-]+$/.test(target)) throw new Error(`HSP_PROXY_SSH must look like user@host, got ${target}`);
+  const port = await freePort();
+  const ssh = spawn("ssh", ["-N", "-i", key, "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=10",
+    "-o", "ServerAliveInterval=15", "-L", `${port}:127.0.0.1:8888`, target], { stdio: ["ignore", "ignore", "pipe"] });
+  let stderr = "";
+  ssh.stderr.on("data", (d) => { stderr += d; });
+  const close = () => { if (ssh.exitCode === null) ssh.kill(); };
+  for (const end = Date.now() + 20_000; Date.now() < end;) {
+    if (ssh.exitCode !== null) throw new Error(`ssh tunnel to ${target} exited: ${stderr.trim() || `code ${ssh.exitCode}`}`);
+    if (await canConnect(port)) return { proxyUrl: `http://127.0.0.1:${port}`, close };
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  close();
+  throw new Error(`ssh tunnel to ${target} did not come up in 20 s: ${stderr.trim()}`);
+}
+
+/** The public IPv4 that HTTPS requests leave from: through `proxyUrl` if given, else directly. "" when unreachable. */
+export async function egressIpv4(proxyUrl?: string): Promise<string> {
+  const f = hspFetch(proxyUrl) ?? fetch;
+  try {
+    const ip = (await (await f("https://api.ipify.org", { signal: AbortSignal.timeout(10_000) })).text()).trim();
+    return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) ? ip : "";
+  } catch { return ""; }
+}
