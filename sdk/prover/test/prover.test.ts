@@ -32,6 +32,9 @@ describe("artifact installer", () => {
     const dir = join(tmp, "cache2");
     await expect(installArtifacts({ dir, baseUrl: s.url, assets: pins })).rejects.toThrow();
     expect(existsSync(join(dir, "a.bin.part"))).toBe(true);
+    // How much of the cut response reached the .part is timing-dependent (an errored web stream drops its queued chunks),
+    // so pin it to exactly the first half: the resume below must then ask for the rest with Range and append it.
+    writeFileSync(join(dir, "a.bin.part"), data.subarray(0, data.length / 2));
     const r = await installArtifacts({ dir, baseUrl: s.url, assets: pins });
     expect(r.resumed).toEqual(["a.bin"]);
     expect(s.hits[1]).toMatch(/bytes=\d+-/);

@@ -21,7 +21,10 @@ export async function serveDir(dir: string, opts: { cutOnce?: string; overrides?
     if (cut === name) {
       cut = undefined;
       res.writeHead(200, { "content-length": body.length });
-      res.write(body.subarray(0, Math.floor(body.length / 2)), () => res.destroy());
+      // Close with FIN, not RST: destroy() resets the socket and the client's kernel can drop the half it has not read
+      // yet, leaving an empty .part (a fresh download, not a resume) under load. end() delivers the half, then the
+      // body is short of content-length and the client still sees a truncated download.
+      res.write(body.subarray(0, Math.floor(body.length / 2)), () => res.socket?.end());
       return;
     }
     res.writeHead(200, { "content-length": body.length }).end(body);
