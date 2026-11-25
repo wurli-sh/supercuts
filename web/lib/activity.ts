@@ -3,7 +3,8 @@ import { ACTIVITY_ABI } from "./abi";
 
 /** Pure decoding and aggregation for the explorer. No network access here, so it is unit-tested against fixture logs. */
 
-type Base = { block: bigint; logIndex: number; tx: Hex };
+/** `time`: block time in unix seconds, from the log's `blockTimestamp` (HSK RPCs send it; viem passes it through raw). Null when the RPC omits it. */
+type Base = { block: bigint; logIndex: number; tx: Hex; time: number | null };
 
 export type ActivityEvent =
   | (Base & { kind: "noteInserted"; index: bigint; commitment: bigint })
@@ -46,7 +47,8 @@ export function decodeActivity(logs: readonly Log[]): ActivityEvent[] {
     } catch {
       continue;
     }
-    const base: Base = { block: l.blockNumber, logIndex: l.logIndex, tx: l.transactionHash };
+    const ts = (l as Log & { blockTimestamp?: Hex | bigint | null }).blockTimestamp;
+    const base: Base = { block: l.blockNumber, logIndex: l.logIndex, tx: l.transactionHash, time: ts == null ? null : Number(BigInt(ts)) };
     switch (d.eventName) {
       case "NoteInserted":
         out.push({ ...base, kind: "noteInserted", index: d.args.index, commitment: d.args.commitment });

@@ -93,7 +93,7 @@ export function RailNav({ network }: { network: string }) {
           </div>
         </div>
         <p className="flex items-center gap-2 font-mono text-micro text-ink-faint">
-          <span className="size-1.5 bg-blue motion-safe:animate-blink" aria-hidden />
+          <span className="size-1.5 bg-blue" aria-hidden />
           {network}
         </p>
       </nav>

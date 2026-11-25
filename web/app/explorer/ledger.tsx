@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, Globe, IdCard, Layers, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Redacted } from "@/components/ui/redacted";
@@ -8,7 +7,6 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatUnits6, shortNum } from "@/lib/activity";
 import type { SerializedActivity } from "@/lib/chain";
 import { cn } from "@/lib/cn";
-import { swap } from "@/lib/motion";
 
 export type FeedEvent = SerializedActivity["summary"]["feed"][number];
 type Kind = FeedEvent["kind"];
@@ -135,7 +133,7 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
 
         <aside className="stack-cell bg-night p-6 text-night-ink max-lg:hidden" aria-live="polite" data-testid="row-detail">
           {sel ? (
-            <motion.div key={`${sel.tx}-${sel.logIndex}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={swap} className="grid content-start gap-4">
+            <div className="grid content-start gap-4">
               <p className="font-mono text-micro tracking-wider text-night-muted">Block {sel.block}</p>
               <p className="text-xl font-semibold">{KIND[sel.kind].label}</p>
               <div className="grid gap-2">
@@ -152,7 +150,7 @@ export function Ledger({ feed, explorer }: { feed: readonly FeedEvent[]; explore
                   <p className="font-mono text-xs break-all text-night-ink">{sel.tx}</p>
                 )}
               </div>
-            </motion.div>
+            </div>
           ) : (
             <p className="text-sm text-night-muted">Select an event to see what it gives away.</p>
           )}

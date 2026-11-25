@@ -50,7 +50,7 @@ export function toJson<T>(v: T): unknown {
 }
 
 /** The key carries the network and the mode, so fixture data and chain data never share a cache entry. */
-const cached = unstable_cache(async (_key: string, d: Deployment) => toJson(await load(d)), ["pool-activity-v1"], { revalidate: 30 });
+const cached = unstable_cache(async (_key: string, d: Deployment) => toJson(await load(d)), ["pool-activity-v2"], { revalidate: 30 });
 
 /** Never fakes data: an RPC failure is returned as an error for the page to show. */
 export async function getPoolActivity(d: Deployment): Promise<{ ok: true; data: SerializedActivity } | { ok: false; error: string }> {

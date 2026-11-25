@@ -15,6 +15,8 @@ export function fixtureLogs(pool: Hex, passport: Hex): Log[] {
       topics: encodeEventTopics({ abi: ACTIVITY_ABI, eventName, args } as never) as [Hex, ...Hex[]],
       data,
       blockNumber: block,
+      // HSK-style raw field: a fixed 2 s block time from 2026-11-25T00:00:00Z, so the fixture stays deterministic.
+      blockTimestamp: `0x${(1_795_564_800n + block * 2n).toString(16)}`,
       logIndex: i,
       transactionHash: `0x${(0xf1000 + i).toString(16).padStart(64, "0")}`,
       blockHash: `0x${"0".repeat(64)}`,

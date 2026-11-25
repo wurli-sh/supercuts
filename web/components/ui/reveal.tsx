@@ -7,9 +7,9 @@ import { blurIn, EASE } from "@/lib/motion";
 
 /**
  * pollar-news entrance: blur 8px to sharp with opacity, no slide, once, when the block scrolls in. Children marked with
- * <RevealItem> cascade 120 ms apart.
+ * <RevealItem> cascade 60 ms apart.
  */
-export function Reveal({ children, className, stagger = 0.12, as = "div" }: { children: ReactNode; className?: string; stagger?: number; as?: "div" | "ul" | "ol" }) {
+export function Reveal({ children, className, stagger = 0.06, as = "div" }: { children: ReactNode; className?: string; stagger?: number; as?: "div" | "ul" | "ol" }) {
   const reduce = useReducedAfterMount();
   const Tag = motion[as];
   return (

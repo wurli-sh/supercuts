@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import type { Route } from "next";
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { buttonHover, buttonTap } from "@/lib/motion";
 
 /**
- * wisp's layered button. The outer shell is a motion span that lifts on hover and presses on tap; the inner element
- * carries colour, gloss and an inset highlight. `mono` is supermemory's CTA: a blue block with an inner square
+ * wisp's layered button: colour, gloss and an inset highlight, with a CSS press (scale 0.97). No hover lift: buttons
+ * are hovered tens of times a visit, so hover changes colour only. `mono` is supermemory's CTA: a blue block with an inner square
  * icon cell. Colour changes run over 180 ms (supermemory's hover duration).
  */
 type Variant = "primary" | "secondary" | "ghost" | "mono" | "mono-outline" | "night";
@@ -33,7 +31,7 @@ const SIZES: Record<Size, string> = {
 export function buttonClasses({ variant = "primary", size = "md", className }: { variant?: Variant; size?: Size; className?: string }) {
   return cn(
     "group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 font-medium whitespace-nowrap select-none",
-    "transition duration-200 ease-out",
+    "transition duration-150 ease-out motion-safe:not-disabled:active:scale-97",
     "disabled:cursor-not-allowed disabled:opacity-50",
     VARIANTS[variant],
     SIZES[size],
@@ -60,42 +58,26 @@ export function Arrow({ up = false }: { up?: boolean }) {
   );
 }
 
-function Shell({ children, disabled }: { children: ReactNode; disabled?: boolean }) {
-  const reduce = useReducedMotion();
-  const still = reduce || disabled;
-  return (
-    <motion.span whileHover={still ? undefined : buttonHover} whileTap={still ? undefined : buttonTap} className="inline-flex">
-      {children}
-    </motion.span>
-  );
-}
-
 type Common = { variant?: Variant; size?: Size; className?: string; children: ReactNode; "data-testid"?: string; "aria-label"?: string };
 
 export function Button({ type = "button", disabled, onClick, ...p }: Common & { type?: "button" | "submit"; disabled?: boolean; onClick?: () => void }) {
   return (
-    <Shell disabled={disabled}>
-      <button type={type} disabled={disabled} onClick={onClick} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
-        {p.children}
-      </button>
-    </Shell>
+    <button type={type} disabled={disabled} onClick={onClick} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
+      {p.children}
+    </button>
   );
 }
 
 /** A link styled as a button. Internal paths use next/link; anything else opens in a new tab. */
 export function ButtonLink({ href, ...p }: Common & { href: string }) {
   const external = /^https?:/.test(href);
-  return (
-    <Shell>
-      {external ? (
-        <a href={href} target="_blank" rel="noreferrer" data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
-          {p.children}
-        </a>
-      ) : (
-        <Link href={href as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
-          {p.children}
-        </Link>
-      )}
-    </Shell>
+  return external ? (
+    <a href={href} target="_blank" rel="noreferrer" data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
+      {p.children}
+    </a>
+  ) : (
+    <Link href={href as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
+      {p.children}
+    </Link>
   );
 }
