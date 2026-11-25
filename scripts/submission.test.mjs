@@ -11,7 +11,7 @@ const deployments = { "hsp-testnet": { network: "hsp-testnet", chainId: 133, poo
 const e2eHsp = {
   file: "e2e-hsp-testnet-2026-11-26.json",
   data: {
-    network: "hsp-testnet", date: "2026-11-26T00:00:00Z", pass: true, checks: [{ check: "a", pass: true }, { check: "b", pass: true }],
+    network: "hsp-testnet", date: "2026-11-26T00:00:00Z", pass: true, endpoints: { hsp: "https://mcp-qa.hashkeymerchant.com/" }, checks: [{ check: "a", pass: true }, { check: "b", pass: true }],
     prefund: { flowId: "flow-1", fundingTx: "0xF", claimTx: "0xC", rail: "hsp" },
     shieldedDeal: { settlement: { txHash: "0xT" } },
   },
@@ -28,6 +28,13 @@ test("HSP evidence table uses only real-HSP runs, labelled with their network; t
   assert.deepEqual(s.hspRows, [{ network: "hsp-testnet", flowId: "flow-1", paymentTx: "0xF", claimTx: "0xC", poolTx: "0xT", file: "e2e-hsp-testnet-2026-11-26.json" }]);
   assert.match(s.markdown, /\| hsp-testnet \(133\) \| `flow-1` \|/);
   assert.doesNotMatch(s.markdown, /`emu`/);
+});
+
+test("a run against another HSP URL (an emulator, a mirror) is not HSP evidence", () => {
+  const fake = { file: "e2e-hsp-testnet-2026-11-27.json", data: { ...e2eHsp.data, endpoints: { hsp: "http://127.0.0.1:9999/" } } };
+  const s = buildSubmission({ ...base, evidence: [fake, e2eLocal] });
+  assert.equal(s.hspRows.length, 0);
+  assert.ok(s.missing.some((m) => /HSP evidence/i.test(m)));
 });
 
 test("deployments link to the explorer only where one is configured", () => {

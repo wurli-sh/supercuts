@@ -12,7 +12,8 @@ const deployments = Object.fromEntries(readdirSync(depDir).filter((f) => f.endsW
   .map((f) => [f.replace(/\.json$/, ""), json(resolve(depDir, f))]));
 const evDir = resolve(root, "docs/evidence");
 const evidence = readdirSync(evDir).filter((f) => /^(e2e|gate)-.*\.json$/.test(f)).map((file) => ({ file, data: json(resolve(evDir, file)) }));
-const demo = existsSync(resolve(root, "demo")) && readdirSync(resolve(root, "demo")).length > 0;
+// demo/README.md is always written; only an actual recording counts.
+const demo = existsSync(resolve(root, "demo")) && readdirSync(resolve(root, "demo")).some((f) => /\.(webm|mp4|mov)$/.test(f));
 
 const s = buildSubmission({
   networks: json(resolve(root, "config/networks.json")).networks, deployments, evidence,

@@ -19,6 +19,9 @@ const LINKS = {
   relayer: "https://supercuts-seoul-relayer.onrender.com",
   sellers: "https://supercuts-seoul-sellers.onrender.com",
 };
+/** Hosts of the real HSP MCP. A run against any other HSP_MCP_URL (an emulator, a mirror) is not HSP evidence. */
+export const HSP_HOSTS = ["mcp-qa.hashkeymerchant.com", "mcp.hashkeymerchant.com"];
+const realHsp = (url: unknown) => { try { return HSP_HOSTS.includes(new URL(String(url)).hostname); } catch { return false; } };
 const ORDER = ["hsk-mainnet", "hsp-testnet", "hsk-testnet", "local"];
 const byOrder = (a: string, b: string) => (ORDER.indexOf(a) + 99 * +(ORDER.indexOf(a) < 0)) - (ORDER.indexOf(b) + 99 * +(ORDER.indexOf(b) < 0));
 
@@ -31,7 +34,7 @@ export function buildSubmission(input: SubmissionInput) {
   const e2e = evidence.filter((e) => /^e2e-/.test(e.file));
   // Real HSP only: the local run uses the HSP emulator, so its flow ids prove nothing about HSP.
   const hspRows: HspRow[] = e2e
-    .filter((e) => e.data.network !== "local" && e.data.pass === true && e.data.prefund?.rail === "hsp" && e.data.prefund?.flowId)
+    .filter((e) => e.data.network !== "local" && e.data.pass === true && e.data.prefund?.rail === "hsp" && e.data.prefund?.flowId && realHsp(e.data.endpoints?.hsp))
     .map((e) => ({ network: e.data.network, flowId: e.data.prefund.flowId, paymentTx: e.data.prefund.fundingTx, claimTx: e.data.prefund.claimTx, poolTx: e.data.shieldedDeal?.settlement?.txHash ?? "", file: e.file }));
 
   const latest = new Map<string, Evidence>();

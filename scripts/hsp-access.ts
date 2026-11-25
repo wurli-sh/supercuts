@@ -22,6 +22,10 @@ const via = process.env.HSP_PROXY_SSH || null;
 let tunnel: Tunnel | undefined;
 const done = (o: Record<string, unknown>, ok: boolean) => { tunnel?.close(); out({ via: via ?? "direct", ...o }, ok); };
 
+// Close the tunnel on every way out, including an uncaught throw or Ctrl-C, so no ssh -L is left running.
+process.on("exit", () => tunnel?.close());
+for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => process.exit(130));
+
 if (via) {
   try { tunnel = await openTunnel(via); } catch (e) { done({ ok: false, called: false, error: (e as Error).message }, false); }
 } else {

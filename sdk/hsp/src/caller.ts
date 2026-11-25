@@ -40,7 +40,10 @@ export function hspFetch(proxyUrl: string | undefined): FetchLike | undefined {
 
 export async function mcpCaller(url: string, headers: Record<string, string> = {}, proxyUrl = process.env.HSP_PROXY_URL): Promise<ToolCaller> {
   const client = new Client({ name: "supercuts", version: "0.0.0" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers }, fetch: hspFetch(proxyUrl) }));
+  const target = new URL(url);
+  // A local MCP (the emulator) is never sent through the remote egress proxy, even when HSP_PROXY_URL is exported.
+  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(target.hostname);
+  await client.connect(new StreamableHTTPClientTransport(target, { requestInit: { headers }, fetch: loopback ? undefined : hspFetch(proxyUrl) }));
   return {
     async call(name, args) {
       return parseToolResult(await client.callTool({ name, arguments: args }) as never);

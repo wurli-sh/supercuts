@@ -24,9 +24,12 @@ export async function openTunnel(target: string, key = process.env.HSP_PROXY_KEY
   const ssh = spawn("ssh", ["-N", "-i", key, "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=10",
     "-o", "ServerAliveInterval=15", "-L", `${port}:127.0.0.1:8888`, target], { stdio: ["ignore", "ignore", "pipe"] });
   let stderr = "";
+  let spawnError: Error | undefined;
   ssh.stderr.on("data", (d) => { stderr += d; });
+  ssh.on("error", (e) => { spawnError = e; }); // e.g. ENOENT when ssh is not installed
   const close = () => { if (ssh.exitCode === null) ssh.kill(); };
   for (const end = Date.now() + 20_000; Date.now() < end;) {
+    if (spawnError) throw new Error(`could not start ssh: ${spawnError.message}`);
     if (ssh.exitCode !== null) throw new Error(`ssh tunnel to ${target} exited: ${stderr.trim() || `code ${ssh.exitCode}`}`);
     if (await canConnect(port)) return { proxyUrl: `http://127.0.0.1:${port}`, close };
     await new Promise((r) => setTimeout(r, 250));
