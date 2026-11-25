@@ -306,13 +306,13 @@ first payment.
 ## Web revamp after supermemory.ai (D-37), 2026-11-25
 - **Owner decision:** `web/` takes supermemory.ai's layout and style near 1:1 with Supercuts content: a sticky left rail
   nav, a statement hero over an animated isometric showcase, three feature cards, a blue/grey proof panel, a dark verify
-  band and a centered closing CTA. Testimonials, writing and the "what agents do" bento are left out.
+  band and a centered closing CTA. Testimonials, writing, the "what agents do" bento, the "built on" strip, the six-step
+  strip and the verify-band illustrations are left out (owner, 2026-11-25).
 - **Type and colour:** Space Grotesk for all text, Geist Mono for labels, code, addresses and amounts (Onest removed).
   Monochrome plus one blue family (`#175cd4`, cobalt `#1148f7`, and their tints); no other hues, status uses ink or blue.
   No border radius anywhere (a base rule forces 0).
 - **Motion and visuals:** SVG scenes drawn for Supercuts' own mechanism (agents and encrypted channel, HSP deposit,
-  shielded pool with its Merkle path, Groth16 verifier, public versus auditor view; six step scenes; three verify
-  scenes), in pollar-news' idiom (hatch for hidden values, blur-in entrances, Bézier wires). SMIL runs only on screen and
+  shielded pool with its Merkle path, Groth16 verifier, public versus auditor view), in pollar-news' idiom (hatch for hidden values, blur-in entrances, Bézier wires). SMIL runs only on screen and
   freezes under reduced motion. Buttons, hovers and skeletons follow wisp (outer spring shell, inner glossed face).
 - **Retired:** the wotta token parity check (D-35, `web/scripts/check-tokens.mjs`), the static `og.png` and its scripts
   (replaced by `web/app/opengraph-image.tsx`), the chain logo icons, `brand/x/` (D-36) and the logo concepts. Gate g3
