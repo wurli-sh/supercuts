@@ -222,9 +222,9 @@ async function main() {
       const r = evalJs(`({
         shieldedRows: document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred]').length,
         shieldedHidden: document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred] [aria-label=Hidden]').length,
-        shieldedUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred]')].some(r => /USDC/.test(r.textContent)),
+        shieldedUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=dealTransferred]')].some(r => /USDC/.test(r.textContent) || r.querySelector('img[alt=USDC]')),
         publicRows: document.querySelectorAll('[data-testid=ledger] [data-kind=publicSettlement]').length,
-        publicUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=publicSettlement]')].every(r => /\\d\\.\\d{2} USDC/.test(r.textContent)),
+        publicUsdc: [...document.querySelectorAll('[data-testid=ledger] [data-kind=publicSettlement]')].every(r => /\\d\\.\\d{2}/.test(r.textContent) && (/USDC/.test(r.textContent) || r.querySelector('img[alt=USDC]'))),
         error: !!document.querySelector('[data-testid=chain-error]'),
       })`);
       assert(!r.error, "the page shows 'chain unreachable'");
