@@ -4,9 +4,10 @@ export const DOCS_URL = "/docs";
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const PRIVACY_MODEL_URL = `${GITHUB_URL}/blob/main/docs/privacy-model.md`;
 export const SECURITY_URL = `${GITHUB_URL}/blob/main/docs/security.md`;
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3300";
 /** The production site; absolute links in /llms.txt use it whenever SITE_URL is not a public https URL. */
 export const PUBLIC_SITE_URL = "https://supercuts-seoul-web.vercel.app";
+/** An empty NEXT_PUBLIC_SITE_URL (as `vercel pull` writes it) counts as unset; Vercel builds then use the public URL. */
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? PUBLIC_SITE_URL : "http://localhost:3300");
 
 /** The setup line the hero and closing CTA offer to copy. */
 export const SETUP_COMMAND = "supercuts init --role buyer --network hsp-testnet";
