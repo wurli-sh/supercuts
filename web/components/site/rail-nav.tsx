@@ -65,7 +65,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
 }
 
 /** supermemory's left rail on wide screens; a top bar with a sheet below 1024px. */
-export function RailNav({ network }: { network: string }) {
+export function RailNav() {
   const pathname = usePathname();
   const section = useActiveSection(pathname === "/");
   const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : pathname.startsWith("/docs") ? "docs" : section;
@@ -83,7 +83,7 @@ export function RailNav({ network }: { network: string }) {
 
   return (
     <>
-      <nav aria-label="Site" data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col justify-between px-10 py-14 lg:flex">
+      <nav aria-label="Site" data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col px-10 py-14 lg:flex">
         <div className="grid gap-8">
           <Link href="/" aria-label="Supercuts home">
             <Wordmark />
@@ -92,10 +92,6 @@ export function RailNav({ network }: { network: string }) {
             <Links active={active} />
           </div>
         </div>
-        <p className="flex items-center gap-2 font-mono text-micro text-ink-faint">
-          <span className="size-1.5 bg-blue" aria-hidden />
-          {network}
-        </p>
       </nav>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-rule bg-bg/90 px-5 backdrop-blur lg:hidden">
