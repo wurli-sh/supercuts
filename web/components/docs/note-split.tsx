@@ -28,9 +28,9 @@ export function NoteSplit() {
   const withdrawn = PIECES.reduce((a, b) => a + b, 0);
 
   return (
-    <figure ref={ref} className="crt border border-night-line" data-testid="docs-note-split">
-      <div className="relative z-0 grid gap-4 p-4 md:p-6">
-        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-night-muted">
+    <figure ref={ref} className="border border-line bg-surface" data-testid="docs-note-split">
+      <div className="grid gap-4 p-4 md:p-6">
+        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
           <span>Fig. 3 · one cell = 1 USDC</span>
           <span className="tabular-nums">{p + 1} / 3</span>
         </div>
@@ -43,22 +43,22 @@ export function NoteSplit() {
                 key={i}
                 className={cn(
                   "aspect-square border transition-colors duration-300 ease-out",
-                  p === 0 && "border-night-muted hatch-night",
-                  p === 1 && (seller ? "border-blue-bright bg-blue" : "border-night-muted hatch-night"),
-                  p === 2 && (out ? "border-night-ink bg-night-ink" : seller ? "border-blue-bright bg-blue" : "border-night-muted hatch-night"),
+                  p === 0 && "border-line hatch",
+                  p === 1 && (seller ? "border-blue bg-blue" : "border-line hatch"),
+                  p === 2 && (out ? "border-ink bg-ink" : seller ? "border-blue bg-blue" : "border-line hatch"),
                 )}
               />
             );
           })}
         </div>
-        <div className="grid gap-2 font-mono text-micro text-night-muted sm:grid-cols-3">
-          <span className="flex items-center gap-2"><span className="size-2 border border-night-muted hatch-night" aria-hidden /> Buyer&rsquo;s private note</span>
+        <div className="grid gap-2 font-mono text-micro text-ink-faint sm:grid-cols-3">
+          <span className="flex items-center gap-2"><span className="size-2 border border-line hatch" aria-hidden /> Buyer&rsquo;s private note</span>
           <span className="flex items-center gap-2"><span className="size-2 bg-blue" aria-hidden /> Seller&rsquo;s private note</span>
-          <span className="flex items-center gap-2"><span className="size-2 bg-night-ink" aria-hidden /> Withdrawn in public</span>
+          <span className="flex items-center gap-2"><span className="size-2 bg-ink" aria-hidden /> Withdrawn in public</span>
         </div>
         <figcaption className="grid gap-1 text-sm">
-          <span className="text-night-ink">{PHASES[p]}</span>
-          <span className="font-mono text-xs text-night-muted">The chain sees 50 in and 10 + 10 + 10 + 5 out. It never sees 37; the seller keeps 2 private.</span>
+          <span className="text-ink">{PHASES[p]}</span>
+          <span className="font-mono text-xs text-ink-faint">The chain sees 50 in and 10 + 10 + 10 + 5 out. It never sees 37; the seller keeps 2 private.</span>
         </figcaption>
       </div>
     </figure>

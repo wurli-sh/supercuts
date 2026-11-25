@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 
 /**
- * pollar-news node tree on a night plate: the agent reaches the SDK through MCP or the CLI, and only proofs leave the
+ * pollar-news node tree on a light dot grid: the agent reaches the SDK through MCP or the CLI, and only proofs leave the
  * machine. One branch at a time lights blue (the story's "answer"); the rest stays greyscale.
  */
 type Node = { id: string; x: number; y: number; label: string; sub: string; local: boolean };
@@ -46,17 +46,17 @@ export function StackTree() {
   const edgeLit = (a: string, b: string) => lit.includes(a) && lit.includes(b) && Math.abs(lit.indexOf(a) - lit.indexOf(b)) === 1;
 
   return (
-    <figure ref={ref} className="crt night-grid border border-night-line" data-testid="docs-stack-tree">
-      <div className="relative z-0 grid gap-3 p-4 md:p-6">
-        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-night-muted">
+    <figure ref={ref} className="dot-grid border border-line" data-testid="docs-stack-tree">
+      <div className="grid gap-3 p-4 md:p-6">
+        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
           <span>Fig. 1 · what runs where</span>
           <span className="flex items-center gap-2">
-            <span className="size-1.5 bg-blue-bright" aria-hidden /> active path
+            <span className="size-1.5 bg-blue" aria-hidden /> active path
           </span>
         </div>
         <svg viewBox="0 0 600 330" className="w-full" role="img" aria-label="Your agent reaches the coordinator through the MCP server or the CLI. The coordinator proves locally, negotiates end to end with the seller, funds through HSP, and sends only proofs to the relayer.">
-          <path d="M16 8 H584 V250 H164 V322 H16 Z" fill="none" stroke="var(--color-night-muted)" strokeOpacity="0.5" strokeDasharray="3 4" />
-          <text x="174" y="244" className="fill-night-muted font-mono" fontSize="10">On your machine</text>
+          <path d="M16 8 H584 V250 H164 V322 H16 Z" fill="none" stroke="var(--color-ink-faint)" strokeOpacity="0.45" strokeDasharray="3 4" />
+          <text x="174" y="244" className="fill-ink-faint font-mono" fontSize="10">On your machine</text>
           {EDGES.map(([a, b]) => {
             const p = at(a);
             const q = at(b);
@@ -68,7 +68,8 @@ export function StackTree() {
                 y1={p.y + H / 2}
                 x2={q.x}
                 y2={q.y - H / 2}
-                stroke={on ? "var(--color-blue-bright)" : "var(--color-night-line)"}
+                stroke={on ? "var(--color-blue)" : "var(--color-ink-faint)"}
+                strokeOpacity={on ? 1 : 0.35}
                 strokeWidth={on ? 2 : 1}
                 className="transition-colors duration-300 ease-out"
               />
@@ -78,18 +79,18 @@ export function StackTree() {
             const on = lit.includes(n.id);
             return (
               <g key={n.id} transform={`translate(${n.x - W / 2} ${n.y - H / 2})`}>
-                <rect width={W} height={H} fill={on ? "var(--color-blue)" : "var(--color-night-raised)"} stroke={on ? "var(--color-blue-bright)" : "var(--color-night-line)"} className="transition-colors duration-300 ease-out" />
-                <text x={W / 2} y={17} textAnchor="middle" fontSize="12" className={cn("font-sans", on ? "fill-white" : "fill-night-ink")}>
+                <rect width={W} height={H} fill={on ? "var(--color-blue)" : "var(--color-bg)"} stroke={on ? "var(--color-blue)" : "var(--color-line)"} className="transition-colors duration-300 ease-out" />
+                <text x={W / 2} y={17} textAnchor="middle" fontSize="12" className={cn("font-sans", on ? "fill-white" : "fill-ink")}>
                   {n.label}
                 </text>
-                <text x={W / 2} y={31} textAnchor="middle" fontSize="9" className={cn("font-mono", on ? "fill-blue-mist" : "fill-night-muted")}>
+                <text x={W / 2} y={31} textAnchor="middle" fontSize="9" className={cn("font-mono", on ? "fill-blue-mist" : "fill-ink-faint")}>
                   {n.sub}
                 </text>
               </g>
             );
           })}
         </svg>
-        <figcaption className="min-h-10 font-mono text-xs text-night-ink" aria-live="off">
+        <figcaption className="min-h-10 font-mono text-xs text-ink" aria-live="off">
           {reduce ? "Proving stays on your machine. The relayer sees proofs only; the seller sees the negotiation; HSP sees one fixed deposit." : BEATS[beat].caption}
         </figcaption>
       </div>

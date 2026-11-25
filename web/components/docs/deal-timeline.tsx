@@ -42,11 +42,11 @@ export function DealTimeline() {
   const current = REACHED.filter((r) => r <= clock).length - 1;
 
   return (
-    <figure ref={ref} className="crt border border-night-line" data-testid="docs-deal-timeline">
-      <div className="relative z-0 grid gap-5 p-4 md:p-6">
-        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-night-muted">
+    <figure ref={ref} className="border border-line bg-surface" data-testid="docs-deal-timeline">
+      <div className="grid gap-5 p-4 md:p-6">
+        <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
           <span>Fig. 2 · one shielded deal, recorded run</span>
-          <span className="tabular-nums text-blue-bright" aria-hidden>
+          <span className="tabular-nums text-blue" aria-hidden>
             +{(clock / 1000).toFixed(3)} s
           </span>
         </div>
@@ -56,15 +56,15 @@ export function DealTimeline() {
             const now = i === current;
             return (
               <li key={s.state} className="grid gap-2">
-                <span className={cn("h-1.5 transition-colors duration-300 ease-out", now ? "bg-blue-bright" : done ? "bg-night-muted" : "bg-night-line")} aria-hidden />
-                <span className={cn("text-xs transition-colors duration-300 ease-out md:text-sm", now ? "text-night-ink" : done ? "text-night-muted" : "text-night-line")}>{s.state}</span>
-                <span className="hidden font-mono text-micro text-night-muted sm:block">{s.tool}</span>
+                <span className={cn("h-1.5 transition-colors duration-300 ease-out", now ? "bg-blue" : done ? "bg-ink-soft" : "bg-line")} aria-hidden />
+                <span className={cn("text-xs transition-colors duration-300 ease-out md:text-sm", now ? "text-ink" : done ? "text-ink-soft" : "text-ink-faint")}>{s.state}</span>
+                <span className="hidden font-mono text-micro text-ink-faint sm:block">{s.tool}</span>
               </li>
             );
           })}
         </ol>
-        <figcaption className="font-mono text-xs text-night-muted">
-          On chain during all of this: one claim, one private transfer. <span className="text-night-ink">No price, no seller address.</span>
+        <figcaption className="font-mono text-xs text-ink-faint">
+          On chain during all of this: one claim, one private transfer. <span className="text-ink">No price, no seller address.</span>
         </figcaption>
       </div>
     </figure>

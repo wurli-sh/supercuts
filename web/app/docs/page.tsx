@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shell } from "@/components/site/shell";
-import { Eyebrow } from "@/components/site/section";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DealTimeline } from "@/components/docs/deal-timeline";
 import { NoteSplit } from "@/components/docs/note-split";
 import { StackTree } from "@/components/docs/stack-tree";
+import { Toc } from "@/components/docs/toc";
+import { CopyButton } from "@/components/ui/copy-button";
 import { CopyCommand } from "@/components/ui/copy-command";
+import { highlight } from "@/lib/highlight";
 import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, DOCS_SECTIONS, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
 import { PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
 
@@ -28,27 +30,7 @@ export default function DocsPage() {
   return (
     <Shell>
       <div className="wrap grid gap-12 pt-16 pb-24 lg:grid-cols-12 lg:pt-20">
-        <aside className="hidden lg:col-span-3 lg:block">
-          <nav aria-label="On this page" className="sticky top-20 grid gap-3">
-            <Eyebrow>On this page</Eyebrow>
-            <ul role="list" className="grid gap-1">
-              {DOCS_SECTIONS.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="text-sm text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="/llms.txt" className="font-mono text-xs text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
-                  llms.txt
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </aside>
-
-        <article className="grid min-w-0 gap-16 lg:col-span-9">
+        <article className="grid min-w-0 gap-16 lg:col-span-9 xl:col-span-10">
           <section aria-labelledby="overview" className="grid gap-6">
             <p className="font-mono text-micro tracking-wider text-blue">Docs</p>
             <h1 id="overview" className="scroll-mt-24 text-3xl font-medium tracking-tight text-balance text-ink md:text-statement">
@@ -87,7 +69,7 @@ export default function DocsPage() {
             <p className="max-w-2xl text-ink-soft">
               <code className="font-mono text-sm text-ink">supercuts-mcp</code> speaks stdio by default, or Streamable HTTP. The role picks the tools; a buyer never sees seller or auditor tools.
             </p>
-            <CodeBlock label="MCP client config" code={MCP_CONFIG} />
+            <CodeBlock label="MCP client config" lang="json" code={MCP_CONFIG} />
             <div className="grid gap-8">
               {MCP_ROLES.map((r) => (
                 <div key={r.role} className="grid gap-3">
@@ -139,7 +121,10 @@ export default function DocsPage() {
             <ul role="list" className="grid">
               {CLI_COMMANDS.map((c) => (
                 <li key={c.usage} className="grid gap-1 border-b border-rule py-3">
-                  <code className="font-mono text-xs break-words text-ink">{c.usage}</code>
+                  <span className="flex items-start justify-between gap-3">
+                    <code className="code language-bash min-w-0 font-mono text-xs break-words text-ink" dangerouslySetInnerHTML={{ __html: highlight(c.usage, "bash") }} />
+                    <CopyButton content={c.usage} aria-label={`Copy ${c.usage.split(" ").slice(0, 3).join(" ")}`} className="-mt-1.5" />
+                  </span>
                   <span className="text-sm text-ink-soft">{c.does}</span>
                 </li>
               ))}
@@ -149,7 +134,7 @@ export default function DocsPage() {
           <section aria-labelledby="sdk" className="grid gap-6">
             <H2 id="sdk">SDK</H2>
             <p className="max-w-2xl text-ink-soft">TypeScript packages for Node 24. The MCP server and the CLI are thin layers over the coordinator.</p>
-            <CodeBlock label="buyer.ts" code={SDK_EXAMPLE} />
+            <CodeBlock label="buyer.ts" lang="typescript" code={SDK_EXAMPLE} />
             <NoteSplit />
             <div className="grid gap-px border border-line bg-line md:grid-cols-2">
               {SDK_PACKAGES.map((p) => (
@@ -186,6 +171,10 @@ export default function DocsPage() {
             </p>
           </section>
         </article>
+
+        <aside className="hidden lg:col-span-3 lg:block xl:col-span-2">
+          <Toc items={DOCS_SECTIONS} />
+        </aside>
       </div>
     </Shell>
   );

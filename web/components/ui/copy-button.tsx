@@ -1,0 +1,83 @@
+"use client";
+
+import { Check, Copy } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+type Props = {
+  /** Text to copy. Without it a press does nothing. */
+  content?: string;
+  /** Label beside the icon; omit for icon-only. */
+  children?: ReactNode;
+  "aria-label"?: string;
+  /** Screen-reader text after a copy. */
+  copiedLabel?: string;
+  /** Screen-reader text when the clipboard refuses. */
+  failedLabel?: string;
+  /** How long the check shows, in ms. */
+  resetDelay?: number;
+  onCopiedChange?: (copied: boolean) => void;
+  onCopyError?: (error: unknown) => void;
+  className?: string;
+};
+
+/**
+ * Copy button after shadcn.io's copy-button: the copy icon cross-fades and scales into a check with CSS transitions
+ * only, then resets. Square, mono and blue per the site rules.
+ */
+export function CopyButton({ content, children, "aria-label": ariaLabel = "Copy", copiedLabel = "Copied", failedLabel = "Couldn't copy", resetDelay = 3000, onCopiedChange, onCopyError, className }: Props) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = state === "copied";
+  useEffect(() => {
+    if (state === "idle") return;
+    const t = setTimeout(() => {
+      setState("idle");
+      if (state === "copied") onCopiedChange?.(false);
+    }, resetDelay);
+    return () => clearTimeout(t);
+  }, [state, resetDelay, onCopiedChange]);
+
+  const onClick = () => {
+    if (!content) return;
+    const clip = navigator.clipboard;
+    if (!clip) {
+      setState("failed");
+      onCopyError?.(new Error("Clipboard unavailable"));
+      return;
+    }
+    clip.writeText(content).then(
+      () => {
+        setState("copied");
+        onCopiedChange?.(true);
+      },
+      (e: unknown) => {
+        setState("failed");
+        onCopyError?.(e);
+      },
+    );
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={children ? undefined : ariaLabel}
+      data-state={copied ? "copied" : "idle"}
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center justify-center gap-2 border border-line bg-bg text-ink-soft transition duration-200 ease-out hover:bg-surface hover:text-ink active:scale-95",
+        children ? "px-2.5 font-mono text-micro" : "w-8",
+        copied && "border-blue-stroke text-blue hover:text-blue",
+        className,
+      )}
+    >
+      <span className="stack-cell size-3.5" data-slot="copy-button-icon" aria-hidden>
+        <Copy className={cn("size-3.5 transition duration-200 ease-out", copied ? "scale-50 opacity-0" : "scale-100 opacity-100")} strokeWidth={1.75} />
+        <Check className={cn("size-3.5 transition duration-200 ease-out", copied ? "scale-100 opacity-100" : "scale-50 opacity-0")} strokeWidth={2} />
+      </span>
+      {children}
+      <span className="sr-only" aria-live="polite">
+        {copied ? copiedLabel : state === "failed" ? failedLabel : ""}
+      </span>
+    </button>
+  );
+}

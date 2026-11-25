@@ -242,26 +242,41 @@
 }
 
 /*
- * pollar-news night plate for the docs visuals: near-black stage, soft scanlines and a faint vertical grille multiplied
- * over the content (the reels' final CRT pass, toned down for reading). Decorative only; pointer events pass through.
+ * Prism token theme (lib/highlight.ts): monochrome plus blue only. Commands and keywords in blue, strings in deep
+ * blue, flags and placeholders in soft ink, comments and punctuation faint.
  */
-.crt {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--color-night);
+.code .token.comment {
+  color: var(--color-ink-faint);
+  font-style: italic;
 }
-.crt::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(to right, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45) 100%);
+.code .token.punctuation,
+.code .token.operator {
+  color: var(--color-ink-faint);
 }
-.night-grid {
-  background-image: linear-gradient(var(--color-night-line) 1px, transparent 1px), linear-gradient(to right, var(--color-night-line) 1px, transparent 1px);
-  background-size: 24px 24px;
+.code .token.keyword,
+.code .token.function,
+.code .token.class-name,
+.code .token.builtin {
+  color: var(--color-blue);
+}
+.code .token.string,
+.code .token.template-string {
+  color: var(--color-blue-strong);
+}
+.code .token.property {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.code .token.number,
+.code .token.boolean {
+  color: var(--color-blue-strong);
+}
+.code .token.parameter,
+.code .token.placeholder,
+.code .token.assign-left,
+.code .token.variable {
+  color: var(--color-ink-soft);
+}
+.code .token.placeholder {
+  font-style: italic;
 }
