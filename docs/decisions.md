@@ -371,6 +371,8 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
 - **2026-11-26 05:36 UTC:** on the owner's request, one more `hsp:access --confirmed` through the tunnel (egress checked:
   `192.9.173.215`) got **HTTP 403** again. No confirmation from HSP had come in. Not retried. Next: ask HSP to check that
   `192.9.173.215` is active on the QA allowlist.
+- **2026-11-26 07:50 UTC:** owner asked for another `--confirmed` run (egress checked: `192.9.173.215`): **HTTP 403**,
+  third in a row from this IP. Not retried.
 
 ## Developer docs page and llms.txt (D-39), 2026-11-25
 Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
