@@ -1,17 +1,9 @@
-# Brand mark
+# Brand
 
-Asterisk logo, redrawn as geometry from the owner-supplied reference image (2026-11-26): the image was traced with
-[openvector](https://github.com/Microck/openvector), then each straight edge was line-fitted and the corners intersected.
+`n-cut.svg` is the Supercuts logo: a slanted, sharp-edged N, one polygon on a 376 × 200 box, `fill="currentColor"`.
+It was redrawn on 2026-11-26 from an owner-supplied reference with rounded corners: each straight edge was line-fitted,
+neighbouring lines intersected, and the three tips clipped flat to the reference's box.
 
-- `logo.svg`: the 7-arm asterisk as one 21-point polygon, plus the ® (a circle and a stroked R).
-- `logo-mark.svg`: the asterisk alone in a square viewBox, for favicons and small sizes.
-
-Both use `currentColor`, so they take the surrounding text color. The reference shows `#EFEDE9` on `#1B1B1B`.
-
-## H mark
-
-A sharp-edged take on an owner-supplied reference image of a rounded, italic H (2026-11-26), drawn by hand as one
-polygon. Only the left half is defined; the right half is the same points rotated 180°.
-
-- `h-faceted.svg`: 24 points, closest to the reference's lens-shaped stems.
-- `h-bold.svg`: 18 points, fewer and larger facets with pointed tips.
+The same path lives in `web/lib/brand.ts`, which the site mark (`components/site/mark.tsx`), the share card
+(`app/opengraph-image.tsx`) and the manifest use. The icons in `web/app/` are built from it: `icon.svg` (blue mark,
+square box), `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px, on white). The accent is `#175cd4`.

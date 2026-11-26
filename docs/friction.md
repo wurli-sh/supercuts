@@ -6,7 +6,7 @@ Things that are knowingly temporary or that slowed the build down, so they are n
 
 | What | Where | Status |
 |---|---|---|
-| Logo | nav, footer, OG image | One blue accent square next to the word "Supercuts" (`web/components/site/mark.tsx`). No image file. The old logo concepts and `brand/x/` renders were removed. |
+| Logo | nav, footer, closing CTA, OG image, favicons, manifest | The sharp slanted N in accent blue (2026-11-26), one path in `web/lib/brand.ts` (`web/public/brand/n-cut.svg`). Icons: `web/app/icon.svg`, `favicon.ico`, `apple-icon.png`. Replaces the blue accent square; the other logo concepts were removed. |
 | Chain and token logos | explorer amounts | USDC uses GMWalletApp/crypto-icons (`web/public/icons/usdc.svg`); other chain and token logos were removed with D-37. |
 | Fonts | `web/public/fonts/`, `web/assets/og/` | Space Grotesk VF (site) and Geist Mono VF, plus static WOFF cuts for the OG image, each with its OFL licence alongside. Onest was removed. |
 

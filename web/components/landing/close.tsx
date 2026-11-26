@@ -16,7 +16,7 @@ export function Close() {
       <div className="flex flex-wrap justify-center gap-3">
         <ButtonLink href="/explorer" variant="mono" size="lg">
           <IconCell>
-            <Mark className="size-3.5" />
+            <Mark className="h-3" />
           </IconCell>
           Open the explorer
         </ButtonLink>

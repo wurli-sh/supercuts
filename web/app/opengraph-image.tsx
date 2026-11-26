@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { LOGO_ASPECT, LOGO_PATH, LOGO_VIEWBOX } from "@/lib/brand";
 
 /** The share card, rendered at build time in the site's own type and colours (D-37). Replaces the old og.png. */
 export const alt = "Supercuts. Private deals between agents.";
@@ -25,7 +26,9 @@ export default async function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", padding: 72, fontFamily: "Space Grotesk", color: INK }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: 22, height: 22, background: BLUE }} />
+          <svg width={Math.round(24 * LOGO_ASPECT)} height={24} viewBox={LOGO_VIEWBOX} fill={BLUE}>
+            <path d={LOGO_PATH} />
+          </svg>
           <div style={{ fontSize: 34, letterSpacing: -0.5 }}>Supercuts</div>
         </div>
 

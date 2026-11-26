@@ -1,8 +1,13 @@
 import { cn } from "@/lib/cn";
+import { LOGO_PATH, LOGO_VIEWBOX } from "@/lib/brand";
 
-/** The brand mark: one accent square. */
+/** The brand mark: the sharp N, in the accent blue. Size it by height; the width follows. */
 export function Mark({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("inline-block size-3 shrink-0 bg-blue", className)} />;
+  return (
+    <svg aria-hidden viewBox={LOGO_VIEWBOX} fill="currentColor" className={cn("inline-block h-3 w-auto shrink-0 text-blue", className)}>
+      <path d={LOGO_PATH} />
+    </svg>
+  );
 }
 
 export function Wordmark({ className, night = false }: { className?: string; night?: boolean }) {
