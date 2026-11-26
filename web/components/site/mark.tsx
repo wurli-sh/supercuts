@@ -7,8 +7,8 @@ export function Mark({ className }: { className?: string }) {
 
 export function Wordmark({ className, night = false }: { className?: string; night?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-base font-semibold tracking-tight", night ? "text-night-ink" : "text-ink", className)}>
-      <Mark />
+    <span className={cn("inline-flex items-center gap-3 text-lg font-semibold tracking-tight", night ? "text-night-ink" : "text-ink", className)}>
+      <Mark className="h-6" />
       Supercuts
     </span>
   );
