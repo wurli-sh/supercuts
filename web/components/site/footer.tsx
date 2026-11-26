@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { ButtonLink, Arrow } from "@/components/ui/button";
 import { DOCS_URL, GITHUB_URL, LICENSE_URL, PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
-import { Wordmark } from "./mark";
+import { BuiltOn, Wordmark } from "./mark";
 
 const COLUMNS = [
   { title: "Product", links: [{ href: "/#how", label: "How it works" }, { href: "/#privacy", label: "Privacy" }, { href: "/explorer", label: "Explorer" }] },
@@ -33,6 +33,7 @@ export function Footer() {
         <div className="grid content-start gap-4 md:col-span-4">
           <Wordmark />
           <p className="max-w-64 text-sm leading-6 text-ink-soft">Private deals between agents. Negotiated in an encrypted channel, settled privately on HashKey Chain.</p>
+          <BuiltOn />
           <div>
             <ButtonLink href="/explorer" size="sm">
               Open the explorer <Arrow up />
