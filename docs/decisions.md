@@ -419,3 +419,45 @@ the `eip3009` rail. Both reasons are gone: `hsp-testnet` is chain 133 with real 
   serve `hsp-testnet`. Its only unique coverage (free crash rehearsal) costs ~10 testnet USDC on real tokens instead.
 - The G2 real-HSP check now matches `e2e-hsp-testnet-<date>` only, so the eip3009 evidence cannot satisfy it.
 
+## Mainnet gas, funding route and budget (D-41), 2026-11-27
+Measured, not estimated. No project wallet has been funded on mainnet yet.
+- **HSK mainnet gas:** base fee is a flat **500 gwei** (feeHistory over 20 blocks; pawproof's 2026-10 escrow deploy also paid
+  500.001 gwei), priority ~0.001 gwei, L1 data fee negligible (~1e-4 HSK per deploy). 1M gas = **0.5 HSK**. HSK = $0.08
+  (CoinGecko). Testnet 133 is ~1 gwei, so testnet gas costs say nothing about mainnet HSK needs.
+- **Gas per action** (gasUsed on 133, same bytecode on 177):
+
+  | Action | Gas | HSK at 500 gwei | Payer |
+  |---|---|---|---|
+  | Full deploy (7 creates, local anvil; 6 on 133 = 9.24M) | 9.88M | 4.94 | deployer |
+  | `claimDeposit` | 1.13M | 0.56 | relayer |
+  | Shielded deal transfer | 1.78M | 0.89 | relayer |
+  | Withdraw round | 1.13M | 0.56 | relayer |
+  | ERC-20 funding transfer | 62k | 0.03 | funder |
+  | Public transfer (EIP-3009) | 86k | 0.04 | relayer (HSP on testnet) |
+
+  The old 0.1 HSK targets in `config/funding.json` cover ~200k gas: far too low. Deployer needs ~6 HSK; relayer ~2.5-4 HSK per
+  minimal run (M1 below). `funding.json` is updated only after M1 passes on testnet.
+- **Funding route used (owner's personal wallet, all on-chain verified):** Sui USDC/SUI via near.com -> Base USDC
+  (near.com to Ethereum quoted a ~$0.60 fixed fee, Base ~$0.007); Base USDC -> Ethereum ETH via Relay, gas paid in USDC
+  through MetaMask (~$0.17 cost); Ethereum USDC -> HSK (ERC-20 `0xE7C6BF469e97eEB0bFB74C8dbFF5BD47D4C1C98a`) on Uniswap
+  (2 USDC -> 23.05 HSK, ~8% over CEX price: thin pool); official bridge (bridge.hashkeychain.net, Native Bridge,
+  L1StandardBridge `0x2171e6d3b7964fa9654ce41da8a8ffaff2cc70be`) for USDC -> USDC.e (~$0.07 gas) and HSK -> **native** HSK on
+  177 (~$0.02 gas, one tx, arrived as gas HSK). Total fees and slippage ~$0.90.
+- **Routes that did not work (2026-11-27):** Orbiter Base -> HashKey lists HSK/ETH/USDT but returned "No quotes" up to 3.49
+  USDC; thirdweb Bridge and Owlto list no HashKey chain; near.com has no HashKey network; the CCIP Base -> HSKChain route
+  needs WHSK on Base and delivers wrapped WHSK. HSK QA `get_chain_config` lists testnets only, so mainnet funding is
+  direct EIP-3009 (no HSP).
+- **Held by the owner's personal wallet on 177:** 23.05 HSK + 2.96 USDC.e (plus ~2.5 USDC on Base as reserve).
+  Proposed split once mainnet is ready: deployer 6 HSK, relayer 12 HSK, mainnet buyer 1.5 USDC.e, owner keeps the rest.
+- **Capital constraint (why the current runner scenario cannot go to mainnet as is):** withdraws pay out fixed pieces only
+  (1, 5, ...), one deal spends one input note, and notes below 1 stay private and locked. The real-token scenario needs
+  13.3 USDC and, with 1-USDC deposits and fractional deals, would lock ~2 USDC per run in sub-1 notes. It also deletes the
+  buyer homes (`rmSync(homes)`), stranding buyer keys, public leftovers and private change (~2.9 USDC per run).
+- **Proposed M1 mainnet scenario (not built yet):** persistent buyer home (the mainnet buyer wallet itself, so no distribution
+  transfers and no buyer HSK, D-26); prefund 1 -> shielded deal of exactly 1.0 -> seller withdraws 1 back to the buyer;
+  public deal 0.3 swept back from the hosted seller wallet. Nothing locks, so ~1.3 USDC.e circulates across runs and only HSK
+  is consumed. Trade-off: a deal equal to a fixed amount weakens the leak check on mainnet; full privacy coverage stays on
+  testnet. Validate on testnet before any mainnet run.
+- **Still open before mainnet:** M1 built and passing on testnet; `--rail eip3009 --with-crash` evidence; mainnet Render
+  services (today's pair serves `hsp-testnet` only); `config/approvals.json` (H-0); mainnet buyer wallet created.
+

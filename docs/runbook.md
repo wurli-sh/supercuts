@@ -72,6 +72,20 @@ node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/own
   `https://supercuts-seoul-sellers.onrender.com` (`/s/nova`, `/s/pixel`, `/s/ghost`; the seller URLs are on their passports).
 - No keep-alive: `pnpm hosting:warm` right before a demo, recording or e2e run; `pnpm hosting:check` reads their health.
 
+## Mainnet funding (HSK chain 177, D-41)
+
+- **Gas is HSK at a flat 500 gwei:** 1M gas = 0.5 HSK. Deploy ~9.9M gas (~5 HSK); claim 1.13M, deal 1.78M, withdraw round
+  1.13M. Fund the deployer ~6 HSK and the relayer ~4 HSK per planned run. Mainnet funding is direct EIP-3009 (no HSP).
+- **Verified route to HSK and USDC.e (2026-11-27):** on Ethereum, swap USDC -> HSK (ERC-20
+  `0xE7C6BF469e97eEB0bFB74C8dbFF5BD47D4C1C98a`) on Uniswap (thin pool: quote first, small amounts), then bridge HSK and USDC
+  at https://bridge.hashkeychain.net/ (Native Bridge; L1StandardBridge `0x2171e6d3b7964fa9654ce41da8a8ffaff2cc70be`). HSK
+  arrives as native gas HSK, USDC as USDC.e `0x054ed45810DbBAb8B27668922D110669c9D88D0a`, in ~3 min, ~$0.02-0.07 L1 gas each.
+- **Ethereum gas from Base USDC:** Relay (relay.link), Base USDC -> Ethereum ETH; MetaMask can pay the Base gas in USDC.
+- **Do not use:** near.com delivery to Ethereum (~$0.60 fixed fee); Orbiter/thirdweb/Owlto for HashKey (no live route).
+- **MetaMask network:** name HashKey Chain, RPC `https://mainnet.hsk.xyz`, chain ID 177, symbol HSK,
+  explorer `https://hsk.blockscout.com`.
+- Never fund a testnet wallet on mainnet. Per the HSP guide, agents do not fund their own wallets: the owner sends.
+
 ## Remote e2e
 
 Against the hosted services (no local services, no tunnels):
