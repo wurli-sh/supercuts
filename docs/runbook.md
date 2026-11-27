@@ -95,11 +95,30 @@ Against the hosted services (no local services, no tunnels):
 | real HSP funding on hsp-testnet (needs a successful `pnpm hsp:access`) | `pnpm e2e:testnet` |
 | the mainnet deposit path (EIP-3009 via the relayer) on the same deployment, no HSP | `pnpm e2e:testnet --rail eip3009 --with-crash` |
 | options | `--with-crash` (two crash/recovery runs; costs two deposits on real tokens), `--no-finality-wait` |
+| M1 rehearsal (1 in, 0.8 -> 1.0 negotiated deal, 1 back to the same buyer; D-43) | `pnpm e2e:m1 [--no-finality-wait]` |
+| M1 on mainnet (after deploy and the mainnet pair) | `pnpm e2e:mainnet [--no-finality-wait]` |
+| finality of runs that skipped the wait (repeat any time; exit 2 = still waiting) | `pnpm e2e:finality` |
+| launch checklist, read-only | `pnpm mainnet:preflight` |
 
 Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
 HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 120).
+`--no-finality-wait` keeps the auditor home and packages in `~/.supercuts/e2e-pending/` (never delete them before
+`pnpm e2e:finality` reports the run finalized). Run the remote e2e runs one at a time: they share the hosted seller pixel.
 Mainnet promotion requires both rails to pass with finalized disclosures on the current testnet deployment and requires
 its creation bytecode hashes to match. `--no-finality-wait` can be used for a smoke run.
+
+## Mainnet launch (D-41, D-43)
+
+`pnpm mainnet:preflight` prints each step's status and fix. In order:
+1. Testnet evidence: both rails (`e2e:testnet`, `--rail eip3009 --with-crash`) and M1 twice, all finalized
+   (`pnpm e2e:finality`).
+2. Owner: `config/approvals.json` (`pnpm approvals:check` shows the shape) and funding on 177: deployer 6 HSK, relayer 4 HSK,
+   mainnet buyer `0xF32f74802D056e3a723370AeD7F24BE391959588` 1 USDC.e (no HSK).
+3. Deploy: `DEPLOYER_PK=<from ~/.supercuts/wallets/deployer.json> RELAYER=0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1 node scripts/deploy.ts hsk-mainnet`
+   (the guard re-checks approvals, evidence and the tested bytecode hashes). Commit `config/deployments/hsk-mainnet.json`, push.
+4. Hosting: `HOSTED_ENV=mainnet pnpm provision:render --apply` (creates the `-mainnet` pair, registers nova/pixel/ghost
+   owned by `~/.supercuts/hosted/mainnet-owner`), then `HOSTED_ENV=mainnet pnpm hosting:warm`.
+5. Demo: `pnpm e2e:mainnet --no-finality-wait`, later `pnpm e2e:finality`. Repeatable: the 1 USDC.e returns to the buyer.
 
 ## Web: landing and explorer (`web/`, Phase 3)
 

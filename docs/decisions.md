@@ -498,3 +498,29 @@ spending them. Shared seller state is retained across the cutover.
 The [deployment evidence](evidence/poseidon-testnet-deploy-2026-11-27.json) records the six
 contract creations and three hosted seller registrations.
 
+
+## M1 scenario, deferred finality and the mainnet hosting pair (D-43), 2026-11-27
+
+Owner direction: rehearse mainnet with the four testnet runs (HSP rail, EIP-3009 + crash, M1 twice), skip the
+finality wait during the runs and check finality later, and demo mainnet as "1 USDC.e funded for a 1 USDC.e negotiated
+deal". Mainnet wallet funding is out of scope for this step.
+- **M1 (supersedes the D-41 proposal):** `pnpm e2e:m1` (hsp-testnet, eip3009 rail) and `pnpm e2e:mainnet` (hsk-mainnet)
+  run `scripts/e2e-m1.ts`: one persistent buyer home pre-funds 1, offers 0.8 for pixel's new `sticker` service (list price
+  1.0), pixel counters 1.0, the buyer accepts and settles shielded, and the owner withdraws the 1.0 note back to the
+  buyer. The 0.3 public deal is dropped: the demo is 1 for 1. Pass requires the buyer to end with what it started with.
+  The leak check is not run (the deal equals a fixed piece, D-41 trade-off).
+- **Mainnet buyer:** wallet `0xF32f74802D056e3a723370AeD7F24BE391959588` (created 2026-11-27, unfunded, `mainnetOnly` in
+  `config/funding.json`). A new mainnet M1 home adopts this key, so the funded address is the agent (no HSK needed, D-26).
+- **Deferred finality:** `--no-finality-wait` keeps the auditor home and disclosure packages in
+  `~/.supercuts/e2e-pending/<run>/`; `pnpm e2e:finality` verifies them once at a finalized block, records the
+  finalized checks in the run's evidence and recomputes `pass`. It is idempotent (finalized runs are skipped; exit 2 while
+  any run still waits). The mainnet deploy guard still requires the finalized checks, so deferral changes timing only.
+- **Mainnet hosting:** a second Render pair `supercuts-seoul-{relayer,sellers}-mainnet` (`HOSTED_ENV=mainnet pnpm
+  provision:render --apply`, after the deploy and with `provisionHosting: true`). It shares the Supabase project and the
+  service roles (new role passwords would break the testnet pair) and keeps its rows apart with
+  `STORE_AGENT_PREFIX=hsk-mainnet:`. The pool-leaf cache is keyed by pool address, which differs per chain.
+- **USDC.e on 177 is EIP-3009 capable:** FiatToken proxy (implementation `0x82f67Bdea6CbCC6BD34526073300e619225b22DE`),
+  name "Bridged USDC", version "2"; the on-chain `DOMAIN_SEPARATOR` equals the domain our signer reads from chain.
+  `pnpm mainnet:preflight` re-checks this live, plus gas price, balances, evidence and approvals.
+- **Still open:** the four runs' finality rechecks, owner funding (deployer 6 HSK, relayer 4 HSK, buyer 1 USDC.e),
+  `config/approvals.json`, the deploy, the mainnet pair, and M1 on mainnet.
