@@ -8,10 +8,31 @@ import { EXPLORER_NETWORKS, type Deployment, type ExplorerNetwork } from "@/lib/
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { numberWords } from "@/lib/words";
 import { HighlightedText } from "@/components/ui/highlighted-text";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Ledger } from "./ledger";
 
 /** "One note" / "nine notes": a count in words with its noun agreeing; `capital` for the start of a sentence. */
 const words = (n: number, one: string, many: string, capital = true) => `${numberWords(n, capital)} ${n === 1 ? one : many}`;
+
+/** A network switch shows the skeleton for at least this long, so the change reads as a reload rather than a flicker. */
+const SWITCH_SKELETON_MS = 1_000;
+/** When the last network switch started. Module scope, so the remounted page (keyed by network) keeps the skeleton up. */
+let switchStartedAt = 0;
+
+/** Placeholders for the sentence, its sub-line and the ledger, shaped like them so nothing jumps when data arrives. */
+function SwitchSkeleton({ part }: { part: "sentence" | "ledger" }) {
+  return part === "sentence" ? (
+    <div className="grid gap-3" data-testid="switch-skeleton">
+      <Skeleton className="h-12 w-full max-w-3xl" />
+      <Skeleton className="h-5 w-96 max-w-full" />
+    </div>
+  ) : (
+    <div className="grid gap-4">
+      <Skeleton className="h-11 w-96 max-w-full" />
+      <Skeleton className="h-124 w-full" />
+    </div>
+  );
+}
 
 /** Mainnet and the real testnet deployment, one at a time (D-37); the mock-USDC smoke run is not listed. */
 export function ExplorerContent({ network, deployment: d, initialData }: { network: ExplorerNetwork; deployment: Deployment | null; initialData: SerializedActivity | null }) {
@@ -24,6 +45,14 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   const s = data?.summary;
+  // the skeleton covers the route change (`switching`) and then holds until SWITCH_SKELETON_MS after the click
+  const [holding, setHolding] = useState(() => Date.now() - switchStartedAt < SWITCH_SKELETON_MS);
+  useEffect(() => {
+    if (!holding) return;
+    const t = setTimeout(() => setHolding(false), Math.max(0, SWITCH_SKELETON_MS - (Date.now() - switchStartedAt)));
+    return () => clearTimeout(t);
+  }, [holding]);
+  const loading = switching || holding;
 
   async function refresh() {
     if (inFlight.current) return;
@@ -49,28 +78,35 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
   }
 
   return (
-    <div className="wrap grid gap-10 pt-16 pb-8 transition-opacity duration-200 ease-out aria-busy:opacity-60 lg:pt-20" aria-busy={switching}>
+    <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20" aria-busy={loading}>
       <header className="grid gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-micro tracking-wider text-blue">Pool explorer</p>
           <SegmentedTabs
             ariaLabel="Network"
             layoutId="explorer-network"
+            variant="panel"
             value={network.key}
             items={EXPLORER_NETWORKS.map((n) => ({
               value: n.key,
               label: (
                 <>
-                  {n.label} <span className="text-ink-faint">· chain {n.chainId}</span>
+                  {n.label}
+                  {/* ink-soft on the pale active panel keeps 4.5:1; ink-faint on white elsewhere */}
+                  <span className={n.key === network.key ? "text-ink-soft" : "text-ink-faint"}>· chain {n.chainId}</span>
                 </>
               ),
             }))}
             onValueChange={(key) => {
+              if (key !== network.key) switchStartedAt = Date.now();
               if (key !== network.key) startSwitch(() => router.push(`/explorer?network=${key}`, { scroll: false }));
             }}
           />
         </div>
 
+        {loading ? (
+          <SwitchSkeleton part="sentence" />
+        ) : (
         <h1 className="max-w-4xl text-3xl leading-snug font-medium tracking-tight text-balance md:text-statement" data-testid="explorer-sentence">
           {s ? (
             <>
@@ -93,6 +129,7 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
             </>
           )}
         </h1>
+        )}
 
         {data?.fixture ? (
           <p className="inline-flex w-fit items-center gap-2 border border-line bg-surface px-4 py-2 text-sm text-ink" data-testid="fixture-notice">
@@ -102,7 +139,9 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
         ) : null}
       </header>
 
-      {!d ? (
+      {loading ? (
+        <SwitchSkeleton part="ledger" />
+      ) : !d ? (
         <div className="grid max-w-2xl gap-3 border-l-2 border-blue bg-surface px-5 py-4 text-sm leading-6 text-ink" data-testid="network-not-deployed">
           <p>
             {`The contracts are not on ${network.label.toLowerCase()} (chain ${network.chainId}) yet. They deploy once the testnet runs pass their checks, and this view then reads the pool live.`}
