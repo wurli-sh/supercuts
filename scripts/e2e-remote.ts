@@ -45,7 +45,8 @@ if (rail && rail !== "hsp" && rail !== "eip3009") throw new Error("--rail must b
 const realTokens = name !== "hsk-testnet";
 const label = rail ? `${name}-${rail}` : name;
 const withCrash = flag("--with-crash") || !realTokens;
-const finalityWaitMin = flag("--no-finality-wait") ? 0 : Number(process.env.E2E_FINALITY_MIN ?? 45);
+// HSK testnet's finalized head lagged ~70 min on 2026-11-27 (safe ~5 min): 45 min was too short. Override with E2E_FINALITY_MIN.
+const finalityWaitMin = flag("--no-finality-wait") ? 0 : Number(process.env.E2E_FINALITY_MIN ?? 120);
 const budgetsEnforced = rail === "eip3009" || name !== "hsp-testnet" || process.env.E2E_ENFORCE_BUDGETS === "1"; // D-28: HSK networks; hsp-testnet is HSK too but HSP latency (U-9) is unknown
 
 // scenario amounts (D-22 guard: deal and change amounts must not be fixed amounts, or the leak check proves nothing)
