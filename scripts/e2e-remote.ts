@@ -140,6 +140,15 @@ try {
   check("find_agents lists the hosted sellers", [H.nova, H.pixel, H.ghost].every((h) => found.agents.some((a) => a.handle === h)), found.agents.map((a) => a.handle));
   for (const k of ["nova", "pixel", "ghost"] as const) sellerWallets[k] = (await A.call<{ wallet: Address }>("get_passport", { who: H[k] })).wallet;
 
+  // 0. The hosted seller persists across runs: a previous run's later deals (e.g. the fallback deal) leave received notes on
+  //    the seller service. Sweep them to the funder first, so step 2's withdraw sees only this run's deal note.
+  if (realTokens) {
+    const h = H[S.deal1.seller as "pixel"];
+    const sweep = await cli.sellerWithdraw(ownerHome, { handle: h, seller: sellerUrl(h), to: r.funder.address, minPiece: S.minPiece });
+    evidence.preRunSweep = sweep;
+    console.error(`INFO  swept ${(sweep.rounds as unknown[]).length} leftover withdraw round(s) from earlier runs`);
+  }
+
   // 1. pre-fund (HSP on hsp-testnet, EIP-3009 through the relayer elsewhere)
   const fundStart = await r.pub.getBlockNumber();
   const pre = await time("deposit", () => A.call<{ claimTx: Hex; fundingTx: Hex; rail: string; flowId?: string; vault: Address }>("prefund", { amount: S.prefund }));
@@ -155,7 +164,7 @@ try {
   const payout = realTokens ? r.funder.address : privateKeyToAccount(generatePrivateKey()).address;
   const ctr = new Contracts(r.pub, r.d);
   const payoutBefore = await ctr.balanceOf(payout);
-  // The hosted owner home persists across runs: sub-minPiece remainders of earlier runs stay private there. Count only ours.
+  // Sub-minPiece remainders of earlier runs stay private in the owner home (step 0 cannot withdraw them). Count only ours.
   const privateBefore = await (async () => {
     const o = await openAgent(ownerHome);
     try {
