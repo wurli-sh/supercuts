@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Supercuts social avatar</title>
+  <desc id="desc">The white Supercuts mark over a bright blue glow fading into near-black edges.</desc>
+  <defs>
+    <!-- The hero primary button: bg-blue with the .gloss overlay from globals.css. -->
+    <linearGradient id="button-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="blue-vignette" cx="48%" cy="53%" r="65%">
+      <stop offset="0" stop-color="#090b0e" stop-opacity="0"/>
+      <stop offset="0.34" stop-color="#090b0e" stop-opacity="0"/>
+      <stop offset="0.65" stop-color="#090b0e" stop-opacity="0.50"/>
+      <stop offset="0.90" stop-color="#090b0e" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#090b0e" stop-opacity="0.98"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#175cd4"/>
+  <rect width="1024" height="1024" fill="url(#button-gloss)"/>
+  <rect width="1024" height="1024" fill="url(#blue-vignette)"/>
+  <g transform="translate(194.28 343) scale(1.69)" fill="#ffffff">
+    <path d="M243.6 94.1 174.7 162.1 244.3 0 214.9 0 0 179.6 0 199.9 102.2 199.9 184.8 79.4 138.2 200 161.2 200 376 116.4 376 94.1Z"/>
+  </g>
+</svg>
