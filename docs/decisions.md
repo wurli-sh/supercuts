@@ -375,6 +375,11 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   third in a row from this IP. Not retried.
 - **2026-11-26 13:41 UTC:** owner asked to recheck; one `--confirmed` run (egress checked: `192.9.173.215`): **HTTP 403**,
   fourth in a row. Not retried. HSP has still not activated the IP.
+- **2026-11-27 08:05 UTC:** organizers told the owner access is granted. Home IP had changed to `49.244.50.122` (outside
+  `113.199.232.0/22`), so SSH to the proxy timed out; added `49.244.50.122/32` to `supercuts-hsp-proxy-sl` port 22 (kept the
+  old range). One `hsp:access --confirmed` (egress checked: `192.9.173.215`): **HTTP 200**, 8 tools (`create_order`,
+  `estimate_fee`, `finalize_payment`, `get_chain_config`, `get_order`, `prepare_payment`, `query_payment`, `submit_payment`).
+  Evidence: `docs/evidence/hsp-tools-2026-11-27.json`. QA access works.
 
 ## Developer docs page and llms.txt (D-39), 2026-11-25
 Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
