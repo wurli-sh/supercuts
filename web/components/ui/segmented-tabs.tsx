@@ -94,7 +94,7 @@ export function SegmentedTabs<T extends string>({
                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-ice" />
               </motion.span>
             ) : null}
-            <span className={cn(panel && "relative inline-flex items-center gap-2")}>{item.label}</span>
+            <span className={cn("inline-flex items-center gap-2", panel && "relative")}>{item.label}</span>
             {!panel && active ? <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-0.5", tone === "blue" ? "bg-white" : "bg-blue")} /> : null}
           </button>
         );
