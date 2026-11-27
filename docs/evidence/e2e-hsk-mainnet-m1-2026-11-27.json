@@ -188,5 +188,31 @@
     "deposit": 9744,
     "pre-funded-deal": 19834,
     "seller-withdraw": 7948
+  },
+  "receiptVerification": {
+    "checkedAt": "2026-11-27T14:47:01.923Z",
+    "checks": 17,
+    "finalizedBlock": 30721076,
+    "allFinal": true,
+    "receipts": {
+      "funding": {
+        "txHash": "0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44",
+        "block": 30721031
+      },
+      "claim": {
+        "txHash": "0x447763d18379217ef80a154cffaed2b15b479dc46e7a18857210b3406e0406ec",
+        "block": 30721033
+      },
+      "settlement": {
+        "txHash": "0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc",
+        "block": 30721040
+      },
+      "withdrawal": {
+        "txHash": "0x4781da244c95830cf9bf5658d3b033ff6c7276bc481ffe50cf406a1e01f73cb2",
+        "block": 30721047
+      }
+    },
+    "finalizedBuyerPublicUsdc": "2",
+    "buyerPrivateUsdc": "0"
   }
 }
