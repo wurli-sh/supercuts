@@ -10,7 +10,7 @@ square box), `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px, on w
 
 ## HSK Chain logo
 
-`hsk-chain/` holds the HSK Chain logo, used only to say where Supercuts runs ("Built on"), never to imply endorsement.
+`hsk-chain/` holds the HSK Chain logo. The site no longer shows it (the "Built on" lockup was removed 2026-11-27); never use it to imply endorsement.
 Source: the vector `https://hskchain.net/assets/img/hashkey-chain-logo.CL2V3Kx8.svg` (sha256 `dd788431…f5c97d`), taken
 2026-11-26 from the hskchain.net bundle. The brand kit's own `/static/brand-*-logo*.svg` files only wrap a PNG, so they
 were not used. Changes: a stray 1 px grey rect and the fixed 123 × 46 size were removed.

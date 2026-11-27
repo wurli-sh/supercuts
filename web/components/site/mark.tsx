@@ -18,20 +18,3 @@ export function Wordmark({ className, night = false }: { className?: string; nig
     </span>
   );
 }
-
-/** "Built on" + the HSK Chain lockup (public/brand/hsk-chain). Says where Supercuts runs; not an endorsement. */
-export function BuiltOn({ className, night = false }: { className?: string; night?: boolean }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2.5 font-mono text-micro tracking-wider", night ? "text-night-muted" : "text-ink-faint", className)}>
-      Built on
-      {/* eslint-disable-next-line @next/next/no-img-element -- static vector, no optimisation needed */}
-      <img
-        src={night ? "/brand/hsk-chain/hsk-chain-logo-dark.svg" : "/brand/hsk-chain/hsk-chain-logo.svg"}
-        alt="HSK Chain"
-        width={1221}
-        height={453}
-        className="h-6 w-auto"
-      />
-    </span>
-  );
-}

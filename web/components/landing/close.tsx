@@ -1,6 +1,6 @@
 import { Arrow, ButtonLink, IconCell } from "@/components/ui/button";
 import { CopyCommand } from "@/components/ui/copy-command";
-import { BuiltOn, Mark } from "@/components/site/mark";
+import { Mark } from "@/components/site/mark";
 import { DOCS_URL, SETUP_COMMAND } from "@/lib/site";
 
 /** supermemory's closing statement: centered, two-tone, mono CTAs and the setup command. */
@@ -26,7 +26,6 @@ export function Close() {
       </div>
       <CopyCommand command={SETUP_COMMAND} />
       <div className="grid justify-items-center gap-3 pt-4">
-        <BuiltOn />
         <p className="text-xs text-ink-faint">Built for the HSK Chain Horizon Hackathon, Seoul · Mainnet, unaudited</p>
       </div>
     </section>
