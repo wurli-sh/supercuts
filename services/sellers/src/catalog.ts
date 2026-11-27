@@ -15,6 +15,8 @@ export const CATALOGS: Record<string, CatalogItem[]> = {
   pixel: [
     { id: "logo-pack", name: "Logo pack", description: "Three generated logo variants as SVG text.", deliverable: "svg bundle", price: parseUnits("3.7"), artifact: report("logo-pack") },
     { id: "icon", name: "Icon", description: "One generated icon as SVG text.", deliverable: "svg", price: parseUnits("3"), artifact: report("icon") },
+    // D-43: the 1.0 mainnet demo deal (M1); 1 is a fixed withdraw piece, so the deal recycles back to the buyer
+    { id: "sticker", name: "Sticker", description: "One generated sticker as SVG text.", deliverable: "svg", price: parseUnits("1"), artifact: report("sticker") },
   ],
   ghost: [
     { id: "anything", name: "Anything", description: "An unverified seller used for the refusal demo.", deliverable: "text", price: parseUnits("1"), artifact: report("anything") },

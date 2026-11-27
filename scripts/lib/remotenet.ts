@@ -10,7 +10,7 @@ import { randomBytes } from "node:crypto";
 import { erc20Abi as stdErc20Abi, type Address, type Hex, type LocalAccount } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { initCrypto, parseUnits } from "@supercuts/core";
-import { erc20Abi, loadDeployment, network, publicClient, supercutsPassportAbi, waitFor, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
+import { erc20Abi, loadDeployment, supercutsShieldedPoolAbi, network, publicClient, supercutsPassportAbi, waitFor, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
 import { createProver, installArtifacts } from "@supercuts/prover";
 import { HttpRelayer, notePublicKey, signRequest, type AgentKeys, type Policy } from "@supercuts/coordinator";
 import { serveDir } from "../../sdk/prover/test/fixture-server.ts";
@@ -115,3 +115,15 @@ export async function startRemotenet(o: RemoteOptions): Promise<Remotenet> {
 }
 
 export const usd = (s: string) => parseUnits(s);
+
+/** getContractEvents over the deployment's whole history in RPC-sized chunks. */
+export async function eventsSince(pub: Public, rn: Remotenet, eventName: "DepositClaimed" | "DealTransferred", args?: Record<string, unknown>) {
+  const latest = await pub.getBlockNumber();
+  const out = [];
+  const step = BigInt(rn.net.logChunk);
+  for (let from = BigInt(rn.d.deployedAtOrBeforeBlock ?? 0); from <= latest; from += step) {
+    const to = from + step - 1n > latest ? latest : from + step - 1n;
+    out.push(...(await pub.getContractEvents({ address: rn.d.pool, abi: supercutsShieldedPoolAbi, eventName, args: args as never, fromBlock: from, toBlock: to })));
+  }
+  return out;
+}

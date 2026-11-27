@@ -4,7 +4,9 @@
 // (the reorg rehearsal). Real-token networks use small amounts (pre-fund 5 -> shielded deal 3.7 -> withdraw 1,1,1 with
 // 0.7 private) and send withdraw payouts back to the funder.
 //
-//   node scripts/e2e.ts <network> [--rail hsp|eip3009] [--with-crash] [--no-finality-wait]
+//   node scripts/e2e.ts <network> [--rail hsp|eip3009] [--with-crash] [--no-finality-wait] [--scenario m1]
+//   (--no-finality-wait keeps the auditor home and packages; `pnpm e2e:finality` records the finalized checks later)
+//   (--scenario m1 is the small recycling mainnet scenario in scripts/e2e-m1.ts; it is the only one allowed on hsk-mainnet)
 //   (--rail eip3009 on hsp-testnet rehearses the mainnet deposit path on the hosted deployment, without HSP)
 //
 // Runs against the hosted Render services (`pnpm provision:render --apply`): RELAYER_URL / SELLERS_URL default to the
@@ -28,11 +30,12 @@ import { Contracts, supercutsShieldedPoolAbi, erc20Abi, type Public } from "@sup
 import { connect, runDeal, verifyPackage, type ToolClient } from "../agents/src/index.ts";
 import * as cli from "../packaging/supercuts-cli/src/commands.ts";
 import { BUYER_POLICY, newKeys, U } from "./lib/localnet.ts";
-import { startRemotenet, type RemoteNetwork, type Remotenet } from "./lib/remotenet.ts";
+import { eventsSince, startRemotenet, type RemoteNetwork, type Remotenet } from "./lib/remotenet.ts";
 import { loadSecrets, roleUrl } from "./lib/hosted-secrets.ts";
 import { homedir } from "node:os";
 import { checkLeaks, selfTest, type TxRecord } from "./lib/leak-check.ts";
 import { egressIpv4, openTunnel, type Tunnel } from "./lib/hsp-tunnel.ts";
+import { pendingDir, savePending } from "./lib/deferred-finality.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const name = process.argv[2] as RemoteNetwork;
@@ -40,6 +43,10 @@ const argv = process.argv.slice(3);
 const flag = (f: string) => argv.includes(f);
 const opt = (f: string) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : undefined);
 if (!["hsk-testnet", "hsp-testnet", "hsk-mainnet"].includes(name)) throw new Error(`unknown remote network ${name}`);
+if (opt("--scenario") === "m1") { await import("./e2e-m1.ts"); await new Promise(() => {}); } // e2e-m1 exits itself
+if (opt("--scenario")) throw new Error("--scenario must be m1");
+// D-41: the full scenario needs ~13 USDC and locks sub-1 notes; mainnet runs only the recycling M1 scenario.
+if (name === "hsk-mainnet") throw new Error("hsk-mainnet runs only --scenario m1 (D-41)");
 const rail = opt("--rail") as "hsp" | "eip3009" | undefined;
 if (rail && rail !== "hsp" && rail !== "eip3009") throw new Error("--rail must be hsp or eip3009");
 const realTokens = name !== "hsk-testnet";
@@ -83,21 +90,10 @@ async function hspPreflight() {
   if (ip !== last.egressIpv4) throw new Error(`HSP egress IP is ${ip || "unknown"}, but hsp:access succeeded from ${last.egressIpv4}; not calling HSP`);
 }
 
-/** getContractEvents over the deployment's whole history in RPC-sized chunks. */
-async function eventsSince(pub: Public, rn: Remotenet, eventName: "DepositClaimed" | "DealTransferred", args?: Record<string, unknown>) {
-  const latest = await pub.getBlockNumber();
-  const out = [];
-  const step = BigInt(rn.net.logChunk);
-  for (let from = BigInt(rn.d.deployedAtOrBeforeBlock ?? 0); from <= latest; from += step) {
-    const to = from + step - 1n > latest ? latest : from + step - 1n;
-    out.push(...(await pub.getContractEvents({ address: rn.d.pool, abi: supercutsShieldedPoolAbi, eventName, args: args as never, fromBlock: from, toBlock: to })));
-  }
-  return out;
-}
-
 let rn: Remotenet | undefined;
 const clients: ToolClient[] = [];
 const homes = mkdtempSync(join(tmpdir(), `sc-e2e-${name}-homes-`));
+let deferred: { id: string; auditorHome: string; packages: { label: string; dealId: string; pkg: unknown }[] } | undefined;
 try {
   rn = await time("boot", () => startRemotenet({ network: name, rail }));
   if (rn.net.fundingRail === "hsp") await hspPreflight();
@@ -231,7 +227,9 @@ try {
   }
 
   // 6. disclosures: verified now at the latest block, then again once the deal's block is finalized
-  const auditorHome = join(homes, "auditor");
+  // without the finality wait the auditor home outlives the run, so `pnpm e2e:finality` can verify the packages later
+  const deferId = `${label}-${new Date().toISOString().slice(0, 10)}-${r.runId}`;
+  const auditorHome = finalityWaitMin > 0 ? join(homes, "auditor") : join(pendingDir(deferId), "auditor");
   const aud = await cli.init(auditorHome, { ...base, role: "auditor" });
   const D = await connect("auditor", auditorHome, env); clients.push(D);
   check("auditor MCP exposes only verify_disclosure", (await D.tools()).join() === "verify_disclosure");
@@ -250,7 +248,10 @@ try {
       check(`auditor verified the ${label} disclosure at a finalized block`, v.ok === true && v.checks.finalized === true, v);
       evidence[`disclosure-${label}`] = v;
     }
-  } else evidence.finality = "skipped (--no-finality-wait)";
+  } else {
+    deferred = { id: deferId, auditorHome, packages: pkgs.map(([l, pkg], i) => ({ label: l, dealId: [deal1.dealId, deal3.dealId][i], pkg })) };
+    evidence.finality = { status: "pending", deferred: deferId, recheck: "pnpm e2e:finality" };
+  }
 
   // 7. final assertions
   const [accounted, held] = await Promise.all([ctr.accountedBalance(), ctr.balanceOf(r.d.pool)]);
@@ -296,7 +297,7 @@ try {
 
   // database separation (D-25) on the hosted Supabase database, as each service role
   const sec = loadSecrets("testnet");
-  if (sec.supabase && name !== "hsk-mainnet") {
+  if (sec.supabase) {
     const relRole = await openPg(roleUrl(sec.supabase, "supercuts_relayer"));
     const selRole = await openPg(roleUrl(sec.supabase, "supercuts_sellers"));
     const cnt = async (db: Awaited<ReturnType<typeof openPg>>, q: string) => Number((await db.query<{ n: number }>(q))[0].n);
@@ -337,5 +338,6 @@ const stem = resolve(root, `docs/evidence/e2e-${label}-${date.slice(0, 10)}`);
 const outFile = existsSync(`${stem}.json`) ? `${stem}-${date.slice(11, 23).replace(/[^\d]/g, "")}.json` : `${stem}.json`;
 mkdirSync(resolve(root, "docs/evidence"), { recursive: true });
 writeFileSync(outFile, JSON.stringify(str({ ...evidence, pass, checks, timings }), null, 2) + "\n", { flag: "wx" });
+if (deferred) savePending({ ...deferred, evidenceFile: outFile, network: name, status: "pending", createdAt: date });
 console.log(JSON.stringify({ ok: pass, network: name, passed: checks.filter((c) => c.pass).length, failed: checks.filter((c) => !c.pass).map((c) => c.check), timings, evidence: outFile }, null, 2));
 process.exit(pass ? 0 : 1);
