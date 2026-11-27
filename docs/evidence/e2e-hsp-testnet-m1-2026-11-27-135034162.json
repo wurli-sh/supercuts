@@ -89,7 +89,11 @@
   "finality": {
     "status": "pending",
     "deferred": "hsp-testnet-m1-2026-11-27-c8daa0",
-    "recheck": "pnpm e2e:finality"
+    "recheck": "pnpm e2e:finality",
+    "checkedAt": "2026-11-27T14:11:55.878Z",
+    "waitingFor": [
+      "shielded"
+    ]
   },
   "relayerGas": {
     "before": "0.076752531956427228",

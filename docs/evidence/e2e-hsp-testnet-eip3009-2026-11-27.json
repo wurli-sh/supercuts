@@ -177,7 +177,12 @@
   "finality": {
     "status": "pending",
     "deferred": "hsp-testnet-eip3009-2026-11-27-923209",
-    "recheck": "pnpm e2e:finality"
+    "recheck": "pnpm e2e:finality",
+    "checkedAt": "2026-11-27T14:11:46.217Z",
+    "waitingFor": [
+      "shielded",
+      "public"
+    ]
   },
   "leakCheck": {
     "scope": [

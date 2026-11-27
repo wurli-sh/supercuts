@@ -2,7 +2,7 @@
   "mainnetDeploy": true,
   "publishProvingKeyRelease": false,
   "provisionHosting": true,
-  "deployLanding": false,
+  "deployLanding": true,
   "maxMainnetSpendUsdc": 1,
   "maxMainnetGasHsk": 8,
   "testnetRehearsalsWithPendingFinality": [

@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-27T14:19:59.105Z",
+  "repo": "wurli-sh/supercuts-seoul",
+  "render": {
+    "ok": true,
+    "visibleServices": 20
+  },
+  "services": [
+    {
+      "key": "relayer",
+      "name": "supercuts-seoul-relayer-mainnet",
+      "id": "srv-dc4p17t6e07s7384a7jg",
+      "url": "https://supercuts-seoul-relayer-mainnet.onrender.com",
+      "repo": "https://github.com/wurli-sh/supercuts-seoul",
+      "suspended": "not_suspended",
+      "health": {
+        "ok": true,
+        "status": 200,
+        "ms": 857
+      }
+    },
+    {
+      "key": "sellers",
+      "name": "supercuts-seoul-sellers-mainnet",
+      "id": "srv-dc4p18u1egvs739a63pg",
+      "url": "https://supercuts-seoul-sellers-mainnet.onrender.com",
+      "repo": "https://github.com/wurli-sh/supercuts-seoul",
+      "suspended": "not_suspended",
+      "health": {
+        "ok": true,
+        "status": 200,
+        "ms": 817
+      }
+    }
+  ],
+  "lookalikes": [
+    {
+      "name": "supercuts-sellers-testnet",
+      "repo": "https://github.com/wurli-sh/supercuts-walrus"
+    },
+    {
+      "name": "supercuts-x402-facilitator-testnet",
+      "repo": "https://github.com/wurli-sh/supercuts-walrus"
+    }
+  ],
+  "supabase": {
+    "ok": true,
+    "projectCount": 1,
+    "supercutsProjects": [
+      {
+        "name": "supercuts-seoul",
+        "status": "ACTIVE_HEALTHY",
+        "region": "ap-southeast-2"
+      }
+    ]
+  },
+  "resourcesChanged": false
+}

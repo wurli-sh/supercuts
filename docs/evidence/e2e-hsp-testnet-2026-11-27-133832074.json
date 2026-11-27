@@ -211,7 +211,7 @@
     "status": "pending",
     "deferred": "hsp-testnet-2026-11-27-7343ec",
     "recheck": "pnpm e2e:finality",
-    "checkedAt": "2026-11-27T13:39:04.488Z",
+    "checkedAt": "2026-11-27T14:11:40.341Z",
     "waitingFor": [
       "shielded",
       "public"
