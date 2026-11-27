@@ -45,8 +45,9 @@ const gates = {
       }
       return { ok: true };
     }],
-    ["e2e:hsk-testnet evidence committed", () => ({ ok: exists("docs/evidence", /^e2e-hsk-testnet-/), detail: "needs deployed services (H-4) and funded wallets" })],
-    ["e2e:testnet (real HSP) evidence committed", () => ({ ok: exists("docs/evidence", /^e2e-hsp-testnet-/), detail: "needs H-1 allowlisting and H-3 funding" })],
+    // D-40: the mock-token e2e:hsk-testnet run is replaced by the eip3009 rail with crash recovery on hsp-testnet (real USDC).
+    ["e2e:testnet --rail eip3009 --with-crash evidence committed", () => ({ ok: exists("docs/evidence", /^e2e-hsp-testnet-eip3009-/), detail: "run HSP_PROXY_SSH=... pnpm e2e:testnet --rail eip3009 --with-crash" })],
+    ["e2e:testnet (real HSP) evidence committed", () => ({ ok: exists("docs/evidence", /^e2e-hsp-testnet-\d/), detail: "needs H-1 allowlisting and H-3 funding" })],
     ["e2e:mainnet evidence committed", () => ({ ok: exists("docs/evidence", /^e2e-hsk-mainnet-/), detail: "needs hsk-mainnet deployment (G1) and H-3" })],
     ["Render services healthy, URLs in docs/runbook.md", () => ({ ok: existsSync(resolve(root, "docs/runbook.md")) && /onrender\.com/.test(readFileSync(resolve(root, "docs/runbook.md"), "utf8")) && exists("docs/evidence", /^hosting-health-/), detail: "needs H-4 tokens and provisioning" })],
     ...["docs/privacy-model.md", "docs/security.md", "docs/hsp-integration.md", "docs/runbook.md"].map((f) => [`${f} written`, () => file(f)]),

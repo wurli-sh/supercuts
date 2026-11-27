@@ -407,3 +407,15 @@ Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI
   URL for absolute links whenever `NEXT_PUBLIC_SITE_URL` is not https.
 - **Tests:** web e2e adds docs checks (sections, figures, every buyer tool documented, reduced motion, axe, no
   horizontal scroll at 375/768/1440) and an `llms.txt` content-type and sections check. 34/34 locally.
+
+## Drop the mock-token e2e:hsk-testnet run (D-40), 2026-11-27
+Owner decision. D-19 required `e2e:hsk-testnet` (HSK testnet 133, mock EIP-3009 token) before mainnet because, at the time,
+HSP was blocked and `hsp-testnet` was going to be Ethereum Sepolia: the mock run was the only way to prove the HSK chain and
+the `eip3009` rail. Both reasons are gone: `hsp-testnet` is chain 133 with real USDC (Q4), and HSP access works (2026-11-27).
+- **Replacement:** `e2e:testnet --rail eip3009 --with-crash` on the hosted `hsp-testnet` deployment: mainnet's direct
+  `/relay/eip3009` funding path, D-28 budgets (enforced when the rail is `eip3009`) and the crash-recovery rehearsal, with
+  real USDC. Evidence `docs/evidence/e2e-hsp-testnet-eip3009-<date>.json`; G2 checks it.
+- **Why not keep both:** `e2e:hsk-testnet` needs the hosted relayer/sellers pointed at the mock-token deployment, but they
+  serve `hsp-testnet`. Its only unique coverage (free crash rehearsal) costs ~10 testnet USDC on real tokens instead.
+- The G2 real-HSP check now matches `e2e-hsp-testnet-<date>` only, so the eip3009 evidence cannot satisfy it.
+
