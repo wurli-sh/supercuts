@@ -30,7 +30,7 @@ export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
       q: "Is this live on mainnet?",
       a: deployment?.mainnet
         ? "The contracts are deployed on HashKey Chain mainnet. The addresses on this page link to them on Blockscout."
-        : "Not yet. The contracts and services run on HashKey Chain testnet (chain 133). This page will say so when the mainnet deployment passes its checks.",
+        : "Not yet. Today the contracts and services run on HashKey Chain testnet (chain 133). Mainnet (chain 177) is next, once the testnet runs pass their checks. The explorer already has a mainnet view that fills in when it lands.",
     },
     ...FAQ_REST,
   ];
@@ -42,7 +42,11 @@ export function VerifyBand({ deployment }: { deployment: Deployment | null }) {
             Check it yourself.
           </Statement>
           <p className="max-w-xl text-sm leading-6 text-night-muted" data-testid="verify-network">
-            {deployment ? `Contracts on ${network}.${deployment.mainnet ? "" : " Mainnet addresses replace these once deployed."}` : "Contracts are not deployed yet."}
+            {deployment
+              ? deployment.mainnet
+                ? `Contracts on HashKey Chain ${network.toLowerCase()}.`
+                : `Contracts on HashKey Chain ${network.toLowerCase()}. Mainnet (chain 177) addresses replace these once deployed.`
+              : "Contracts are not deployed yet."}
           </p>
           <p className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-night-muted">
             {deployment ? (

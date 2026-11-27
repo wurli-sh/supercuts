@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import type { SerializedActivity } from "@/lib/chain";
-import type { Deployment } from "@/lib/deployments";
+import { EXPLORER_NETWORKS, type Deployment, type ExplorerNetwork } from "@/lib/deployments";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { numberWords } from "@/lib/words";
 import { HighlightedText } from "@/components/ui/highlighted-text";
 import { Ledger } from "./ledger";
@@ -11,8 +13,10 @@ import { Ledger } from "./ledger";
 /** "One note" / "nine notes": a count in words with its noun agreeing; `capital` for the start of a sentence. */
 const words = (n: number, one: string, many: string, capital = true) => `${numberWords(n, capital)} ${n === 1 ? one : many}`;
 
-/** The explorer shows the real testnet deployment only (D-37); the mock-USDC smoke run is not listed. */
-export function ExplorerContent({ deployment: d, initialData }: { deployment: Deployment | null; initialData: SerializedActivity | null }) {
+/** Mainnet and the real testnet deployment, one at a time (D-37); the mock-USDC smoke run is not listed. */
+export function ExplorerContent({ network, deployment: d, initialData }: { network: ExplorerNetwork; deployment: Deployment | null; initialData: SerializedActivity | null }) {
+  const router = useRouter();
+  const [switching, startSwitch] = useTransition();
   const [data, setData] = useState(initialData);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshStatus, setRefreshStatus] = useState("");
@@ -30,7 +34,7 @@ export function ExplorerContent({ deployment: d, initialData }: { deployment: De
     controller.current = request;
     const timeout = setTimeout(() => request.abort(), 30_000);
     try {
-      const response = await fetch("/api/pool-activity", { cache: "no-store", signal: request.signal });
+      const response = await fetch(`/api/pool-activity?net=${encodeURIComponent(network.name)}`, { cache: "no-store", signal: request.signal });
       if (!response.ok) throw new Error("Activity unavailable");
       const next: SerializedActivity = await response.json();
       setData(next);
@@ -45,16 +49,26 @@ export function ExplorerContent({ deployment: d, initialData }: { deployment: De
   }
 
   return (
-    <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20">
+    <div className="wrap grid gap-10 pt-16 pb-8 transition-opacity duration-200 ease-out aria-busy:opacity-60 lg:pt-20" aria-busy={switching}>
       <header className="grid gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-micro tracking-wider text-blue">Pool explorer</p>
-          {d ? (
-            <p className="flex items-center gap-2 font-mono text-micro tracking-wider text-ink-soft">
-              <span className="size-1.5 bg-blue" aria-hidden />
-              {d.label}
-            </p>
-          ) : null}
+          <SegmentedTabs
+            ariaLabel="Network"
+            layoutId="explorer-network"
+            value={network.key}
+            items={EXPLORER_NETWORKS.map((n) => ({
+              value: n.key,
+              label: (
+                <>
+                  {n.label} <span className="text-ink-faint">· chain {n.chainId}</span>
+                </>
+              ),
+            }))}
+            onValueChange={(key) => {
+              if (key !== network.key) startSwitch(() => router.push(`/explorer?network=${key}`, { scroll: false }));
+            }}
+          />
         </div>
 
         <h1 className="max-w-4xl text-3xl leading-snug font-medium tracking-tight text-balance md:text-statement" data-testid="explorer-sentence">
@@ -71,8 +85,12 @@ export function ExplorerContent({ deployment: d, initialData }: { deployment: De
                 {words(s.counts.publicSettlements, "settlement is", "settlements are")} public.
               </span>
             </>
-          ) : (
+          ) : d ? (
             "What the pool gives away"
+          ) : (
+            <>
+              Mainnet is next. <span className="text-ink-faint">The pool is live on testnet.</span>
+            </>
           )}
         </h1>
 
@@ -85,7 +103,16 @@ export function ExplorerContent({ deployment: d, initialData }: { deployment: De
       </header>
 
       {!d ? (
-        <p className="border-l-2 border-ink bg-surface px-5 py-4 text-sm text-ink">No deployment is configured yet.</p>
+        <div className="grid max-w-2xl gap-3 border-l-2 border-blue bg-surface px-5 py-4 text-sm leading-6 text-ink" data-testid="network-not-deployed">
+          <p>
+            {`The contracts are not on ${network.label.toLowerCase()} (chain ${network.chainId}) yet. They deploy once the testnet runs pass their checks, and this view then reads the pool live.`}
+          </p>
+          {network.key !== "testnet" ? (
+            <button type="button" onClick={() => startSwitch(() => router.push("/explorer?network=testnet", { scroll: false }))} className="w-fit cursor-pointer font-medium text-blue underline decoration-blue/30 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-blue">
+              Watch the testnet pool
+            </button>
+          ) : null}
+        </div>
       ) : !data ? (
         <p className="border-l-2 border-ink bg-surface px-5 py-4 text-sm text-ink" data-testid="chain-error">
           {`Chain unreachable. The ${d.label} RPC did not answer, so nothing is shown rather than old or made-up numbers. Try again in a minute.`}

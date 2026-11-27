@@ -14,7 +14,7 @@ const out = resolve(here, "../lib/generated/config.ts");
 /** Networks the public site may show, in order. hsk-testnet is the mock-token smoke deployment, labelled as such. */
 const SHOWN = ["hsk-mainnet", "hsp-testnet", "hsk-testnet", ...(process.env.SC_INCLUDE_LOCAL === "1" ? ["local"] : [])];
 
-const LABELS = { "hsk-mainnet": "HSK mainnet", "hsp-testnet": "Testnet (chain 133)", "hsk-testnet": "Testnet smoke run (mock USDC)", local: "Local anvil" };
+const LABELS = { "hsk-mainnet": "Mainnet (chain 177)", "hsp-testnet": "Testnet (chain 133)", "hsk-testnet": "Testnet smoke run (mock USDC)", local: "Local anvil" };
 
 /** Hosted services shown on the explorer's health strip (docs/runbook.md, Hosted services). */
 const SERVICES = [
@@ -25,6 +25,16 @@ const SERVICES = [
 const networks = JSON.parse(readFileSync(join(repo, "config/networks.json"), "utf8")).networks;
 const deploymentsDir = join(repo, "config/deployments");
 const files = new Set(readdirSync(deploymentsDir).filter((f) => f.endsWith(".json")));
+
+/** Networks the explorer can switch between (D-37: the mock-USDC smoke run is not one), listed even before a deployment exists. */
+const EXPLORER = [
+  { key: "mainnet", name: "hsk-mainnet", label: "Mainnet" },
+  { key: "testnet", name: "hsp-testnet", label: "Testnet" },
+].map((x) => {
+  const n = networks[x.name];
+  if (!n) throw new Error(`config/networks.json has no network ${x.name}`);
+  return { ...x, chainId: Number(n.chainId), deployed: files.has(`${x.name}.json`) };
+});
 
 const deployments = [];
 for (const name of SHOWN) {
@@ -68,9 +78,11 @@ export type Deployment = {
   deployedAt: string | null;
 };
 export type Service = { key: string; label: string; url: string };
+export type ExplorerNetwork = { key: "mainnet" | "testnet"; name: string; label: string; chainId: number; deployed: boolean };
 
 export const DEPLOYMENTS: readonly Deployment[] = ${JSON.stringify(deployments, null, 2)};
 export const SERVICES: readonly Service[] = ${JSON.stringify(SERVICES, null, 2)};
+export const EXPLORER_NETWORKS: readonly ExplorerNetwork[] = ${JSON.stringify(EXPLORER, null, 2)};
 `;
 
 mkdirSync(dirname(out), { recursive: true });

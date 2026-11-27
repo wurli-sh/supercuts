@@ -299,6 +299,16 @@ async function main() {
       ab("find", "role", "button", "click", "--name", "All");
     });
 
+    check("explorer: the network switcher moves between mainnet and testnet", () => {
+      ab("find", "role", "button", "click", "--name", "Mainnet · chain 177");
+      ab("wait", "--fn", "location.search.includes('network=mainnet')");
+      ab("wait", "--fn", "!!document.querySelector('[data-testid=network-not-deployed]') || /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      const mainnet = evalJs("document.querySelector('[data-testid=network-not-deployed]') ? 'not deployed' : 'live'");
+      ab("find", "role", "button", "click", "--name", "Testnet · chain 133");
+      ab("wait", "--fn", "location.search.includes('network=testnet') && /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      return `mainnet ${mainnet}, testnet live`;
+    });
+
     // ---- docs and llms.txt
     pageChecks(base, "/docs", "docs");
     check("docs: sections for quickstart, MCP, CLI and SDK, with all three figures", () => {
