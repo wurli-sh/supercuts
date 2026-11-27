@@ -205,7 +205,7 @@ try {
 
   // privacy leak check on the shielded deal window (funding .. last withdraw)
   const sellerWallet = ln.sellerKeys.get("nova")!.wallet.address;
-  const txs: TxRecord[] = [];
+  const txs: (TxRecord & { receipt: { gasUsed: bigint } })[] = [];
   for (let b = startBlock - 40n; b <= endBlock; b++) {
     const blk = await ln.pub.getBlock({ blockNumber: b < 0n ? 0n : b, includeTransactions: true });
     for (const tx of blk.transactions) {
@@ -222,6 +222,7 @@ try {
   }
   const leakBase = { sellerWallet, buyerWallet: alice.wallet, dealAmount: U("37"), changeAmount: U("13"), relayer: ln.attester.address, pool: ln.d.pool, asset: ln.d.asset };
   check("leak check self-test catches a planted seller address", selfTest(leakBase));
+  evidence.gasUsed = txs.map(({ role, tx, receipt }) => ({ role, tx: tx.hash, gasUsed: Number(receipt.gasUsed) }));
   const roles = txs.map((t) => t.role);
   const findings = checkLeaks({ ...leakBase, txs: txs.filter((t) => t.role !== "funding" || t.receipt.logs.some((l) => l.topics[2]?.toLowerCase().endsWith(pre.vault.slice(2).toLowerCase()))) });
   check("privacy leak check: no price, change or payee in the shielded deal's transactions", findings.length === 0 && roles.includes("funding") && roles.includes("transfer") && roles.filter((r) => r === "withdraw").length === 4, { findings, roles });

@@ -57,7 +57,7 @@ for (const v of [S.dealAmount, S.change]) if (FIXED_AMOUNTS.includes(U(v))) thro
 
 const checks: { check: string; pass: boolean; detail?: unknown }[] = [];
 const timings: Record<string, number> = {};
-const evidence: Record<string, unknown> = { network: name, rail: rail ?? "default", date: new Date().toISOString(), scenario: S, confirmationsLogged: [] as unknown[], txs: {} as Record<string, unknown> };
+const evidence: Record<string, unknown> = { network: name, date: new Date().toISOString(), withCrash, scenario: S, confirmationsLogged: [] as unknown[], txs: {} as Record<string, unknown> };
 const check = (c: string, pass: boolean, detail?: unknown) => { checks.push({ check: c, pass, detail: pass ? undefined : detail }); console.error(`${pass ? "PASS" : "FAIL"}  ${c}${pass ? "" : ` ${JSON.stringify(str(detail))?.slice(0, 300)}`}`); };
 const time = async <T>(k: string, fn: () => Promise<T>) => { const t0 = Date.now(); try { return await fn(); } finally { timings[k] = Date.now() - t0; } };
 const str = (v: unknown) => JSON.parse(JSON.stringify(v ?? null, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
@@ -102,6 +102,7 @@ try {
   rn = await time("boot", () => startRemotenet({ network: name, rail }));
   if (rn.net.fundingRail === "hsp") await hspPreflight();
   const r = rn;
+  evidence.rail = r.net.fundingRail;
   evidence.deployment = { pool: r.d.pool, passport: r.d.passport, asset: r.d.asset, relayer: r.d.relayer, chainId: r.net.chainId };
   evidence.endpoints = { relayer: r.relayerUrl, sellers: r.sellersUrl, hsp: r.hspUrl ?? null };
   const relayer = new HttpRelayer(r.relayerUrl);
@@ -331,8 +332,10 @@ try {
 }
 
 const pass = checks.length > 0 && checks.every((c) => c.pass);
-const outFile = resolve(root, `docs/evidence/e2e-${label}-${new Date().toISOString().slice(0, 10)}.json`);
+const date = new Date().toISOString();
+const stem = resolve(root, `docs/evidence/e2e-${label}-${date.slice(0, 10)}`);
+const outFile = existsSync(`${stem}.json`) ? `${stem}-${date.slice(11, 23).replace(/[^\d]/g, "")}.json` : `${stem}.json`;
 mkdirSync(resolve(root, "docs/evidence"), { recursive: true });
-writeFileSync(outFile, JSON.stringify(str({ ...evidence, pass, checks, timings }), null, 2) + "\n");
+writeFileSync(outFile, JSON.stringify(str({ ...evidence, pass, checks, timings }), null, 2) + "\n", { flag: "wx" });
 console.log(JSON.stringify({ ok: pass, network: name, passed: checks.filter((c) => c.pass).length, failed: checks.filter((c) => !c.pass).map((c) => c.check), timings, evidence: outFile }, null, 2));
 process.exit(pass ? 0 : 1);

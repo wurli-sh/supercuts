@@ -71,10 +71,18 @@ if (relayer) check("relayer is passport attester", await c.readContract({ addres
 check("passport admin is the deployer", getAddress(await c.readContract({ address: d.passport, abi: passAbi, functionName: "admin" }) as Address) === getAddress(d.deployer));
 // the deployed Poseidon(2) must equal circomlibjs on the known-answer vectors
 const kat = JSON.parse(readFileSync(resolve(root, "sdk/core/test/fixtures/poseidon.json"), "utf8"));
-const poseidonAbi = [{ type: "function", name: "poseidon", stateMutability: "pure", inputs: [{ type: "uint256[2]" }], outputs: [{ type: "uint256" }] }] as const;
+const poseidonFunction = d.creationCodeHashes?.poseidon ? "hash" : "poseidon";
+if (poseidonFunction === "hash") {
+  const init = readFileSync(resolve(root, "contracts/evm/fixtures/poseidon-t3.creation.hex"), "utf8");
+  // The published constructor copies the runtime from byte 0x26 and patches its leading PUSH20 with its own address.
+  const runtime = init.slice(2 + 2 * 0x26);
+  const expected = `0x${runtime.slice(0, 2)}${d.poseidon.slice(2).toLowerCase()}${runtime.slice(42)}`;
+  check("PoseidonT3 runtime bytecode matches the pinned release", (await c.getCode({ address: d.poseidon }))?.toLowerCase() === expected);
+}
+const poseidonAbi = [{ type: "function", name: poseidonFunction, stateMutability: "pure", inputs: [{ type: "uint256[2]" }], outputs: [{ type: "uint256" }] }] as const;
 let katOk = true;
 for (const v of kat.vectors) {
-  const out = await c.readContract({ address: d.poseidon, abi: poseidonAbi, functionName: "poseidon", args: [[BigInt(v.inputs[0]), BigInt(v.inputs[1])]] });
+  const out = await c.readContract({ address: d.poseidon, abi: poseidonAbi, functionName: poseidonFunction, args: [[BigInt(v.inputs[0]), BigInt(v.inputs[1])]] });
   if (out !== BigInt(v.output)) katOk = false;
 }
 check("poseidon contract matches circomlibjs KAT", katOk);
