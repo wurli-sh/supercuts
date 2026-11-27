@@ -1,0 +1,10 @@
+{
+  "network": "hsk-testnet",
+  "chainId": 133,
+  "date": "2026-11-27",
+  "approvedBy": "owner (chat, 2026-11-27: fund the other testnet wallets from the payer)",
+  "transfers": [
+    { "tx": "0x93d75a72c8b0213a61d0053e31bc526ac082efa82f46be16949794b89f2dcaf4", "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979", "to": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1", "asset": "native", "amount": "0.5", "why": "relayer gas for rehearsal reruns (was ~0.07 HSK)" }
+  ],
+  "balancesAfter": { "relayer": "0.5735", "hspPayer": "0.8034", "deployer": "0.5038 (unchanged, enough)" }
+}
