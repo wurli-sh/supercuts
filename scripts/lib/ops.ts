@@ -45,7 +45,7 @@ export function requireApproval(flag: (typeof FLAGS)[number]): Approvals {
 // ---------- funding (H-2 / H-3) ----------
 export type Requirement = { step: string; wallet: string; network: string; asset: string; min: string; why: string };
 export type FundingConfig = {
-  wallets: Record<string, { address: string | null; keyFile: string; create?: string; testnetOnly?: boolean }>;
+  wallets: Record<string, { address: string | null; keyFile: string; create?: string; testnetOnly?: boolean; mainnetOnly?: boolean }>;
   tokens: Record<string, { network: string; address: Address; symbol: string; decimals: number }>;
   requirements: Requirement[];
 };
@@ -60,6 +60,7 @@ export function validateFunding(f: FundingConfig, nets = loadNetworks()): string
     if (!w) errs.push(`requirement references unknown wallet ${r.wallet}`);
     if (!nets[r.network]) errs.push(`unknown network ${r.network}`);
     if (w?.testnetOnly && nets[r.network]?.chainId === 177) errs.push(`${r.wallet} is testnet-only and must never be funded on mainnet`);
+    if (w?.mainnetOnly && nets[r.network]?.chainId !== 177) errs.push(`${r.wallet} is mainnet-only and must never be used on a testnet`);
     if (r.asset !== "native") {
       const t = f.tokens[r.asset];
       if (!t) errs.push(`unknown token ${r.asset}`);
