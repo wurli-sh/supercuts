@@ -3,7 +3,10 @@
 // settlement reference; it is sealed to the auditor's X25519 key and reveals nothing about other deals.
 import { decodeEventLog, isAddressEqual, keccak256, toHex, type Address, type Hex } from "viem";
 import { agreementFromJson, canonicalJson, dealCommitment, verifyAgreementSignature, type DisclosurePackage } from "@supercuts/core";
-import { Contracts, erc20Abi, supercutsPassportAbi, supercutsShieldedPoolAbi, type Deployment, type Public } from "@supercuts/evm";
+import { Contracts, erc20Abi, eventsInChunks, supercutsPassportAbi, supercutsShieldedPoolAbi, type Deployment, type Public } from "@supercuts/evm";
+
+/** Event-lookup window for the auditor (no network config here): HSK RPCs page at 1,000 (sdk/evm config LOG_CHUNK). */
+const LOOKUP_CHUNK = 1_000;
 import type { Store } from "@supercuts/store";
 import { decryptWithKey, openFromKey, sealToKey, verifyChain, verifyEnvelopeSignature, type Envelope, type Message, type TransportKeys } from "@supercuts/transport";
 import { sigFromJson } from "@supercuts/transport";
@@ -80,7 +83,9 @@ export async function verifyDisclosure(sealed: SealedDisclosure, auditor: Transp
       });
       // the record must be for *this* payment: paymentRef = tx hash (eip3009) or keccak256(payment_request_id) (hsp)
       const ref = s.kind === "hsp" ? (s.paymentRequestId ? keccak256(toHex(s.paymentRequestId)) : null) : s.txHash;
-      const recs = await pub.getContractEvents({ address: deployment.passport, abi: supercutsPassportAbi, eventName: "PublicSettlement", fromBlock: BigInt(deployment.deployedAtOrBeforeBlock) });
+      // The record is written after the payment, so the search starts at the payment's block, paged (RPC range limit).
+      const recs = await eventsInChunks((fromBlock, toBlock) => pub.getContractEvents({ address: deployment.passport, abi: supercutsPassportAbi, eventName: "PublicSettlement", fromBlock, toBlock }),
+        { from: receipt.blockNumber, to: await pub.getBlockNumber(), chunk: LOOKUP_CHUNK });
       checks.publicSettlementRecorded = recs.some((r) => {
         const x = r.args as { paymentRef?: Hex; dealCommitment?: bigint; to?: Address; from?: Address };
         return x.paymentRef === ref && x.dealCommitment === commitment && isAddressEqual(x.to!, a.sellerWallet) && isAddressEqual(x.from!, a.buyerWallet);

@@ -7,7 +7,7 @@ import {
   smallestFixedAtLeast, validateAgreement, verifyAgreementSignature, type Agreement, type PaymentMode,
 } from "@supercuts/core";
 import { buildTransferInput, selectNoteFor, type OwnedNote, type ProofCalldata, type SpendableNote } from "@supercuts/shielded";
-import { erc20Abi, loadTree, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
+import { erc20Abi, eventsInChunks, loadTree, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
 import { resolveToken } from "@supercuts/hsp";
 import {
   A2AClient, envelopeHash, openEnvelopeWithKey, sealEnvelopeWithKey, sigFromJson, sigToJson, ZERO_HASH, assertMessage,
@@ -391,10 +391,10 @@ export class BuyerCoordinator {
   }
 
   private async findTx(event: "DealTransferred", dealNullifierValue: bigint): Promise<Hex> {
-    const logs = await this.ctx.d.pub.getContractEvents({
-      address: this.ctx.d.deployment.pool, abi: supercutsShieldedPoolAbi, eventName: event, args: { dealNullifier: dealNullifierValue },
-      fromBlock: BigInt(this.ctx.d.deployment.deployedAtOrBeforeBlock),
-    });
+    const { pub, deployment, net } = this.ctx.d;
+    const logs = await eventsInChunks((fromBlock, toBlock) => pub.getContractEvents({
+      address: deployment.pool, abi: supercutsShieldedPoolAbi, eventName: event, args: { dealNullifier: dealNullifierValue }, fromBlock, toBlock,
+    }), { from: BigInt(deployment.deployedAtOrBeforeBlock), to: await pub.getBlockNumber(), chunk: net.logChunk, stopOnFirst: true });
     if (!logs.length) throw new Error("transfer consumed but no DealTransferred log found");
     return logs[0].transactionHash;
   }
@@ -445,7 +445,10 @@ export class BuyerCoordinator {
       }
       const used = await this.ctx.d.pub.readContract({ address: this.ctx.d.deployment.asset, abi: erc20Abi, functionName: "authorizationState", args: [this.ctx.wallet, r.authorization.nonce as Hex] });
       if (used) {
-        const logs = await this.ctx.d.pub.getContractEvents({ address: this.ctx.d.deployment.asset, abi: authorizationUsedAbi, eventName: "AuthorizationUsed", args: { authorizer: this.ctx.wallet, nonce: r.authorization.nonce as Hex }, fromBlock: BigInt(this.ctx.d.deployment.deployedAtOrBeforeBlock) });
+        const { pub, deployment, net } = this.ctx.d;
+        const nonce = r.authorization.nonce as Hex; // narrowed here; the closure below would lose it
+        const logs = await eventsInChunks((fromBlock, toBlock) => pub.getContractEvents({ address: deployment.asset, abi: authorizationUsedAbi, eventName: "AuthorizationUsed", args: { authorizer: this.ctx.wallet, nonce }, fromBlock, toBlock }),
+          { from: BigInt(deployment.deployedAtOrBeforeBlock), to: await pub.getBlockNumber(), chunk: net.logChunk, stopOnFirst: true });
         if (!logs.length) throw new Error("authorization used but its transfer was not found");
         txHash = logs[0].transactionHash;
       } else {

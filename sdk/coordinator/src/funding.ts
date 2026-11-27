@@ -3,7 +3,7 @@
 import type { Hex } from "viem";
 import { isFixedAmount, noteCommitment } from "@supercuts/core";
 import { buildDepositInput, NoteWallet, type OwnedNote } from "@supercuts/shielded";
-import { signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
+import { eventsInChunks, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
 import { resolveToken } from "@supercuts/hsp";
 import { authorizationToJson, RelayerError } from "./relayer-api.ts";
 import { sleep, type Ctx } from "./context.ts";
@@ -153,7 +153,8 @@ export async function claimDeposit(ctx: Ctx, commitment: string): Promise<{ txHa
   }
   if (!txHash) {
     // claimed by someone else, or our earlier submit landed before we recorded it: find the claim on chain
-    const logs = await ctx.d.pub.getContractEvents({ address: ctx.d.deployment.pool, abi: supercutsShieldedPoolAbi, eventName: "DepositClaimed", args: { commitment: BigInt(commitment) }, fromBlock: BigInt(ctx.d.deployment.deployedAtOrBeforeBlock) });
+    const logs = await eventsInChunks((fromBlock, toBlock) => ctx.d.pub.getContractEvents({ address: ctx.d.deployment.pool, abi: supercutsShieldedPoolAbi, eventName: "DepositClaimed", args: { commitment: BigInt(commitment) }, fromBlock, toBlock }),
+      { from: BigInt(ctx.d.deployment.deployedAtOrBeforeBlock), to: await ctx.d.pub.getBlockNumber(), chunk: ctx.d.net.logChunk, stopOnFirst: true });
     txHash = (logs[0]?.transactionHash ?? null) as Hex | null;
   }
   await syncTree(ctx.store, ctx.contracts, { chunk: ctx.d.net.logChunk });
