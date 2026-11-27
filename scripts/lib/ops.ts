@@ -11,6 +11,7 @@ const readJson = (p: string) => JSON.parse(readFileSync(resolve(root, p), "utf8"
 export type Approvals = {
   mainnetDeploy: boolean; publishProvingKeyRelease: boolean; provisionHosting: boolean; deployLanding: boolean;
   maxMainnetSpendUsdc: number; maxMainnetGasHsk: number;
+  testnetRehearsalsWithPendingFinality?: string[];
 };
 const FLAGS = ["mainnetDeploy", "publishProvingKeyRelease", "provisionHosting", "deployLanding"] as const;
 const CAPS = ["maxMainnetSpendUsdc", "maxMainnetGasHsk"] as const;
@@ -22,7 +23,11 @@ export function validateApprovals(a: unknown): string[] {
   const errs: string[] = [];
   for (const k of FLAGS) if (typeof o[k] !== "boolean") errs.push(`${k} must be true or false`);
   for (const k of CAPS) if (typeof o[k] !== "number" || !Number.isFinite(o[k]) || (o[k] as number) < 0) errs.push(`${k} must be a number >= 0`);
-  for (const k of Object.keys(o)) if (!(FLAGS as readonly string[]).includes(k) && !(CAPS as readonly string[]).includes(k) && !k.startsWith("$")) errs.push(`unknown key ${k}`);
+  const exception = "testnetRehearsalsWithPendingFinality";
+  if (exception in o && (!Array.isArray(o[exception]) || !(o[exception] as unknown[]).every((file) => typeof file === "string" && /^e2e-hsp-testnet-[\w-]+\.json$/.test(file)))) {
+    errs.push(`${exception} must contain hsp-testnet evidence filenames`);
+  }
+  for (const k of Object.keys(o)) if (!(FLAGS as readonly string[]).includes(k) && !(CAPS as readonly string[]).includes(k) && k !== exception && !k.startsWith("$")) errs.push(`unknown key ${k}`);
   return errs;
 }
 

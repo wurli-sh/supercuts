@@ -1,0 +1,14 @@
+{
+  "mainnetDeploy": true,
+  "publishProvingKeyRelease": false,
+  "provisionHosting": true,
+  "deployLanding": false,
+  "maxMainnetSpendUsdc": 1,
+  "maxMainnetGasHsk": 8,
+  "testnetRehearsalsWithPendingFinality": [
+    "e2e-hsp-testnet-2026-11-27-133832074.json",
+    "e2e-hsp-testnet-eip3009-2026-11-27.json",
+    "e2e-hsp-testnet-m1-2026-11-27.json",
+    "e2e-hsp-testnet-m1-2026-11-27-135034162.json"
+  ]
+}

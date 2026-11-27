@@ -524,3 +524,10 @@ deal". Mainnet wallet funding is out of scope for this step.
   `pnpm mainnet:preflight` re-checks this live, plus gas price, balances, evidence and approvals.
 - **Still open:** the four runs' finality rechecks, owner funding (deployer 6 HSK, relayer 4 HSK, buyer 1 USDC.e),
   `config/approvals.json`, the deploy, the mainnet pair, and M1 on mainnet.
+
+## Mainnet launch approval (D-44), 2026-11-27
+
+The owner approved the four named, passing HSK testnet rehearsals for promotion while their finality is pending. The promotion
+check still requires both rails, EIP-3009 crash recovery, a repeated M1 buyer, verified disclosures, and the current deployment.
+The mainnet M1 run must wait for a finalized disclosure. The approved mainnet spend is 1 USDC.e and the approved deployment
+gas budget is 8 HSK. The owner funded the deployer with 8 HSK, the relayer with 5 HSK, and the buyer with 2 USDC.e.

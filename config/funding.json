@@ -65,7 +65,7 @@
       "wallet": "deployer",
       "network": "hsk-mainnet",
       "asset": "native",
-      "min": "0.1",
+      "min": "8",
       "why": "mainnet deploy (H-0 cap maxMainnetGasHsk)"
     },
     {
@@ -73,16 +73,16 @@
       "wallet": "relayer",
       "network": "hsk-mainnet",
       "asset": "native",
-      "min": "0.1",
-      "why": "mainnet relaying"
+      "min": "5",
+      "why": "mainnet seller registration and M1 relaying"
     },
     {
       "step": "H-3",
       "wallet": "mainnetBuyer",
       "network": "hsk-mainnet",
       "asset": "hsk-mainnet-usdce",
-      "min": "10",
-      "why": "e2e:mainnet deals (H-0 cap maxMainnetSpendUsdc)"
+      "min": "2",
+      "why": "1 USDC.e for M1 and 1 USDC.e in reserve"
     }
   ]
 }
