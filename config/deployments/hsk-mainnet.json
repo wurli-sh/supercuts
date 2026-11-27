@@ -1,0 +1,86 @@
+{
+  "network": "hsk-mainnet",
+  "chainId": 177,
+  "asset": "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
+  "creationCodeHashes": {
+    "depositVerifier": "0x84bf0c6463613a9c924de97378a0f500c93c6607840bbf0245e4420bb0d9a5cf",
+    "passport": "0xf7d0571449dd4a7d990a9303694be84bd3bfb66ee4d3bb85b320b3b09892df73",
+    "pool": "0x951702299775344ded5c3519c312d3607ad6fd11af40792d80f91308173582ae",
+    "poseidon": "0x84b6c3309b397dd2e964437e0090ebfeef9eb19ac7b46199f4a1d9725dced0a8",
+    "transferVerifier": "0xe91478d6ffd2bcb60889373f924ea18882662f56fbcd259b652850a672067b96",
+    "withdrawVerifier": "0x7aa4b4a243edc55e4adcbf7650e4a518c1484b7bc77f3227b597beba86d9f735"
+  },
+  "deployer": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+  "depositVerifier": "0x8E155Ae286aBcea240EFDd01f40BC2Dc0D3D067f",
+  "passport": "0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e",
+  "pool": "0x177FDb3db55BEeBb82E57D195DedaE8FD876c123",
+  "poseidon": "0xE5948E08AE46e001B163E22f20236677094b479F",
+  "transferVerifier": "0xCe7b178017D43C2AB8553ef6b59eba8e8406D9b9",
+  "vaultImplementation": "0x8EdB7B069B2A7B246E391468ACeAf813DAF4F603",
+  "withdrawVerifier": "0x07c52D39d3F1314EeF00d9B4562BAf0e928F5e32",
+  "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+  "verifierVersion": 1,
+  "deployedAtOrBeforeBlock": 30720882,
+  "compiler": {
+    "solc": "0.8.24",
+    "optimizer": true,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
+  "artifactHashes": {
+    "deposit": {
+      "zkey": "ab177dbaa073ac6d9758daf63e55f6fa048d1292f197637c1e84e44c460ed077",
+      "vkey": "b37ac115c1506cc116f93d05953681aff3d88cbd8c03586d12c34bf5724a3c59",
+      "verifier": "f4eaf0d233d20ba6fcadc3aa0d67268659548885839af1b95e952011b7e0a22d"
+    },
+    "transfer": {
+      "zkey": "8ab36058ab28b4908d3cd563ed22891eebc31d47d6e6c94852245f48a5bd5c30",
+      "vkey": "528a3c78ba811137d234ada87b834b3ea30e6ee8d0bdc75af2532d7eb2bd955d",
+      "verifier": "0625f4bbb54c75018b05700bd9837bc9ca99dfbb39f74a392e9fe988490a2115"
+    },
+    "withdraw": {
+      "zkey": "1c45b9097302aaeb7f1211153aa3b2e0e0ad78bd01681185245c7912487541e0",
+      "vkey": "75cfda459b113c153cd9d8fe7646ec6c704c9b3230a3030ab98ea7a6b4206304",
+      "verifier": "e8aeb5885bbe372ca92a1238841633401b4294b083b5ab153792262a426e1d29"
+    }
+  },
+  "sourceHashes": {
+    "pool": "1372a0f0749f4e3494f4506f7f62e7d757083fb9a9356abfcb50370c501adc8d",
+    "passport": "8430712dd015554f3890211a598ecc148dda53e232a79f5444c164191f4b09e8",
+    "poseidon": "08a7493be37838166954af6c77d583d797cc17d37673196498fc70cbf557831c"
+  },
+  "date": "2026-11-27T14:15:00.450Z",
+  "deploymentTransactions": {
+    "poseidon": {
+      "txHash": "0xab2b60e159bb35c0f52c45888e40ccea3dfe08172272be86217035b832eaba44",
+      "blockNumber": 30720872,
+      "gasUsed": 5131120
+    },
+    "depositVerifier": {
+      "txHash": "0xaa640c2cea322af2f08c22d1bcf56c665138409e46d5c63bc5d6fe67f1d80639",
+      "blockNumber": 30720874,
+      "gasUsed": 450479
+    },
+    "transferVerifier": {
+      "txHash": "0x8d317200984328cb9c118cb1d3654ae46f620edd6ae40bf973b2a7b4219c39d9",
+      "blockNumber": 30720876,
+      "gasUsed": 552219
+    },
+    "withdrawVerifier": {
+      "txHash": "0xbba9144b06a7c807335ad960d3545df029b0a7bf49accde5f5f90d2d47ee11ed",
+      "blockNumber": 30720878,
+      "gasUsed": 511201
+    },
+    "pool": {
+      "txHash": "0x587617a91a8345b4ec65b7489bbf5c2677ee1eeb0acacdf262527f907a86c512",
+      "blockNumber": 30720880,
+      "gasUsed": 3453082
+    },
+    "passport": {
+      "txHash": "0x4d574e2f354bc917e0d3426db1ad8054fdd34ba1fedf1bd8b16dc6ad9a081f87",
+      "blockNumber": 30720882,
+      "gasUsed": 1901110
+    }
+  },
+  "deploymentGasHsk": "6.002649174878950427"
+}
