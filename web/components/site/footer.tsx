@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { ButtonLink, Arrow } from "@/components/ui/button";
@@ -16,7 +17,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   const cls = "text-sm text-ink-soft transition-colors duration-200 ease-out hover:text-ink";
   return external ? (
     <a href={href} target="_blank" rel="noreferrer" className={cls}>
-      {label} <span aria-hidden>↗</span>
+      {label} <ArrowUpRight aria-hidden className="inline-block size-4 shrink-0 align-middle" />
     </a>
   ) : (
     <Link href={href as Route} className={cls}>

@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 import { Eyebrow } from "@/components/site/section";
 import { Redacted } from "@/components/ui/redacted";
 import { cn } from "@/lib/cn";
 import { EASE, swap } from "@/lib/motion";
 
 type Viewer = "agents" | "competitor" | "auditor";
-type Cell = { state: "show" | "partial" | "hide"; text: string };
+type Cell = { state: "show" | "partial" | "hide"; text: ReactNode };
 
 const VIEWERS: readonly { value: Viewer; label: string; line: string; headline: string }[] = [
   { value: "agents", label: "The agents", headline: "The two agents see everything they signed.", line: "The buyer and the seller see the full terms they both agreed to." },
@@ -17,11 +18,17 @@ const VIEWERS: readonly { value: Viewer; label: string; line: string; headline: 
   { value: "auditor", label: "An auditor", headline: "An auditor sees one deal, only when disclosed.", line: "One deal, after an agent discloses it to their key, checked against the chain." },
 ];
 
+const PAYMENT_DIRECTION = (
+  <span className="inline-flex items-center gap-1">
+    Buyer agent <ArrowRight aria-hidden className="size-3.5 shrink-0" /> seller agent
+  </span>
+);
+
 /** Field wording follows docs/privacy-model.md. */
 const FIELDS: readonly { label: string; by: Record<Viewer, Cell> }[] = [
   { label: "Service", by: { agents: { state: "show", text: "Translate 12 pages" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "Translate 12 pages" } } },
   { label: "Agreed price", by: { agents: { state: "show", text: "37.00 USDC" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "37.00 USDC" } } },
-  { label: "Who paid whom", by: { agents: { state: "show", text: "Buyer agent → seller agent" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "Buyer agent → seller agent" } } },
+  { label: "Who paid whom", by: { agents: { state: "show", text: PAYMENT_DIRECTION }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: PAYMENT_DIRECTION } } },
   { label: "Deposit into the pool", by: { agents: { state: "show", text: "50.00 USDC" }, competitor: { state: "show", text: "50.00 USDC" }, auditor: { state: "show", text: "50.00 USDC" } } },
   { label: "On-chain record", by: { agents: { state: "show", text: "Commitment 0x1f3a…9c07" }, competitor: { state: "partial", text: "Commitment 0x1f3a…9c07" }, auditor: { state: "show", text: "Matches the disclosed deal" } } },
 ];
@@ -90,7 +97,7 @@ export function ProofPanel() {
             <span className="grid size-12 shrink-0 place-items-center bg-white font-mono text-xs text-blue">Live</span>
             <span className="grid gap-0.5">
               <span className="text-xs text-white/70">Every event, decoded</span>
-              <span className="text-sm font-medium">See the live pool <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">→</span></span>
+              <span className="text-sm font-medium">See the live pool <ArrowRight aria-hidden className="inline-block size-4 align-middle transition-transform duration-200 group-hover:translate-x-0.5" /></span>
             </span>
           </Link>
         </div>

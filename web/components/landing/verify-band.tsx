@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Deployment } from "@/lib/generated/config";
 import { Statement } from "@/components/site/section";
 import { shortHex } from "@/lib/deployments";
@@ -16,7 +17,7 @@ function Ext({ href, children }: { href: string | null; children: React.ReactNod
   const external = /^https?:/.test(href);
   return (
     <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="group inline-flex items-center gap-1 text-night-ink transition-colors duration-200 ease-out hover:text-blue-ice">
-      {children} <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+      {children} <ArrowUpRight aria-hidden className="size-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </a>
   );
 }

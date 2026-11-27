@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 import { type Pt, pts } from "./geometry";
 
@@ -171,9 +172,11 @@ export function DealPipeline() {
             <animateTransform attributeName="transform" type="translate" values={`0 0; 0 ${f(CH_BOT - CH_TOP - 7)}; 0 0`} dur="3.9s" begin={p.begin} repeatCount="indefinite" />
           </rect>
         ))}
-        <text x={f(CH_X + 14)} y={f(CH_MID - 12)} className="fill-ink-faint font-mono" fontSize="9">
-          40 → 37, signed
-        </text>
+        <g transform={`translate(${f(CH_X + 14)} ${f(CH_MID - 12)})`} className="text-ink-faint">
+          <text className="fill-current font-mono" fontSize="9">40</text>
+          <ArrowRight x="15" y="-8" width="10" height="10" aria-hidden />
+          <text x="29" className="fill-current font-mono" fontSize="9">37, signed</text>
+        </g>
 
         {/* signed terms travel to the pool */}
         <path d={TERMS_PATH} className="fill-none stroke-line" strokeWidth="1" />

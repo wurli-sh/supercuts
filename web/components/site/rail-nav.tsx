@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
@@ -55,7 +56,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
           <li key={l.href}>
             <a href={l.href} target="_blank" rel="noreferrer" onClick={onNavigate} className="flex items-center gap-2 py-1 text-sm text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
               <span className="size-1" aria-hidden />
-              {l.label} <span aria-hidden>↗</span>
+              {l.label} <ArrowUpRight aria-hidden className="inline-block size-4 shrink-0 align-middle" />
             </a>
           </li>
         ))}

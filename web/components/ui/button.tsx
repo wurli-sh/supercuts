@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -51,10 +52,9 @@ export function IconCell({ children, tone = "light" }: { children: ReactNode; to
 
 /** The trailing arrow that nudges on hover. */
 export function Arrow({ up = false }: { up?: boolean }) {
+  const Icon = up ? ArrowUpRight : ArrowRight;
   return (
-    <span aria-hidden className={cn("inline-block transition-transform duration-200 ease-out", up ? "group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" : "group-hover/btn:translate-x-0.5")}>
-      {up ? "↗" : "→"}
-    </span>
+    <Icon aria-hidden className={cn("size-4 shrink-0 transition-transform duration-200 ease-out", up ? "group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" : "group-hover/btn:translate-x-0.5")} />
   );
 }
 
