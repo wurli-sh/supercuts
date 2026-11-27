@@ -17,3 +17,8 @@ coverage/
 .vercel
 !/brand/x/out/
 /demo/
+
+# Local wallet keys and secrets
+*.key
+/secrets/
+/.supercuts/wallets/
