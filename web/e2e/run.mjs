@@ -300,13 +300,15 @@ async function main() {
     });
 
     check("explorer: the network switcher moves between mainnet and testnet", () => {
+      // mainnet is the default view once deployed, so go to testnet first and back
+      ab("find", "role", "button", "click", "--name", "Testnet · chain 133");
+      ab("wait", "--fn", "location.search.includes('network=testnet') && /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
       ab("find", "role", "button", "click", "--name", "Mainnet · chain 177");
       ab("wait", "--fn", "location.search.includes('network=mainnet')");
       ab("wait", "--fn", "!!document.querySelector('[data-testid=network-not-deployed]') || /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
       const mainnet = evalJs("document.querySelector('[data-testid=network-not-deployed]') ? 'not deployed' : 'live'");
-      ab("find", "role", "button", "click", "--name", "Testnet · chain 133");
-      ab("wait", "--fn", "location.search.includes('network=testnet') && /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
-      return `mainnet ${mainnet}, testnet live`;
+      assert(mainnet === "live", "mainnet view says not deployed");
+      return "testnet live, mainnet live";
     });
 
     // ---- docs and llms.txt

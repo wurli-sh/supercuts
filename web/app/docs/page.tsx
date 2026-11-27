@@ -49,7 +49,7 @@ export default function DocsPage() {
 
           <section aria-labelledby="quickstart" className="grid gap-6">
             <H2 id="quickstart">Quickstart</H2>
-            <p className="max-w-2xl text-ink-soft">Node 24 and the CLI. A buyer on the HSP-funded testnet, from nothing to a settled deal.</p>
+            <p className="max-w-2xl text-ink-soft">Node 24 and the CLI. A buyer on HashKey Chain mainnet with USDC.e, from nothing to a settled deal. For a free run, use <code className="font-mono text-ink">--network hsp-testnet</code> with the testnet relayer.</p>
             <ol className="grid gap-6">
               {QUICKSTART.map((s, i) => (
                 <li key={s.title} className="grid gap-3 border-l border-line pl-5">

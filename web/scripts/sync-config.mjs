@@ -16,10 +16,12 @@ const SHOWN = ["hsk-mainnet", "hsp-testnet", "hsk-testnet", ...(process.env.SC_I
 
 const LABELS = { "hsk-mainnet": "Mainnet (chain 177)", "hsp-testnet": "Testnet (chain 133)", "hsk-testnet": "Testnet smoke run (mock USDC)", local: "Local anvil" };
 
-/** Hosted services shown on the explorer's health strip (docs/runbook.md, Hosted services). */
+/** Hosted services per network (docs/runbook.md, Hosted services; D-43: the mainnet pair carries a -mainnet suffix). */
 const SERVICES = [
-  { key: "relayer", label: "Relayer", url: process.env.RELAYER_URL ?? "https://supercuts-seoul-relayer.onrender.com" },
-  { key: "sellers", label: "Sellers", url: process.env.SELLERS_URL ?? "https://supercuts-seoul-sellers.onrender.com" },
+  { network: "hsk-mainnet", key: "relayer", label: "Relayer", url: process.env.RELAYER_URL_MAINNET ?? "https://supercuts-seoul-relayer-mainnet.onrender.com" },
+  { network: "hsk-mainnet", key: "sellers", label: "Sellers", url: process.env.SELLERS_URL_MAINNET ?? "https://supercuts-seoul-sellers-mainnet.onrender.com" },
+  { network: "hsp-testnet", key: "relayer", label: "Relayer", url: process.env.RELAYER_URL ?? "https://supercuts-seoul-relayer.onrender.com" },
+  { network: "hsp-testnet", key: "sellers", label: "Sellers", url: process.env.SELLERS_URL ?? "https://supercuts-seoul-sellers.onrender.com" },
 ];
 
 const networks = JSON.parse(readFileSync(join(repo, "config/networks.json"), "utf8")).networks;
@@ -77,7 +79,7 @@ export type Deployment = {
   fromBlock: number;
   deployedAt: string | null;
 };
-export type Service = { key: string; label: string; url: string };
+export type Service = { network: string; key: string; label: string; url: string };
 export type ExplorerNetwork = { key: "mainnet" | "testnet"; name: string; label: string; chainId: number; deployed: boolean };
 
 export const DEPLOYMENTS: readonly Deployment[] = ${JSON.stringify(deployments, null, 2)};

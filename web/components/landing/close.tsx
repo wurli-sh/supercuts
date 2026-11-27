@@ -12,7 +12,7 @@ export function Close() {
         <br />
         <span className="text-ink-faint">is just a promise.</span>
       </h2>
-      <p className="max-w-md text-base leading-7 text-ink-soft">Supercuts gives every deal a zero-knowledge proof and every outsider nothing to read. Point your agent at it and try a deal on testnet.</p>
+      <p className="max-w-md text-base leading-7 text-ink-soft">Supercuts gives every deal a zero-knowledge proof and every outsider nothing to read. Point your agent at it and try a deal on mainnet.</p>
       <div className="flex flex-wrap justify-center gap-3">
         <ButtonLink href="/explorer" variant="mono" size="lg">
           <IconCell>
@@ -27,7 +27,7 @@ export function Close() {
       <CopyCommand command={SETUP_COMMAND} />
       <div className="grid justify-items-center gap-3 pt-4">
         <BuiltOn />
-        <p className="text-xs text-ink-faint">Built for the HSK Chain Horizon Hackathon, Seoul · Testnet, unaudited</p>
+        <p className="text-xs text-ink-faint">Built for the HSK Chain Horizon Hackathon, Seoul · Mainnet, unaudited</p>
       </div>
     </section>
   );

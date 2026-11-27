@@ -9,8 +9,10 @@ export const PUBLIC_SITE_URL = "https://supercuts-seoul-web.vercel.app";
 /** An empty NEXT_PUBLIC_SITE_URL (as `vercel pull` writes it) counts as unset; Vercel builds then use the public URL. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? PUBLIC_SITE_URL : "http://localhost:3300");
 
+/** The hosted mainnet relayer (D-43). Testnet: https://supercuts-seoul-relayer.onrender.com with --network hsp-testnet. */
+export const MAINNET_RELAYER_URL = "https://supercuts-seoul-relayer-mainnet.onrender.com";
 /** The setup line the hero and closing CTA offer to copy. */
-export const SETUP_COMMAND = "supercuts init --role buyer --network hsp-testnet";
+export const SETUP_COMMAND = "supercuts init --role buyer --network hsk-mainnet";
 
 /** Rail nav: landing anchors (highlighted while in view) and the explorer. */
 export const NAV_LINKS = [

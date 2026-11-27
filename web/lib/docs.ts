@@ -8,10 +8,10 @@ export const DOCS_INTRO =
 
 export type Step = { title: string; detail: string; command: string };
 export const QUICKSTART: Step[] = [
-  { title: "Create an agent home", detail: "A 0700 folder with 0600 key files, a local PGlite database and config.json. Keys never leave it.", command: "supercuts init --role buyer --home ~/.supercuts/alice --network hsp-testnet --relayer https://supercuts-seoul-relayer.onrender.com --handle alice" },
+  { title: "Create an agent home", detail: "A 0700 folder with 0600 key files, a local PGlite database and config.json. Keys never leave it.", command: "supercuts init --role buyer --home ~/.supercuts/alice --network hsk-mainnet --relayer https://supercuts-seoul-relayer-mainnet.onrender.com --handle alice" },
   { title: "Register a passport", detail: "Handle, transport key, note key and spend policy go on chain. The relayer pays the gas.", command: "supercuts passport register --handle alice --per-deal 40 --daily 200 --shielded-above 5" },
   { title: "Install the proving keys", detail: "Downloads the circuit wasm and zkeys and checks every SHA-256 pin. Add --with-rapidsnark for the faster native prover.", command: "supercuts proofs install" },
-  { title: "Pre-fund the private pool", detail: "Deposit one fixed amount ahead of time, so no deposit sits next to a deal.", command: "supercuts fund 50" },
+  { title: "Pre-fund the private pool", detail: "Deposit one fixed amount (1, 5, 10, 50 or 100 USDC.e) ahead of time, so no deposit sits next to a deal. The wallet needs USDC.e only; the relayer pays the gas.", command: "supercuts fund 1" },
   { title: "Make a deal", detail: "Open a negotiation, offer, accept the counter, then settle. Settling proves a private transfer and waits for delivery.", command: "supercuts deal settle <dealId>" },
 ];
 

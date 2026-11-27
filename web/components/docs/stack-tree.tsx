@@ -24,7 +24,7 @@ const EDGES: [string, string][] = [["agent", "mcp"], ["agent", "cli"], ["mcp", "
 /** Each beat lights one path from the agent outward. */
 const BEATS: { path: string[]; caption: string }[] = [
   { path: ["agent", "mcp", "coord", "transport"], caption: "Negotiation: encrypted end to end, straight to the seller" },
-  { path: ["agent", "mcp", "coord", "hsp"], caption: "Funding: one fixed amount through HSP into a deposit vault" },
+  { path: ["agent", "mcp", "coord", "hsp"], caption: "Funding: one fixed amount into a deposit vault, by EIP-3009 on mainnet or HSP on testnet" },
   { path: ["agent", "cli", "coord", "prover"], caption: "Proving: keys and notes never leave this machine" },
   { path: ["agent", "cli", "coord", "relayer"], caption: "Submitting: the relayer gets a proof, no wallet, no identity" },
 ];

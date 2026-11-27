@@ -75,7 +75,7 @@ async function probe(s: (typeof SERVICES)[number]): Promise<ServiceHealth> {
   }
 }
 
-export const getServiceHealth = () => Promise.all(SERVICES.map(probe));
+export const getServiceHealth = (network: string) => Promise.all(SERVICES.filter((s) => s.network === network).map(probe));
 
 /** Summary after the JSON round trip: every bigint is a decimal string. */
 type Str<T> = T extends bigint ? string : T extends (infer U)[] ? Str<U>[] : T extends object ? { [K in keyof T]: Str<T[K]> } : T;

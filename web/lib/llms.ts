@@ -13,7 +13,7 @@ export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PU
     "",
     DOCS_INTRO,
     "",
-    `Status: ${d?.mainnet ? "HashKey Chain mainnet (chain 177)" : "HashKey Chain testnet (chain 133); mainnet (chain 177) is next"}, unaudited. Amounts are USDC; deposits and withdrawals are fixed amounts (1, 5, 10, 50, 100).`,
+    `Status: ${d?.mainnet ? "HashKey Chain mainnet (chain 177)" : "HashKey Chain testnet (chain 133); mainnet (chain 177) is next"}, unaudited. Amounts are USDC (bridged USDC.e on mainnet); deposits and withdrawals are fixed amounts (1, 5, 10, 50, 100).`,
     "",
     "## Docs",
     "",
