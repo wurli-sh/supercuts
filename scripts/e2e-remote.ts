@@ -22,6 +22,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { FIXED_AMOUNTS, formatUnits, isFixedAmount } from "@supercuts/core";
 import { initHome, BuyerCoordinator, Ctx, HttpRelayer, openAgent, prefund, wallet as noteWallet } from "@supercuts/coordinator";
 import { createStore, openPg } from "@supercuts/store";
+import { NoteWallet } from "@supercuts/shielded";
 import { AgenticClient, mcpCaller } from "@supercuts/hsp";
 import { Contracts, supercutsShieldedPoolAbi, erc20Abi, type Public } from "@supercuts/evm";
 import { connect, runDeal, verifyPackage, type ToolClient } from "../agents/src/index.ts";
@@ -154,8 +155,18 @@ try {
   const payout = realTokens ? r.funder.address : privateKeyToAccount(generatePrivateKey()).address;
   const ctr = new Contracts(r.pub, r.d);
   const payoutBefore = await ctr.balanceOf(payout);
+  // The hosted owner home persists across runs: sub-minPiece remainders of earlier runs stay private there. Count only ours.
+  const privateBefore = await (async () => {
+    const o = await openAgent(ownerHome);
+    try {
+      const pass = await o.ctx.passport(sellerWallets[S.deal1.seller as "pixel"]);
+      const w = new NoteWallet(o.store, { chainId: BigInt(r.net.chainId), pool: r.d.pool, verifierVersion: BigInt(r.d.verifierVersion), asset: r.d.asset }, pass!.noteKey);
+      return await w.balance();
+    } finally { await o.store.db.close(); }
+  })();
+  evidence.ownerPrivateBefore = formatUnits(privateBefore);
   const wd = await time("seller-withdraw", () => cli.sellerWithdraw(ownerHome, { handle: H[S.deal1.seller as "nova"], seller: sellerUrl(H[S.deal1.seller as "nova"]), to: payout, minPiece: S.minPiece }));
-  check(`owner withdraw ${S.pieces} with ${S.remainder} private`, (wd.rounds as { amount: string }[]).map((x) => x.amount).join() === S.pieces && wd.remainderPrivate === S.remainder, wd);
+  check(`owner withdraw ${S.pieces} with ${S.remainder} private`, (wd.rounds as { amount: string }[]).map((x) => x.amount).join() === S.pieces && U(wd.remainderPrivate as string) - privateBefore === U(S.remainder), { ...wd, privateBefore: formatUnits(privateBefore) });
   check(`payout received ${S.payout}`, (await ctr.balanceOf(payout)) - payoutBefore === U(S.payout));
   evidence.withdraw = wd;
   const endBlock = await r.pub.getBlockNumber();
