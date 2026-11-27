@@ -10,7 +10,7 @@ import {WithdrawVerifier} from "../src/verifiers/WithdrawVerifier.sol";
 import {MockUSDC3009} from "../src/test-only/MockUSDC3009.sol";
 
 /// @notice Deploys Poseidon(2), the 3 verifiers, (a mock token off mainnet), the pool and the passport.
-/// Env: ASSET (address, or unset/0x0 -> deploy the mock), RELAYER (passport attester), POSEIDON_HEX_PATH.
+/// Env: ASSET (address, or unset/0x0 -> deploy the mock), RELAYER (passport attester).
 /// The mock token is refused everywhere except local (31337/1337) and hsk-testnet (133). The pool has no admin and no attester (D-30).
 contract Deploy is Script {
     uint256 internal constant HSK_TESTNET = 133;
@@ -19,7 +19,7 @@ contract Deploy is Script {
     function run() external {
         address asset = vm.envOr("ASSET", address(0));
         address relayer = vm.envAddress("RELAYER");
-        bytes memory poseidonCode = vm.parseBytes(vm.readFile(vm.envString("POSEIDON_HEX_PATH")));
+        bytes memory poseidonCode = vm.parseBytes(vm.readFile("fixtures/poseidon-t3.creation.hex"));
 
         // DEPLOYER_PK is read from the environment (never argv); unset -> forge's own signer (anvil --unlocked).
         uint256 pk = vm.envOr("DEPLOYER_PK", uint256(0));

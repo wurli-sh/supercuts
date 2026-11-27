@@ -31,7 +31,7 @@ abstract contract PoolBase is Test {
 
     function _deployInfra() internal {
         vm.setNonce(address(this), uint64(NONCE_BASE));
-        bytes memory code = vm.parseBytes(vm.readFile("../../circuits/fixtures/poseidon2.creation.hex"));
+        bytes memory code = vm.parseBytes(vm.readFile("fixtures/poseidon-t3.creation.hex"));
         address p;
         assembly {
             p := create(0, add(code, 0x20), mload(code))

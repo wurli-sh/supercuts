@@ -11,7 +11,7 @@ interface IERC20PoolAsset {
 }
 
 interface IPoseidonTwo {
-    function poseidon(uint256[2] calldata inputs) external pure returns (uint256);
+    function hash(uint256[2] calldata inputs) external pure returns (uint256);
 }
 
 interface IDepositVerifier {
@@ -236,7 +236,7 @@ contract SupercutsShieldedPool {
 
     function _parent(uint256 left, uint256 right) private view returns (uint256) {
         uint256[2] memory pair = [left, right];
-        return poseidonTwo.poseidon(pair);
+        return poseidonTwo.hash(pair);
     }
 
     function _insert(uint256 leaf) private {

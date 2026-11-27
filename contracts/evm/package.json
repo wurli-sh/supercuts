@@ -1,1 +1,1 @@
-{"name":"@supercuts/contracts","private":true,"version":"0.0.0","devDependencies":{"@openzeppelin/contracts":"5.4.0"}}
+{"name":"@supercuts/contracts","private":true,"version":"0.0.0","devDependencies":{"@openzeppelin/contracts":"5.4.0","poseidon-solidity":"0.0.5"}}

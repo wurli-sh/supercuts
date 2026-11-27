@@ -11,4 +11,4 @@ remappings = [
   "@openzeppelin/=node_modules/@openzeppelin/",
   "forge-std/=lib/forge-std/src/",
 ]
-fs_permissions = [{ access = "read", path = "../../circuits/fixtures" }, { access = "read", path = "../../sdk/core/test/fixtures" }, { access = "write", path = "../../build" }]
+fs_permissions = [{ access = "read", path = "fixtures" }, { access = "read", path = "../../circuits/fixtures" }, { access = "read", path = "../../sdk/core/test/fixtures" }, { access = "write", path = "../../build" }]
