@@ -20,6 +20,7 @@ contract Deploy is Script {
         address asset = vm.envOr("ASSET", address(0));
         address relayer = vm.envAddress("RELAYER");
         bytes memory poseidonCode = vm.parseBytes(vm.readFile("fixtures/poseidon-t3.creation.hex"));
+        string memory creationCodeHashes = _creationCodeHashes(poseidonCode);
 
         // DEPLOYER_PK is read from the environment (never argv); unset -> forge's own signer (anvil --unlocked).
         uint256 pk = vm.envOr("DEPLOYER_PK", uint256(0));
@@ -52,6 +53,7 @@ contract Deploy is Script {
         vm.stopBroadcast();
 
         string memory k = "deployment";
+        vm.serializeJson(k, string.concat('{"creationCodeHashes":', creationCodeHashes, "}"));
         vm.serializeAddress(k, "poseidon", poseidon);
         vm.serializeAddress(k, "depositVerifier", address(dv));
         vm.serializeAddress(k, "transferVerifier", address(tv));
@@ -62,5 +64,25 @@ contract Deploy is Script {
         vm.serializeAddress(k, "deployer", deployer);
         string memory out = vm.serializeAddress(k, "passport", address(passport));
         vm.writeJson(out, vm.envString("DEPLOY_OUT"));
+    }
+
+    function _creationCodeHashes(bytes memory poseidonCode) private returns (string memory) {
+        string memory tested = vm.envOr("TESTED_CREATION_CODE_HASHES", string(""));
+        require(block.chainid != 177 || bytes(tested).length != 0, "mainnet needs tested creation code hashes");
+        _recordHash(tested, "poseidon", poseidonCode);
+        // The pool's creation code includes the creation code of the vault it deploys.
+        _recordHash(tested, "pool", type(SupercutsShieldedPool).creationCode);
+        _recordHash(tested, "passport", type(SupercutsPassport).creationCode);
+        _recordHash(tested, "depositVerifier", type(DepositVerifier).creationCode);
+        _recordHash(tested, "transferVerifier", type(TransferVerifier).creationCode);
+        return _recordHash(tested, "withdrawVerifier", type(WithdrawVerifier).creationCode);
+    }
+
+    function _recordHash(string memory tested, string memory key, bytes memory code) private returns (string memory) {
+        bytes32 hash = sha256(code);
+        if (bytes(tested).length != 0) {
+            require(vm.parseJsonBytes32(tested, string.concat(".", key)) == hash, string.concat(key, " creation code differs from testnet"));
+        }
+        return vm.serializeBytes32("creation code hashes", key, hash);
     }
 }

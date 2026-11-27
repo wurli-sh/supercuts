@@ -62,20 +62,7 @@ const sourceHashes = {
   passport: sha("contracts/evm/src/SupercutsPassport.sol"),
   poseidon: sha(poseidonSource),
 };
-execFileSync("forge", ["build", "--skip", "test", "--quiet"], { cwd: evm, stdio: "inherit" });
-const creationCodeHashes = {
-  poseidon: createHash("sha256").update(Buffer.from(poseidonFixture.slice(2), "hex")).digest("hex"),
-  ...Object.fromEntries(Object.entries({
-    pool: "SupercutsShieldedPool", passport: "SupercutsPassport", vaultImplementation: "DepositVault",
-    depositVerifier: "DepositVerifier", transferVerifier: "TransferVerifier", withdrawVerifier: "WithdrawVerifier",
-  }).map(([key, name]) => {
-    const code = JSON.parse(readFileSync(resolve(evm, `out/${name}.sol/${name}.json`), "utf8")).bytecode.object;
-    return [key, createHash("sha256").update(Buffer.from(code.slice(2), "hex")).digest("hex")];
-  })),
-};
-if (testedDeployment && Object.entries(creationCodeHashes).some(([key, hash]) => testedDeployment.creationCodeHashes?.[key] !== hash)) {
-  throw new Error("creation bytecode differs from the tested deployment");
-}
+if (testedDeployment && !testedDeployment.creationCodeHashes) throw new Error("testnet deployment is missing creation code hashes");
 const out = resolve(root, `build/deploy-${network}.json`);
 mkdirSync(resolve(root, "build"), { recursive: true });
 const args = ["script", "script/Deploy.s.sol:Deploy", "--rpc-url", rpc, "--broadcast", "--slow"];
@@ -83,7 +70,7 @@ if (anvil) args.push("--unlocked", "--sender", "0xf39Fd6e51aad88F6F4ce6aB8827279
 else if (!process.env.DEPLOYER_PK) throw new Error("DEPLOYER_PK (0x-hex, read from env by the forge script, never argv) required");
 execFileSync("forge", args, {
   cwd: evm, stdio: ["ignore", "inherit", "inherit"],
-  env: { ...process.env, ASSET: asset, RELAYER: relayer, DEPLOY_OUT: out },
+  env: { ...process.env, ASSET: asset, RELAYER: relayer, DEPLOY_OUT: out, TESTED_CREATION_CODE_HASHES: testedDeployment ? JSON.stringify(testedDeployment.creationCodeHashes) : "" },
 });
 const addrs = JSON.parse(readFileSync(out, "utf8"));
 const client = createPublicClient({ transport: http(rpc) });
@@ -93,7 +80,7 @@ const deployment = {
   network, chainId: net.chainId, ...addrs, relayer, verifierVersion: 1, deployedAtOrBeforeBlock: Number(block),
   compiler: { solc: "0.8.24", optimizer: true, runs: 200, evmVersion: "paris" },
   artifactHashes: Object.fromEntries(Object.entries(artifacts.circuits).map(([k, v]: any) => [k, { zkey: v.zkeySha256, vkey: v.vkeySha256, verifier: v.verifierSha256 }])),
-  sourceHashes, creationCodeHashes,
+  sourceHashes,
   date: new Date().toISOString(),
 };
 mkdirSync(resolve(root, "config/deployments"), { recursive: true });
