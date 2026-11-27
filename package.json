@@ -31,7 +31,8 @@
     "provision:supabase": "node scripts/provision-supabase.ts",
     "provision:render": "node scripts/provision-render.ts",
     "submission:pack": "node scripts/submission-pack.ts",
-    "demo:record": "node scripts/demo-record.mjs"
+    "demo:record": "node scripts/demo-record.mjs",
+    "hsp:test-order": "node scripts/hsp-test-order.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

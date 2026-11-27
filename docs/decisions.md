@@ -380,6 +380,16 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   old range). One `hsp:access --confirmed` (egress checked: `192.9.173.215`): **HTTP 200**, 8 tools (`create_order`,
   `estimate_fee`, `finalize_payment`, `get_chain_config`, `get_order`, `prepare_payment`, `query_payment`, `submit_payment`).
   Evidence: `docs/evidence/hsp-tools-2026-11-27.json`. QA access works.
+- **2026-11-27 08:10 UTC, first live HSP payment (U-1, U-10 measured):** `pnpm hsp:test-order quote|pay` (new script).
+  Owner confirmed each field on its own: `merchant_name` `supercuts-seoul`, `pay_to` deployer `0x3e5b…C33A`, payer
+  `0xB3Ae…E979`, `token_total_raw` 1000211 (1.00 USD order; HSK testnet 133 USDC `0x8FE3…53c6`, eip3009). A fresh quote
+  matched, one sign + submit: `payment-safe`, `attribution_verified: true`, tx
+  `0xcc84f3cda6cdc6927b6d90fc6437d6489d9aeff0a236e384d30f0eade9b95975` (block 36290188, status 1, one USDC `Transfer`
+  payer -> deployer of 1000211; deployer balance 1000211). `gas_fee_advanced: false` on 133; fee 0.000211 USDC. Broadcast
+  ~6 s after submit, safe ~30 s. Evidence: `docs/evidence/hsp-payment-2026-11-27.json`.
+- **Live shapes differ from `sdk/hsp/src/agentic.ts` (to fix):** `create_order`/`submit_payment` nest results under `data`;
+  `query_payment` nests under `payment` (`tx_signature`); `merchant_name` must be the owner-confirmed `supercuts-seoul`,
+  not the hard-coded `Supercuts`; `prepare_payment` returns `payment_details_total` and `payment_request_id` = the cart `details.id`.
 
 ## Developer docs page and llms.txt (D-39), 2026-11-25
 Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.

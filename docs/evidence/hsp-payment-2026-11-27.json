@@ -1,0 +1,608 @@
+{
+  "merchant": "supercuts-seoul",
+  "payTo": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+  "payer": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+  "chainId": 133,
+  "token": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+  "amountUsd": "1.00",
+  "orderId": "sc-test-1795766983613",
+  "trail": [
+    {
+      "at": "2026-11-27T08:09:43.614Z",
+      "step": "create_order:request",
+      "body": {
+        "merchant_name": "supercuts-seoul",
+        "pay_to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+        "cart_mandate": {
+          "contents": {
+            "id": "sc-test-1795766983613",
+            "user_cart_confirmation_required": true,
+            "cart_expiry": "2026-11-27T08:39:43.613Z",
+            "payment_request": {
+              "method_data": [
+                {
+                  "supported_methods": "https://www.x402.org/",
+                  "data": {
+                    "x402Version": 2,
+                    "network": "hashkey-testnet",
+                    "chain_id": 133,
+                    "contract_address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+                    "coin": "USDC"
+                  }
+                }
+              ],
+              "details": {
+                "id": "sc-test-1795766983613",
+                "display_items": [
+                  {
+                    "label": "Supercuts HSP test",
+                    "amount": {
+                      "currency": "USD",
+                      "value": "1.00"
+                    }
+                  }
+                ],
+                "total": {
+                  "label": "Total",
+                  "amount": {
+                    "currency": "USD",
+                    "value": "1.00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-11-27T08:09:44.523Z",
+      "step": "create_order",
+      "body": {
+        "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+        "merchant_name": "supercuts-seoul",
+        "payment_request_id": "sc-test-1795766983613",
+        "payment_url": "https://merchant-qa.hashkeymerchant.com/checkout/a7268b14-2f96-4071-bcb3-6ecac9017951"
+      }
+    },
+    {
+      "at": "2026-11-27T08:09:44.952Z",
+      "step": "get_order",
+      "body": {
+        "base_fee": "0.01",
+        "cart_mandate_id": "sc-test-1795766983613",
+        "cartmandate": {
+          "contents": {
+            "cart_expiry": "2026-11-27T08:39:43.613Z",
+            "id": "sc-test-1795766983613",
+            "merchant_name": "supercuts-seoul",
+            "payment_request": {
+              "details": {
+                "display_items": [
+                  {
+                    "amount": {
+                      "currency": "USD",
+                      "value": "1.00"
+                    },
+                    "label": "Supercuts HSP test"
+                  }
+                ],
+                "id": "sc-test-1795766983613",
+                "total": {
+                  "amount": {
+                    "currency": "USD",
+                    "value": "1.00"
+                  },
+                  "label": "Total"
+                }
+              },
+              "method_data": [
+                {
+                  "data": {
+                    "chain_id": 133,
+                    "coin": "USDC",
+                    "contract_address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+                    "network": "hashkey-testnet",
+                    "pay_to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+                    "x402Version": 2
+                  },
+                  "supported_methods": "https://www.x402.org/"
+                }
+              ]
+            },
+            "user_cart_confirmation_required": true
+          },
+          "merchant_authorization": "eyJhbGciOiJFUzI1NksiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOiJoZ2F0ZXBheSIsImNhcnRfaGFzaCI6ImYyMjkwMGRkMWJlMTA3MzcyNTM0ZjJkNmI3YTdiNmUwMGIzYTU3ZmEwOGQ2NDBiODhmZDQ3YzZhNzNlMWY5OTIiLCJleHAiOjE3OTU3Njc1ODMsImlhdCI6MTc5NTc2Njk4MywiaXNzIjoic3VwZXJjdXRzLXNlb3VsIiwianRpIjoiNDkxNDNlYjktODU1MS00YjZiLWIxMzItZjA5MzEyZjk5MGViIiwic3ViIjoic3VwZXJjdXRzLXNlb3VsIn0.JfFVItsTnYGBICc2J90wyUeuka4q77nzzyyAtU-nuzj38ATCn7O5smii58j9mCClNl_u5WF-QiznTmUMpWSGvw"
+        },
+        "gas_fee_configs": [
+          {
+            "gas_fee_advanced": false,
+            "network": "hashkey-testnet"
+          }
+        ],
+        "merchant_name": "supercuts-seoul",
+        "method_data": [
+          {
+            "chain_id": 133,
+            "coin": "USDC",
+            "contract_address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+            "network": "hashkey-testnet",
+            "pay_to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+            "x402Version": 2
+          }
+        ],
+        "payment_amount": {
+          "currency": "USD",
+          "value": "1.00"
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "status": "payment-required"
+      }
+    },
+    {
+      "at": "2026-11-27T08:09:45.555Z",
+      "step": "prepare_payment",
+      "body": {
+        "cart_hash": "f22900dd1be107372534f2d6b7a7b6e00b3a57fa08d640b88fd47c6a73e1f992",
+        "eip712": {
+          "domain": {
+            "chainId": "0x85",
+            "name": "USD Coin",
+            "verifyingContract": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+            "version": "2"
+          },
+          "message": {
+            "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+            "nonce": "0xa4734ab588de36f67b7cd386a08b5b77df4b0ea8b1ba6f042d4776855efdae90",
+            "to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+            "validAfter": "0",
+            "validBefore": "1795770585",
+            "value": "1000211"
+          },
+          "primaryType": "TransferWithAuthorization",
+          "types": {
+            "EIP712Domain": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "name": "verifyingContract",
+                "type": "address"
+              }
+            ],
+            "TransferWithAuthorization": [
+              {
+                "name": "from",
+                "type": "address"
+              },
+              {
+                "name": "to",
+                "type": "address"
+              },
+              {
+                "name": "value",
+                "type": "uint256"
+              },
+              {
+                "name": "validAfter",
+                "type": "uint256"
+              },
+              {
+                "name": "validBefore",
+                "type": "uint256"
+              },
+              {
+                "name": "nonce",
+                "type": "bytes32"
+              }
+            ]
+          }
+        },
+        "pay_to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+        "payer": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+        "payment_details_id": "a71fa8f2-5f09-435c-8a8a-07b66f77ed95",
+        "payment_details_total": "1.00001",
+        "payment_mandate_contents": {
+          "merchant_agent": "HSP Agentic Payment",
+          "payment_details_id": "a71fa8f2-5f09-435c-8a8a-07b66f77ed95",
+          "payment_details_total": {
+            "amount": {
+              "currency": "USD",
+              "value": "1.00001"
+            },
+            "label": "Total"
+          },
+          "payment_mandate_id": "sc-test-1795766983613",
+          "payment_response": {
+            "details": {
+              "payment_payload": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMjExIiwiYXNzZXQiOiIweDhGRTNjQjcxOUVlNDQxMEUyMzZDZDZiNzJhYjFmQ0RDMDZlRjUzYzYiLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJwcm90b2NvbCI6ImVpcDMwMDkiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6MzYwMCwibmV0d29yayI6ImVpcDE1NToxMzMiLCJwYXlUbyI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhCM0FlMjEyZkMxOEEwNTUxZTY0OTgxQTg3M2E2QUYzZUU5OTZFOTc5Iiwibm9uY2UiOiIweGE0NzM0YWI1ODhkZTM2ZjY3YjdjZDM4NmEwOGI1Yjc3ZGY0YjBlYThiMWJhNmYwNDJkNDc3Njg1NWVmZGFlOTAiLCJ0byI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NzcwNTg1IiwidmFsdWUiOiIxMDAwMjExIn0sInNpZ25hdHVyZSI6IiJ9LCJ4NDAyVmVyc2lvbiI6Mn0="
+            },
+            "method_name": "https://www.x402.org",
+            "request_id": "sc-test-1795766983613"
+          },
+          "timestamp": "2026-11-27T08:09:45Z"
+        },
+        "payment_payload": {
+          "accepted": {
+            "amount": "1000211",
+            "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+            "extra": {
+              "name": "USD Coin",
+              "protocol": "eip3009",
+              "version": "2"
+            },
+            "maxTimeoutSeconds": 3600,
+            "network": "eip155:133",
+            "payTo": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+            "scheme": "exact"
+          },
+          "payload": {
+            "authorization": {
+              "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+              "nonce": "0xa4734ab588de36f67b7cd386a08b5b77df4b0ea8b1ba6f042d4776855efdae90",
+              "to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+              "validAfter": "0",
+              "validBefore": "1795770585",
+              "value": "1000211"
+            },
+            "signature": ""
+          },
+          "x402Version": 2
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "quote_expires_at": "2026-11-27T08:14:45Z",
+        "token_total_raw": "1000211"
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:24.102Z",
+      "step": "prepare_payment",
+      "body": {
+        "cart_hash": "f22900dd1be107372534f2d6b7a7b6e00b3a57fa08d640b88fd47c6a73e1f992",
+        "eip712": {
+          "domain": {
+            "chainId": "0x85",
+            "name": "USD Coin",
+            "verifyingContract": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+            "version": "2"
+          },
+          "message": {
+            "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+            "nonce": "0x94f32d9dab628848388a7490e9d2d0ee5735aa9db5f6fd5a751bfeeb6e291912",
+            "to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+            "validAfter": "0",
+            "validBefore": "1795770623",
+            "value": "1000211"
+          },
+          "primaryType": "TransferWithAuthorization",
+          "types": {
+            "EIP712Domain": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "name": "verifyingContract",
+                "type": "address"
+              }
+            ],
+            "TransferWithAuthorization": [
+              {
+                "name": "from",
+                "type": "address"
+              },
+              {
+                "name": "to",
+                "type": "address"
+              },
+              {
+                "name": "value",
+                "type": "uint256"
+              },
+              {
+                "name": "validAfter",
+                "type": "uint256"
+              },
+              {
+                "name": "validBefore",
+                "type": "uint256"
+              },
+              {
+                "name": "nonce",
+                "type": "bytes32"
+              }
+            ]
+          }
+        },
+        "pay_to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+        "payer": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+        "payment_details_id": "04872c2b-6459-4950-96a4-977695b595ee",
+        "payment_details_total": "1.00001",
+        "payment_mandate_contents": {
+          "merchant_agent": "HSP Agentic Payment",
+          "payment_details_id": "04872c2b-6459-4950-96a4-977695b595ee",
+          "payment_details_total": {
+            "amount": {
+              "currency": "USD",
+              "value": "1.00001"
+            },
+            "label": "Total"
+          },
+          "payment_mandate_id": "sc-test-1795766983613",
+          "payment_response": {
+            "details": {
+              "payment_payload": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMjExIiwiYXNzZXQiOiIweDhGRTNjQjcxOUVlNDQxMEUyMzZDZDZiNzJhYjFmQ0RDMDZlRjUzYzYiLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJwcm90b2NvbCI6ImVpcDMwMDkiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6MzYwMCwibmV0d29yayI6ImVpcDE1NToxMzMiLCJwYXlUbyI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhCM0FlMjEyZkMxOEEwNTUxZTY0OTgxQTg3M2E2QUYzZUU5OTZFOTc5Iiwibm9uY2UiOiIweDk0ZjMyZDlkYWI2Mjg4NDgzODhhNzQ5MGU5ZDJkMGVlNTczNWFhOWRiNWY2ZmQ1YTc1MWJmZWViNmUyOTE5MTIiLCJ0byI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NzcwNjIzIiwidmFsdWUiOiIxMDAwMjExIn0sInNpZ25hdHVyZSI6IiJ9LCJ4NDAyVmVyc2lvbiI6Mn0="
+            },
+            "method_name": "https://www.x402.org",
+            "request_id": "sc-test-1795766983613"
+          },
+          "timestamp": "2026-11-27T08:10:23Z"
+        },
+        "payment_payload": {
+          "accepted": {
+            "amount": "1000211",
+            "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+            "extra": {
+              "name": "USD Coin",
+              "protocol": "eip3009",
+              "version": "2"
+            },
+            "maxTimeoutSeconds": 3600,
+            "network": "eip155:133",
+            "payTo": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+            "scheme": "exact"
+          },
+          "payload": {
+            "authorization": {
+              "from": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+              "nonce": "0x94f32d9dab628848388a7490e9d2d0ee5735aa9db5f6fd5a751bfeeb6e291912",
+              "to": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+              "validAfter": "0",
+              "validBefore": "1795770623",
+              "value": "1000211"
+            },
+            "signature": ""
+          },
+          "x402Version": 2
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "quote_expires_at": "2026-11-27T08:15:23Z",
+        "token_total_raw": "1000211"
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:24.620Z",
+      "step": "finalize_payment",
+      "body": {
+        "cart_hash": "f22900dd1be107372534f2d6b7a7b6e00b3a57fa08d640b88fd47c6a73e1f992",
+        "payment_hash": "577b9f547073946f55d6fa1a4f0ae5218206dc40fe27ab9df1e89449c95377d5",
+        "payment_mandate_json": "{\"payment_mandate\":{\"payment_mandate_contents\":{\"merchant_agent\":\"HSP Agentic Payment\",\"payment_details_id\":\"04872c2b-6459-4950-96a4-977695b595ee\",\"payment_details_total\":{\"amount\":{\"currency\":\"USD\",\"value\":\"1.00001\"},\"label\":\"Total\"},\"payment_mandate_id\":\"sc-test-1795766983613\",\"payment_response\":{\"details\":{\"payment_payload\":\"eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMjExIiwiYXNzZXQiOiIweDhGRTNjQjcxOUVlNDQxMEUyMzZDZDZiNzJhYjFmQ0RDMDZlRjUzYzYiLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJwcm90b2NvbCI6ImVpcDMwMDkiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6MzYwMCwibmV0d29yayI6ImVpcDE1NToxMzMiLCJwYXlUbyI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhCM0FlMjEyZkMxOEEwNTUxZTY0OTgxQTg3M2E2QUYzZUU5OTZFOTc5Iiwibm9uY2UiOiIweDk0ZjMyZDlkYWI2Mjg4NDgzODhhNzQ5MGU5ZDJkMGVlNTczNWFhOWRiNWY2ZmQ1YTc1MWJmZWViNmUyOTE5MTIiLCJ0byI6IjB4M2U1YmU2RjgzNThENzIyNmQxMEIxYzAwNDhEMDFBOTljQjQwQzMzQSIsInZhbGlkQWZ0ZXIiOiIwIiwidmFsaWRCZWZvcmUiOiIxNzk1NzcwNjIzIiwidmFsdWUiOiIxMDAwMjExIn0sInNpZ25hdHVyZSI6IjB4YTA0NTM0ZGQxOTQwMjk0YTlmOTkxNmE2OWY5MTMxOTQ5ZWQ5YzQwYzRiYjM3NjZjNzlkMGQ2N2E5ZTE2NzdmZjU2MjU2N2FkOTM0NDMwMWY4ZGNkZGY5NzYxNmY2NWYxZWQwYzZlNmRlNjdkYTRmM2QwZDJmN2JhOWY0OWNkZTQxYiJ9LCJ4NDAyVmVyc2lvbiI6Mn0=\"},\"method_name\":\"https://www.x402.org\",\"request_id\":\"sc-test-1795766983613\"},\"timestamp\":\"2026-11-27T08:10:23Z\"},\"user_authorization\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTU3Njc2MjQsImlzcyI6IjB4QjNBZTIxMmZDMThBMDU1MWU2NDk4MUE4NzNhNkFGM2VFOTk2RTk3OSIsInRyYW5zYWN0aW9uX2RhdGEiOlsiZjIyOTAwZGQxYmUxMDczNzI1MzRmMmQ2YjdhN2I2ZTAwYjNhNTdmYTA4ZDY0MGI4OGZkNDdjNmE3M2UxZjk5MiIsIjU3N2I5ZjU0NzA3Mzk0NmY1NWQ2ZmExYTRmMGFlNTIxODIwNmRjNDBmZTI3YWI5ZGYxZTg5NDQ5Yzk1Mzc3ZDUiXX0.57yT3joa2nL__P64GvkypWQGHL81nzwajlRdp5N8ajY\"}}"
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:25.000Z",
+      "step": "submit_payment",
+      "body": {
+        "data": {
+          "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+          "metadata": {
+            "message": "payment processing, check status later or wait for webhook",
+            "status": "payment-submitted"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:35.369Z",
+      "step": "query_payment",
+      "body": {
+        "attribution_verified": true,
+        "expected_merchant_name": "supercuts-seoul",
+        "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+        "merchant_name": "supercuts-seoul",
+        "payment": {
+          "amount": "1.000211",
+          "base_fee": "0.01",
+          "broadcast_at": "2026-11-27T16:10:30.064091+08:00",
+          "chain": "eip155:133",
+          "content_id": "sc-test-1795766983613",
+          "created_at": "2026-11-27T16:10:24.844144+08:00",
+          "deadline_time": "2026-11-27T17:10:23+08:00",
+          "extra_protocol": "eip3009",
+          "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+          "gas_fee": "0.00001",
+          "gas_fee_advanced": false,
+          "gas_fee_amount": "0.00012024",
+          "gas_limit": 102820,
+          "included_at": "2026-11-27T16:10:32.224833+08:00",
+          "network": "hashkey-testnet",
+          "network_fee": "0.000011",
+          "order_amount": "1.0002",
+          "pay_amount": "1.000211",
+          "payer_address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+          "payment_request_id": "sc-test-1795766983613",
+          "product_amount": "1.0002",
+          "request_id": "04872c2b-6459-4950-96a4-977695b595ee",
+          "status": "payment-included",
+          "status_reason": "Transaction included in block, awaiting finality",
+          "to_pay_address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+          "token": "USDC",
+          "token_address": "0x8fe3cb719ee4410e236cd6b72ab1fcdc06ef53c6",
+          "tx_signature": "0xcc84f3cda6cdc6927b6d90fc6437d6489d9aeff0a236e384d30f0eade9b95975",
+          "updated_at": "2026-11-27T16:10:32.236528+08:00",
+          "usd_additional_amount": "0",
+          "usd_amount": "1",
+          "usd_amount_rate": "0.9998",
+          "usd_pay_amount": "1.00001",
+          "usd_product_amount": "1"
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "status": "payment-included"
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:46.427Z",
+      "step": "query_payment",
+      "body": {
+        "attribution_verified": true,
+        "expected_merchant_name": "supercuts-seoul",
+        "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+        "merchant_name": "supercuts-seoul",
+        "payment": {
+          "amount": "1.000211",
+          "base_fee": "0.01",
+          "broadcast_at": "2026-11-27T16:10:30.064091+08:00",
+          "chain": "eip155:133",
+          "content_id": "sc-test-1795766983613",
+          "created_at": "2026-11-27T16:10:24.844144+08:00",
+          "deadline_time": "2026-11-27T17:10:23+08:00",
+          "extra_protocol": "eip3009",
+          "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+          "gas_fee": "0.00001",
+          "gas_fee_advanced": false,
+          "gas_fee_amount": "0.00012024",
+          "gas_limit": 102820,
+          "included_at": "2026-11-27T16:10:32.224833+08:00",
+          "network": "hashkey-testnet",
+          "network_fee": "0.000011",
+          "order_amount": "1.0002",
+          "pay_amount": "1.000211",
+          "payer_address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+          "payment_request_id": "sc-test-1795766983613",
+          "product_amount": "1.0002",
+          "request_id": "04872c2b-6459-4950-96a4-977695b595ee",
+          "status": "payment-included",
+          "status_reason": "Transaction included in block, awaiting finality",
+          "to_pay_address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+          "token": "USDC",
+          "token_address": "0x8fe3cb719ee4410e236cd6b72ab1fcdc06ef53c6",
+          "tx_signature": "0xcc84f3cda6cdc6927b6d90fc6437d6489d9aeff0a236e384d30f0eade9b95975",
+          "updated_at": "2026-11-27T16:10:32.236528+08:00",
+          "usd_additional_amount": "0",
+          "usd_amount": "1",
+          "usd_amount_rate": "0.9998",
+          "usd_pay_amount": "1.00001",
+          "usd_product_amount": "1"
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "status": "payment-included"
+      }
+    },
+    {
+      "at": "2026-11-27T08:10:56.749Z",
+      "step": "query_payment",
+      "body": {
+        "attribution_verified": true,
+        "expected_merchant_name": "supercuts-seoul",
+        "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+        "merchant_name": "supercuts-seoul",
+        "payment": {
+          "amount": "1.000211",
+          "base_fee": "0.01",
+          "broadcast_at": "2026-11-27T16:10:30.064091+08:00",
+          "chain": "eip155:133",
+          "content_id": "sc-test-1795766983613",
+          "created_at": "2026-11-27T16:10:24.844144+08:00",
+          "deadline_time": "2026-11-27T17:10:23+08:00",
+          "extra_protocol": "eip3009",
+          "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+          "gas_fee": "0.00001",
+          "gas_fee_advanced": false,
+          "gas_fee_amount": "0.00012024",
+          "gas_limit": 102820,
+          "included_at": "2026-11-27T16:10:32.224833+08:00",
+          "network": "hashkey-testnet",
+          "network_fee": "0.000011",
+          "order_amount": "1.0002",
+          "pay_amount": "1.000211",
+          "payer_address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+          "payment_request_id": "sc-test-1795766983613",
+          "product_amount": "1.0002",
+          "request_id": "04872c2b-6459-4950-96a4-977695b595ee",
+          "status": "payment-included",
+          "status_reason": "Transaction included in block, awaiting finality",
+          "to_pay_address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+          "token": "USDC",
+          "token_address": "0x8fe3cb719ee4410e236cd6b72ab1fcdc06ef53c6",
+          "tx_signature": "0xcc84f3cda6cdc6927b6d90fc6437d6489d9aeff0a236e384d30f0eade9b95975",
+          "updated_at": "2026-11-27T16:10:32.236528+08:00",
+          "usd_additional_amount": "0",
+          "usd_amount": "1",
+          "usd_amount_rate": "0.9998",
+          "usd_pay_amount": "1.00001",
+          "usd_product_amount": "1"
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "status": "payment-included"
+      }
+    },
+    {
+      "at": "2026-11-27T08:11:07.092Z",
+      "step": "query_payment",
+      "body": {
+        "attribution_verified": true,
+        "expected_merchant_name": "supercuts-seoul",
+        "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+        "merchant_name": "supercuts-seoul",
+        "payment": {
+          "amount": "1.000211",
+          "base_fee": "0.01",
+          "broadcast_at": "2026-11-27T16:10:30.064091+08:00",
+          "chain": "eip155:133",
+          "content_id": "sc-test-1795766983613",
+          "created_at": "2026-11-27T16:10:24.844144+08:00",
+          "deadline_time": "2026-11-27T17:10:23+08:00",
+          "extra_protocol": "eip3009",
+          "flow_id": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+          "gas_fee": "0.00001",
+          "gas_fee_advanced": false,
+          "gas_fee_amount": "0.00012024",
+          "gas_limit": 102820,
+          "included_at": "2026-11-27T16:10:32.224833+08:00",
+          "network": "hashkey-testnet",
+          "network_fee": "0.000011",
+          "order_amount": "1.0002",
+          "pay_amount": "1.000211",
+          "payer_address": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+          "payment_request_id": "sc-test-1795766983613",
+          "product_amount": "1.0002",
+          "request_id": "04872c2b-6459-4950-96a4-977695b595ee",
+          "status": "payment-safe",
+          "status_reason": "Block safe confirmed",
+          "to_pay_address": "0x3e5be6F8358D7226d10B1c0048D01A99cB40C33A",
+          "token": "USDC",
+          "token_address": "0x8fe3cb719ee4410e236cd6b72ab1fcdc06ef53c6",
+          "tx_signature": "0xcc84f3cda6cdc6927b6d90fc6437d6489d9aeff0a236e384d30f0eade9b95975",
+          "updated_at": "2026-11-27T16:10:56.715266+08:00",
+          "usd_additional_amount": "0",
+          "usd_amount": "1",
+          "usd_amount_rate": "0.9998",
+          "usd_pay_amount": "1.00001",
+          "usd_product_amount": "1"
+        },
+        "payment_request_id": "sc-test-1795766983613",
+        "status": "payment-safe"
+      }
+    }
+  ],
+  "flowId": "a7268b14-2f96-4071-bcb3-6ecac9017951",
+  "paymentRequestId": "sc-test-1795766983613",
+  "submitted": "2026-11-27T08:10:24.620Z"
+}
