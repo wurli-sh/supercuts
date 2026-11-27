@@ -39,8 +39,10 @@ export async function ownerWithdraw(d: WithdrawDeps, opts: { recipient: Address;
   const dom = domain(pool);
   const wallet = new NoteWallet(d.store, pool, d.sellerNoteKey);
   await syncTree(d.store, contracts, { chunk: d.net.logChunk });
+  const commitments = new Set((await d.store.listLeaves(pool.pool)).map((leaf) => leaf.commitment));
   // import every received payment note we can rebuild (secret from the local store)
   for (const n of await fetchReceivedNotes(d)) {
+    if (!commitments.has(n.commitment)) continue; // older pools can share the same seller service
     if (await d.store.getNote(n.commitment)) continue; // already imported (maybe already spent)
     const secret = await d.store.getSecret(d.handle, n.tagIndex);
     if (secret === null) { d.log?.("missing-secret", { tagIndex: n.tagIndex }); continue; }
@@ -55,6 +57,8 @@ export async function ownerWithdraw(d: WithdrawDeps, opts: { recipient: Address;
     if (op.kind !== "withdraw") continue;
     const p = op.payload as { proof: ProofCalldata; note: string; change: string };
     const note = (await d.store.getNote<OwnedNote>(p.note))!.opening!;
+    if (BigInt(note.pool) !== BigInt(pool.pool) || BigInt(note.chainId) !== BigInt(pool.chainId)
+      || BigInt(note.ownerAx) !== BigInt(d.sellerNoteKey[0]) || BigInt(note.ownerAy) !== BigInt(d.sellerNoteKey[1])) continue;
     let txHash = op.txHash as Hex | null;
     if (!txHash && !(await contracts.noteConsumed(nullifierOf(note)))) {
       txHash = (await d.relayer.withdraw(p.proof)).txHash;

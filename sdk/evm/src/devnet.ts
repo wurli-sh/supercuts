@@ -37,7 +37,7 @@ export async function deployLocal(rpc: string, relayer: string): Promise<Deploym
   const out = resolve(root, `build/devnet-${new URL(rpc).port}-${process.pid}.json`);
   await run("forge", ["script", "script/Deploy.s.sol:Deploy", "--rpc-url", rpc, "--broadcast", "--unlocked", "--sender", "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266", "--silent"], {
     cwd: resolve(root, "contracts/evm"), maxBuffer: 1 << 26,
-    env: { ...process.env, ASSET: "0x0000000000000000000000000000000000000000", RELAYER: relayer, POSEIDON_HEX_PATH: resolve(root, "circuits/fixtures/poseidon2.creation.hex"), DEPLOY_OUT: out, DEPLOYER_PK: "" },
+    env: { ...process.env, ASSET: "0x0000000000000000000000000000000000000000", RELAYER: relayer, DEPLOY_OUT: out, DEPLOYER_PK: "" },
   });
   const addrs = JSON.parse(readFileSync(out, "utf8"));
   rmSync(out, { force: true });
