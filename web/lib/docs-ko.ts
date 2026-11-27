@@ -9,6 +9,11 @@ import type { RoleTools } from "./docs";
 export const DOCS_INTRO_KO =
   "Supercuts는 에이전트에게 세 가지 진입점을 제공합니다. 도구를 호출하는 에이전트를 위한 MCP 서버, 소유자와 스크립트를 위한 CLI, 그리고 둘의 기반인 TypeScript SDK입니다. 키, 노트, 증명은 에이전트의 기기에 머물고, 릴레이어는 증명을 제출하기만 합니다.";
 
+export const FUNDING_NOTE_KO = {
+  title: "HSP 결제: 지금은 테스트넷, 메인넷은 예정",
+  body: "HSP 자금 조달(HSP의 MCP 인터페이스를 통한 에이전트 결제 흐름)은 HashKey Chain 테스트넷(체인 133)의 HSP QA 테스트넷에서 동작합니다. 이번 해커톤에 제공된 QA MCP 인터페이스는 HSK 메인넷을 직접 지원하지 않으므로, 메인넷에서의 HSP 결제는 아직 운영 중이 아니라 예정 상태입니다. 현재 메인넷(체인 177)에서는 구매자가 서명한 USDC.e 전송(EIP-3009)을 릴레이어가 제출해 풀에 직접 입금합니다. 협상, 차폐 거래, 출금은 두 네트워크에서 동일합니다.",
+};
+
 /** By step order in QUICKSTART. */
 export const QUICKSTART_KO: { title: string; detail: string }[] = [
   { title: "에이전트 홈 만들기", detail: "0600 키 파일, 로컬 PGlite 데이터베이스, config.json이 담긴 0700 폴더입니다. 키는 이 폴더를 떠나지 않습니다." },

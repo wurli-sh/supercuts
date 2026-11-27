@@ -1,6 +1,6 @@
 // /llms.txt (llmstxt.org) content: the developer docs as plain markdown for agents and crawlers, from the same source
 // as /docs (lib/docs.ts), so the two cannot drift.
-import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
+import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, FUNDING_NOTE, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
 import { primaryDeployment } from "@/lib/deployments";
 import { GITHUB_URL, PRIVACY_MODEL_URL, PUBLIC_SITE_URL, SECURITY_URL, SITE_URL } from "@/lib/site";
 
@@ -25,6 +25,7 @@ export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PU
     "",
   ];
   if (d) lines.push("## Deployment", "", `- Network: ${d.label}`, `- Pool: ${d.pool}`, `- Passport: ${d.passport}`, "");
+  lines.push(`## ${FUNDING_NOTE.title}`, "", FUNDING_NOTE.body, "");
   lines.push("## Quickstart (CLI)", "");
   QUICKSTART.forEach((s, i) => lines.push(`${i + 1}. ${s.title}. ${s.detail}`, "", "```sh", s.command, "```", ""));
   lines.push("## MCP server", "", "Binary `supercuts-mcp` (stdio by default, Streamable HTTP with SUPERCUTS_MCP_HTTP).", "", "```json", MCP_CONFIG, "```", "");

@@ -9,9 +9,9 @@ import { Toc } from "@/components/docs/toc";
 import { CopyButton } from "@/components/ui/copy-button";
 import { CopyCommand } from "@/components/ui/copy-command";
 import { highlight } from "@/lib/highlight";
-import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, DOCS_SECTIONS, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
+import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, FUNDING_NOTE, DOCS_SECTIONS, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
 import { PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
-import { AGENT_RULES_KO, CLI_KO, cliKey, DOCS_INTRO_KO, ENV_KO, PACKAGE_KO, QUICKSTART_KO, ROLE_SUMMARY_KO, SECTION_KO, TOOL_KO } from "@/lib/docs-ko";
+import { FUNDING_NOTE_KO, AGENT_RULES_KO, CLI_KO, cliKey, DOCS_INTRO_KO, ENV_KO, PACKAGE_KO, QUICKSTART_KO, ROLE_SUMMARY_KO, SECTION_KO, TOOL_KO } from "@/lib/docs-ko";
 import { tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -65,6 +65,10 @@ export default async function DocsPage() {
               <code className="font-mono text-ink">--network hsp-testnet</code>
               {t({ en: " with the testnet relayer.", ko: "을 사용하세요." })}
             </p>
+            <aside className="grid max-w-2xl gap-1.5 border-l-2 border-blue bg-blue-tint px-5 py-4 text-sm leading-6" data-testid="funding-note">
+              <p className="font-medium text-ink">{(ko ? FUNDING_NOTE_KO : FUNDING_NOTE).title}</p>
+              <p className="text-ink-soft">{(ko ? FUNDING_NOTE_KO : FUNDING_NOTE).body}</p>
+            </aside>
             <ol className="grid gap-6">
               {QUICKSTART.map((s, i) => (
                 <li key={s.title} className="grid gap-3 border-l border-line pl-5">
