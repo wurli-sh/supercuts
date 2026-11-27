@@ -340,7 +340,9 @@ async function main() {
       ab("wait", "--fn", "document.documentElement.lang === 'ko' && document.querySelector('h1')?.textContent.includes('에이전트')");
       const ko = evalJs("[document.querySelector('[data-testid=rail-nav] a[href=\"/\"] ~ div a')?.textContent ?? '', document.querySelector('[aria-label=\"한국어\"]').getAttribute('aria-pressed')]");
       ab("open", new URL("/explorer", base).href);
-      ab("wait", "--fn", "/숨깁니다/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      // a cold production render reads the chain on the server first, which can pass the 25 s default: allow one retry
+      const koSentence = "/숨깁니다/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')";
+      try { ab("wait", "--fn", koSentence); } catch { ab("wait", "--fn", koSentence); }
       ab("find", "role", "button", "click", "--name", "English");
       ab("wait", "--fn", "document.documentElement.lang === 'en' && /hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
       assert(ko[1] === "true", `Korean flag pressed: ${ko[1]}`);
