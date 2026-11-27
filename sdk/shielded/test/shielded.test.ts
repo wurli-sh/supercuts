@@ -85,4 +85,21 @@ describe("note wallet", () => {
     expect((await w.importReceived(other)).leafIndex).toBe(7);
     await store.db.close();
   });
+
+  // One owner home holds the notes of several hosted sellers (nova, pixel, ...), each with its own note key. A wallet must
+  // only ever see its own key's notes on its own pool, or a withdraw would spend another seller's note (2026-11-27 e2e).
+  it("lists only notes of its own key and pool when a store is shared", async () => {
+    const store = await createStore({ schema: "local", agentId: "owner", stateKey: newStateKey() });
+    const mine = new NoteWallet(store, pool, buyer);
+    const theirs = new NoteWallet(store, pool, seller);
+    const otherPool = new NoteWallet(store, { ...pool, pool: "0x" + "c".repeat(40) }, buyer);
+    const put = async (w: NoteWallet, amount: bigint, leaf: number) => w.markInserted(await w.addPending(w.createNote(amount)), leaf);
+    await put(mine, 3n * U, 0);
+    await put(theirs, 2n * U, 1);
+    await put(otherPool, 1n * U, 2);
+    expect((await mine.listSpendable()).map((n) => n.note.amount)).toEqual([3n * U]);
+    expect(await theirs.balance()).toBe(2n * U);
+    expect(await otherPool.balance()).toBe(1n * U);
+    await store.db.close();
+  });
 });

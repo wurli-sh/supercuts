@@ -28,8 +28,11 @@ export class NoteWallet {
   }
   async listSpendable(includeReservedBy?: string): Promise<SpendableNote[]> {
     const rows = await this.store.listNotes<OwnedNote>(["spendable", "reserved"]);
+    // A store can hold several keys' notes (one owner home for many hosted sellers): only this key's, on this pool.
+    const ours = (n: OwnedNote | null | undefined) => !!n && BigInt(n.ownerAx) === BigInt(this.owner[0]) && BigInt(n.ownerAy) === BigInt(this.owner[1])
+      && BigInt(n.pool) === BigInt(this.pool.pool) && BigInt(n.chainId) === BigInt(this.pool.chainId);
     return rows
-      .filter((r) => r.kind === "own" && r.leafIndex !== null && (r.status === "spendable" || (includeReservedBy && r.reservedBy === includeReservedBy)))
+      .filter((r) => r.kind === "own" && r.leafIndex !== null && ours(r.opening) && (r.status === "spendable" || (includeReservedBy && r.reservedBy === includeReservedBy)))
       .map((r) => ({ commitment: r.commitment, leafIndex: r.leafIndex!, note: r.opening!, status: r.status, reservedBy: r.reservedBy }));
   }
   async balance(): Promise<bigint> {
