@@ -5,6 +5,9 @@
 # `render services create` (as walrus's deploy script does) and sets the sync:false secrets from
 # ~/.supercuts/hosted/testnet.json. Nothing secret is in this file. Migrations run from `pnpm provision:supabase`,
 # not at boot (MIGRATE=0: the service roles cannot create schemas, D-25).
+# D-43: the *-mainnet pair serves hsk-mainnet (chain 177, USDC.e, eip3009 rail). It shares the Supabase project and roles
+# and keeps its rows apart with STORE_AGENT_PREFIX; create it with `HOSTED_ENV=mainnet pnpm provision:render --apply`
+# after the mainnet deploy (secrets from ~/.supercuts/hosted/mainnet.json).
 # No scheduled keep-alive: `pnpm hosting:warm` wakes them right before a demo, recording or e2e run.
 services:
   - type: web
@@ -57,6 +60,66 @@ services:
         value: https://supercuts-seoul-sellers.onrender.com
       - key: RELAYER_URL
         value: https://supercuts-seoul-relayer.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPERCUTS_STATE_KEY
+        sync: false
+      - key: SELLER_AGENTS
+        sync: false
+  - type: web
+    name: supercuts-seoul-relayer-mainnet
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    repo: https://github.com/wurli-sh/supercuts-seoul
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVICE
+        value: relayer
+      - key: NETWORK
+        value: hsk-mainnet
+      - key: MIGRATE
+        value: "0"
+      - key: STORE_AGENT_PREFIX
+        value: "hsk-mainnet:"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPERCUTS_STATE_KEY
+        sync: false
+      - key: RELAYER_PRIVATE_KEY
+        sync: false
+  - type: web
+    name: supercuts-seoul-sellers-mainnet
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    repo: https://github.com/wurli-sh/supercuts-seoul
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVICE
+        value: sellers
+      - key: NETWORK
+        value: hsk-mainnet
+      - key: MIGRATE
+        value: "0"
+      - key: STORE_AGENT_PREFIX
+        value: "hsk-mainnet:"
+      - key: SELLER_ORIGIN
+        value: https://supercuts-seoul-sellers-mainnet.onrender.com
+      - key: RELAYER_URL
+        value: https://supercuts-seoul-relayer-mainnet.onrender.com
       - key: DATABASE_URL
         sync: false
       - key: SUPERCUTS_STATE_KEY

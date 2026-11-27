@@ -18,15 +18,22 @@ import { initCrypto } from "@supercuts/core";
 import { loadDeployment, network, publicClient, supercutsPassportAbi, waitFor, walletClient } from "@supercuts/evm";
 import { initHome, notePublicKey, readKeys, signRequest, HttpRelayer, type Policy } from "@supercuts/coordinator";
 import { newTransportKeys } from "@supercuts/transport";
-import { out, root } from "./lib/ops.ts";
+import { loadApprovals, out, root } from "./lib/ops.ts";
 import { loadSecrets, newHex32, roleUrl, saveSecrets } from "./lib/hosted-secrets.ts";
 import { SELLER_POLICY } from "./lib/localnet.ts";
 
 const apply = process.argv.includes("--apply");
 const ENV = process.env.HOSTED_ENV ?? "testnet";
+if (ENV !== "testnet" && ENV !== "mainnet") throw new Error("HOSTED_ENV must be testnet or mainnet");
 const REPO = "https://github.com/wurli-sh/supercuts-seoul";
-const NETWORK = "hsp-testnet";
-const NAMES = { relayer: "supercuts-seoul-relayer", sellers: "supercuts-seoul-sellers" } as const;
+// D-43: HOSTED_ENV=mainnet creates a second pair for hsk-mainnet. It shares the Supabase project and roles with testnet
+// (never new role passwords: that would break the testnet pair) and keeps its rows apart with STORE_AGENT_PREFIX.
+const MAINNET = ENV === "mainnet";
+const NETWORK = MAINNET ? "hsk-mainnet" : "hsp-testnet";
+const SUFFIX = MAINNET ? "-mainnet" : "";
+const PREFIX = MAINNET ? "hsk-mainnet:" : "";
+const RAIL = MAINNET ? "eip3009" : "hsp";
+const NAMES = { relayer: `supercuts-seoul-relayer${SUFFIX}`, sellers: `supercuts-seoul-sellers${SUFFIX}` } as const;
 const SELLERS = [{ handle: "nova", tier: 1 }, { handle: "pixel", tier: 1 }, { handle: "ghost", tier: 0 }] as const;
 const ownerHome = join(homedir(), ".supercuts", "hosted", `${ENV}-owner`);
 
@@ -43,7 +50,10 @@ const services = (): Svc[] => (JSON.parse(render(["services", "--output", "json"
 const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 const pushed = execFileSync("git", ["branch", "-r", "--contains", head], { cwd: root, encoding: "utf8" }).includes("origin/main");
 const sec = loadSecrets(ENV);
+if (MAINNET) sec.supabase ??= loadSecrets("testnet").supabase;
 const problems: string[] = [];
+if (!existsSync(join(root, "config/deployments", `${NETWORK}.json`))) problems.push(`no ${NETWORK} deployment yet (config/deployments/${NETWORK}.json); deploy the contracts first`);
+if (MAINNET) { const ap = loadApprovals(); if (!ap.ok || ap.approvals.provisionHosting !== true) problems.push("H-0: config/approvals.json needs provisionHosting: true"); }
 if (!sec.supabase) problems.push("run `pnpm provision:supabase --apply` first (no role passwords)");
 if (!existsSync(join(homedir(), ".supercuts/wallets/relayer.json"))) problems.push("~/.supercuts/wallets/relayer.json missing");
 if (!pushed) problems.push(`HEAD ${head.slice(0, 7)} is not on origin/main; push first (Render builds from GitHub)`);
@@ -56,8 +66,8 @@ const relayerUrl = ours(NAMES.relayer)?.url || `https://${NAMES.relayer}.onrende
 const sellersUrl = ours(NAMES.sellers)?.url || `https://${NAMES.sellers}.onrender.com`;
 const plan = {
   repo: REPO, commit: head, network: NETWORK,
-  relayer: { name: NAMES.relayer, exists: Boolean(ours(NAMES.relayer)), env: ["NODE_ENV", "SERVICE", "NETWORK", "MIGRATE", "DATABASE_URL*", "SUPERCUTS_STATE_KEY*", "RELAYER_PRIVATE_KEY*"] },
-  sellers: { name: NAMES.sellers, exists: Boolean(ours(NAMES.sellers)), env: ["NODE_ENV", "SERVICE", "NETWORK", "MIGRATE", "SELLER_ORIGIN", "RELAYER_URL", "DATABASE_URL*", "SUPERCUTS_STATE_KEY*", "SELLER_AGENTS*"] },
+  relayer: { name: NAMES.relayer, exists: Boolean(ours(NAMES.relayer)), env: ["NODE_ENV", "SERVICE", "NETWORK", "MIGRATE", ...(PREFIX ? ["STORE_AGENT_PREFIX"] : []), "DATABASE_URL*", "SUPERCUTS_STATE_KEY*", "RELAYER_PRIVATE_KEY*"] },
+  sellers: { name: NAMES.sellers, exists: Boolean(ours(NAMES.sellers)), env: ["NODE_ENV", "SERVICE", "NETWORK", "MIGRATE", ...(PREFIX ? ["STORE_AGENT_PREFIX"] : []), "SELLER_ORIGIN", "RELAYER_URL", "DATABASE_URL*", "SUPERCUTS_STATE_KEY*", "SELLER_AGENTS*"] },
   sellerPassports: SELLERS.map((s) => `${s.handle} (tier ${s.tier}) -> ${sellersUrl}/s/${s.handle}`),
   note: "* = secret, set only at creation (the Render CLI cannot update env vars of an existing service)",
 };
@@ -85,12 +95,12 @@ const ensure = (name: string, env: Record<string, string>): { id: string; url: s
   return { id: c.id, url: c.serviceDetails?.url ?? `https://${name}.onrender.com` };
 };
 const rel = ensure(NAMES.relayer, {
-  NODE_ENV: "production", SERVICE: "relayer", NETWORK, MIGRATE: "0",
+  NODE_ENV: "production", SERVICE: "relayer", NETWORK, MIGRATE: "0", ...(PREFIX ? { STORE_AGENT_PREFIX: PREFIX } : {}),
   DATABASE_URL: roleUrl(sec.supabase!, "supercuts_relayer"), SUPERCUTS_STATE_KEY: sec.stateKeys.relayer, RELAYER_PRIVATE_KEY: relayerKey,
 });
 // the sellers must reach the relayer's actual URL (Render adds a suffix when a subdomain is taken)
 const sel = ensure(NAMES.sellers, {
-  NODE_ENV: "production", SERVICE: "sellers", NETWORK, MIGRATE: "0", SELLER_ORIGIN: sellersUrl, RELAYER_URL: rel.url,
+  NODE_ENV: "production", SERVICE: "sellers", NETWORK, MIGRATE: "0", ...(PREFIX ? { STORE_AGENT_PREFIX: PREFIX } : {}), SELLER_ORIGIN: sellersUrl, RELAYER_URL: rel.url,
   DATABASE_URL: roleUrl(sec.supabase!, "supercuts_sellers"), SUPERCUTS_STATE_KEY: sec.stateKeys.sellers, SELLER_AGENTS: JSON.stringify(sec.sellerAgents),
 });
 
@@ -105,7 +115,7 @@ const rh = await health(rUrl);
 if (!rh) out({ ok: false, error: `relayer ${rUrl} not healthy after deploy`, created }, false);
 
 // seller passports: owner = local owner home, endpoint = hosted sellers URL
-if (!existsSync(join(ownerHome, "keys", "agent.json"))) initHome(ownerHome, { role: "seller", network: NETWORK, relayerUrl: rUrl, fundingRail: "hsp", pollMs: 1_500 });
+if (!existsSync(join(ownerHome, "keys", "agent.json"))) initHome(ownerHome, { role: "seller", network: NETWORK, relayerUrl: rUrl, fundingRail: RAIL, pollMs: 1_500 });
 const owner = readKeys(ownerHome).wallet.address;
 const net = network(NETWORK);
 const pub = publicClient(net);

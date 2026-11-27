@@ -9,7 +9,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { envValue, out, root, today } from "./lib/ops.ts";
 
-const NAMES = { relayer: "supercuts-seoul-relayer", sellers: "supercuts-seoul-sellers" } as const;
+// HOSTED_ENV=mainnet targets the hsk-mainnet pair (D-43); the default is the hsp-testnet pair.
+const SUFFIX = process.env.HOSTED_ENV === "mainnet" ? "-mainnet" : "";
+const NAMES = { relayer: `supercuts-seoul-relayer${SUFFIX}`, sellers: `supercuts-seoul-sellers${SUFFIX}` } as const;
 type Svc = { id: string; name: string; repo: string; branch: string; url: string; suspended: string };
 
 // The repo is the identity of our services. Without a git remote, fall back to the Seoul repo (AGENTS.md) rather than
@@ -79,7 +81,7 @@ if (mode === "check") {
   const report = { checkedAt: new Date().toISOString(), repo: slug, render: rs.ok ? { ok: true, visibleServices: services.length } : rs, services: checks, lookalikes, supabase: sb, resourcesChanged: false };
   if (flags.includes("--record") && ok) {
     mkdirSync(resolve(root, "docs/evidence"), { recursive: true });
-    writeFileSync(resolve(root, `docs/evidence/hosting-health-${today()}.json`), JSON.stringify(report, null, 2) + "\n");
+    writeFileSync(resolve(root, `docs/evidence/hosting-health-${SUFFIX ? "mainnet-" : ""}${today()}.json`), JSON.stringify(report, null, 2) + "\n");
   }
   out({ ok, ...report }, ok);
 } else if (mode === "warm") {

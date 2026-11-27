@@ -1,12 +1,13 @@
 // Wraps `forge script Deploy`. Usage: bun scripts/deploy.ts <network> [--rpc <url>]
 // env: DEPLOYER_PK (hex, never logged) or --anvil for anvil's first account; RELAYER (attester address).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, http } from "viem";
+import { railEvidence } from "./lib/promotion.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [network, ...rest] = process.argv.slice(2);
@@ -28,21 +29,7 @@ if (net.chainId === 177) {
   const ap = resolve(root, "config/approvals.json");
   if (!existsSync(ap) || JSON.parse(readFileSync(ap, "utf8")).mainnetDeploy !== true) throw new Error("mainnet deploy needs config/approvals.json with mainnetDeploy: true (H-0)");
   testedDeployment = JSON.parse(readFileSync(resolve(root, "config/deployments/hsp-testnet.json"), "utf8"));
-  const dir = resolve(root, "docs/evidence");
-  const ev = existsSync(dir) ? readdirSync(dir) : [];
-  // evidence must exist *and* record passing checks
-  const passed = (rail: "hsp" | "eip3009") => ev.filter((f) => /^e2e-hsp-testnet-.*\.json$/.test(f)).some((f) => {
-    const j = JSON.parse(readFileSync(resolve(dir, f), "utf8"));
-    const checks = j.checks && typeof j.checks === "object" ? Object.values(j.checks) : [];
-    return j.pass === true
-      && j.rail === rail && (rail === "hsp" || j.withCrash === true)
-      && j["disclosure-shielded"]?.checks?.finalized === true
-      && j["disclosure-public"]?.checks?.finalized === true
-      && j.deployment?.pool?.toLowerCase() === testedDeployment.pool.toLowerCase()
-      && j.deployment?.passport?.toLowerCase() === testedDeployment.passport.toLowerCase()
-      && checks.length > 0 && checks.every((v) => (v as { pass?: boolean }).pass === true);
-  });
-  if (!passed("hsp") || !passed("eip3009")) throw new Error("mainnet deploy needs passing HSP and EIP-3009 with crash recovery e2e evidence for the current hsp-testnet deployment (D-40)");
+  if (!railEvidence("hsp", testedDeployment) || !railEvidence("eip3009", testedDeployment)) throw new Error("mainnet deploy needs passing HSP and EIP-3009 with crash recovery e2e evidence for the current hsp-testnet deployment (D-40)");
 }
 const relayer = process.env.RELAYER;
 if (!relayer) throw new Error("RELAYER (attester address) required");

@@ -11,7 +11,7 @@ const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`
 await initCrypto();
 const net = network(env("NETWORK"), process.env.RPC_URL);
 const deployment: Deployment = process.env.SUPERCUTS_DEPLOYMENT_JSON ? JSON.parse(process.env.SUPERCUTS_DEPLOYMENT_JSON) : loadDeployment(net.name);
-const store = await createStore({ databaseUrl: process.env.DATABASE_URL, pgliteDir: process.env.PGLITE_DIR, schema: "relayer", agentId: "relayer", stateKey: env("SUPERCUTS_STATE_KEY"), migrate: process.env.MIGRATE !== "0" });
+const store = await createStore({ databaseUrl: process.env.DATABASE_URL, pgliteDir: process.env.PGLITE_DIR, schema: "relayer", agentId: `${process.env.STORE_AGENT_PREFIX ?? ""}relayer`, stateKey: env("SUPERCUTS_STATE_KEY"), migrate: process.env.MIGRATE !== "0" });
 const account = privateKeyToAccount(env("RELAYER_PRIVATE_KEY") as `0x${string}`);
 const app = createRelayerApp({ store, net, deployment, pub: publicClient(net), account, rateLimit: { perMinute: Number(process.env.RATE_LIMIT_PER_MINUTE ?? 120) }, log: (e, d) => console.error(JSON.stringify({ e, ...d })) });
 const port = Number(process.env.PORT ?? 3000);

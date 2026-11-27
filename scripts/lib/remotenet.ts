@@ -74,8 +74,9 @@ export async function startRemotenet(o: RemoteOptions): Promise<Remotenet> {
   const setTier = async (wallet: Address, tier: number) => {
     await waitFor(pub, await aw.writeContract({ address: d.passport, abi: supercutsPassportAbi, functionName: "setTier", args: [wallet, tier] }), { blocks: 1 });
   };
-  const relayerUrl = process.env.RELAYER_URL ?? "https://supercuts-seoul-relayer.onrender.com";
-  const sellersUrl = process.env.SELLERS_URL ?? "https://supercuts-seoul-sellers.onrender.com";
+  const suffix = o.network === "hsk-mainnet" ? "-mainnet" : ""; // D-43: the mainnet pair (render.yaml)
+  const relayerUrl = process.env.RELAYER_URL ?? `https://supercuts-seoul-relayer${suffix}.onrender.com`;
+  const sellersUrl = process.env.SELLERS_URL ?? `https://supercuts-seoul-sellers${suffix}.onrender.com`;
   if (!/^https:\/\//.test(relayerUrl) || !/^https:\/\//.test(sellersUrl)) throw new Error("RELAYER_URL and SELLERS_URL must be https");
 
   // circuit artifacts through the production installer from a local fixture server (D-29)
