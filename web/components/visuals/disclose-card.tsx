@@ -1,4 +1,6 @@
 import { highlight } from "@/lib/highlight";
+import { tr } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const SCOPE = `scope: {
   deal:   "7f2c",
@@ -9,7 +11,8 @@ const SCOPE = `scope: {
 proof:  matches pool root ✓`;
 
 /** supermemory's scoped-query card, as a disclosure: one deal, one auditor key, everything else stays private. */
-export function DiscloseCard() {
+export async function DiscloseCard() {
+  const lang = await getLocale();
   return (
     <div className="mx-auto grid w-full max-w-72 gap-0 shadow-float">
       <p className="border border-line bg-bg px-3 py-2 font-mono text-xs text-ink">
@@ -19,8 +22,8 @@ export function DiscloseCard() {
         <code className="language-typescript" dangerouslySetInnerHTML={{ __html: highlight(SCOPE, "typescript") }} />
       </pre>
       <p className="flex items-center justify-between border border-blue-stroke bg-blue-tint px-3 py-2 font-mono text-micro tracking-wider">
-        <span className="text-blue">● 1 deal disclosed</span>
-        <span className="text-ink-soft">41 still private</span>
+        <span className="text-blue">{tr(lang, { en: "● 1 deal disclosed", ko: "● 거래 1건 공개" })}</span>
+        <span className="text-ink-soft">{tr(lang, { en: "41 still private", ko: "41건은 비공개" })}</span>
       </p>
     </div>
   );

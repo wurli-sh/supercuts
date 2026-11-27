@@ -334,6 +334,18 @@ async function main() {
       ab("set", "media", "no-preference");
       assert(a === b, "timeline still changes under reduced motion");
     });
+    check("i18n: the flag switch renders Korean, then English again", () => {
+      ab("open", new URL("/", base).href);
+      ab("find", "role", "button", "click", "--name", "한국어");
+      ab("wait", "--fn", "document.documentElement.lang === 'ko' && document.querySelector('h1')?.textContent.includes('에이전트')");
+      const ko = evalJs("[document.querySelector('[data-testid=rail-nav] a[href=\"/\"] ~ div a')?.textContent ?? '', document.querySelector('[aria-label=\"한국어\"]').getAttribute('aria-pressed')]");
+      ab("open", new URL("/explorer", base).href);
+      ab("wait", "--fn", "/숨깁니다/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      ab("find", "role", "button", "click", "--name", "English");
+      ab("wait", "--fn", "document.documentElement.lang === 'en' && /hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      assert(ko[1] === "true", `Korean flag pressed: ${ko[1]}`);
+      return "ko -> en";
+    });
     check("llms.txt: plain text with the MCP, CLI and SDK sections", () => {
       const body = execFileSync("curl", ["-s", "-m", "30", "-D", "-", new URL("/llms.txt", base).href], { encoding: "utf8" });
       assert(/content-type: text\/plain/i.test(body), "not text/plain");

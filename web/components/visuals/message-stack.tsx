@@ -4,14 +4,16 @@ import { motion, useInView } from "motion/react";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 import { useRef } from "react";
 import { EASE } from "@/lib/motion";
+import { useT } from "@/components/locale-provider";
 
 /** supermemory's "memory versions" card stack, as a negotiation: two struck offers behind the signed terms. */
 const BEHIND = [
-  { text: "Offer · 40.00 USDC", tag: "Countered" },
-  { text: "Counter · 37.00 USDC", tag: "Accepted" },
+  { text: { en: "Offer · 40.00 USDC", ko: "제안 · 40.00 USDC" }, tag: { en: "Countered", ko: "역제안됨" } },
+  { text: { en: "Counter · 37.00 USDC", ko: "역제안 · 37.00 USDC" }, tag: { en: "Accepted", ko: "수락됨" } },
 ] as const;
 
 export function MessageStack() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.4 });
   const reduce = useReducedAfterMount();
@@ -20,14 +22,14 @@ export function MessageStack() {
     <div ref={ref} className="relative mx-auto grid w-full max-w-72 gap-0">
       {BEHIND.map((b, i) => (
         <motion.div
-          key={b.text}
+          key={b.text.en}
           initial={false}
           animate={show ? { opacity: 1, filter: "blur(0px)" } : { opacity: 0, filter: "blur(8px)" }}
           transition={{ duration: 0.6, ease: EASE, delay: i * 0.15 }}
           className={i === 0 ? "mx-6 flex h-8 items-center justify-between border border-line bg-bg/70 px-3 text-xs text-ink-faint line-through" : "mx-3 -mt-1 flex h-8 items-center justify-between border border-line bg-bg/85 px-3 text-xs text-ink-soft line-through"}
         >
-          <span>{b.text}</span>
-          <span className="font-mono text-micro tracking-wider no-underline">{b.tag}</span>
+          <span>{t(b.text)}</span>
+          <span className="font-mono text-micro tracking-wider no-underline">{t(b.tag)}</span>
         </motion.div>
       ))}
       <motion.div
@@ -38,11 +40,11 @@ export function MessageStack() {
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-micro tracking-wider text-ink-faint">deal_7f2c</span>
-          <span className="bg-blue px-1.5 py-0.5 font-mono text-micro tracking-wider text-white">Signed</span>
+          <span className="bg-blue px-1.5 py-0.5 font-mono text-micro tracking-wider text-white">{t({ en: "Signed", ko: "서명됨" })}</span>
         </div>
-        <p className="text-sm font-semibold text-ink">Translate 12 pages by 18:00</p>
-        <p className="text-xs leading-5 text-ink-soft">Agreed at 37.00 USDC. Signed by both agents, inside the encrypted channel.</p>
-        <p className="border-t border-rule pt-2 font-mono text-micro tracking-wider text-ink-faint">Buyer agent ↔ seller agent · 3 messages</p>
+        <p className="text-sm font-semibold text-ink">{t({ en: "Translate 12 pages by 18:00", ko: "18:00까지 12페이지 번역" })}</p>
+        <p className="text-xs leading-5 text-ink-soft">{t({ en: "Agreed at 37.00 USDC. Signed by both agents, inside the encrypted channel.", ko: "37.00 USDC에 합의. 암호화된 채널 안에서 두 에이전트가 서명했습니다." })}</p>
+        <p className="border-t border-rule pt-2 font-mono text-micro tracking-wider text-ink-faint">{t({ en: "Buyer agent ↔ seller agent · 3 messages", ko: "구매자 에이전트 ↔ 판매자 에이전트 · 메시지 3개" })}</p>
       </motion.div>
     </div>
   );

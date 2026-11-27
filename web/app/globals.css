@@ -39,7 +39,7 @@
   --color-skeleton-shine: #f7f7f8;
   --color-ring: #175cd4;
 
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Type scale additions (supermemory): statement headings, dek, mono micro labels. */

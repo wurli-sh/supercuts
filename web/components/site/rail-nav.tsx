@@ -10,6 +10,8 @@ import { cn } from "@/lib/cn";
 import { swap } from "@/lib/motion";
 import { GITHUB_URL, NAV_LINKS } from "@/lib/site";
 import { Wordmark } from "./mark";
+import { LangSwitch } from "./lang-switch";
+import { useT } from "@/components/locale-provider";
 
 type LinkId = (typeof NAV_LINKS)[number]["id"];
 
@@ -34,6 +36,7 @@ function useActiveSection(enabled: boolean): LinkId | null {
 const EXTERNAL = [{ href: GITHUB_URL, label: "GitHub" }] as const;
 
 function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
+  const t = useT();
   return (
     <>
       <ul role="list" className="grid gap-0.5">
@@ -46,7 +49,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
               className={cn("group flex items-center gap-2 py-1 text-sm transition-colors duration-200 ease-out", active === l.id ? "text-ink" : "text-ink-faint hover:text-ink")}
             >
               <span className={cn("size-1 transition-colors duration-200", active === l.id ? "bg-blue" : "bg-transparent")} aria-hidden />
-              {l.label}
+              {t(l.label)}
             </Link>
           </li>
         ))}
@@ -61,12 +64,14 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
           </li>
         ))}
       </ul>
+      <LangSwitch />
     </>
   );
 }
 
 /** supermemory's left rail on wide screens; a top bar with a sheet below 1024px. */
 export function RailNav() {
+  const t = useT();
   const pathname = usePathname();
   const section = useActiveSection(pathname === "/");
   const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : pathname.startsWith("/docs") ? "docs" : section;
@@ -84,9 +89,9 @@ export function RailNav() {
 
   return (
     <>
-      <nav aria-label="Site" data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col px-10 py-14 lg:flex">
+      <nav aria-label={t({ en: "Site", ko: "사이트" })} data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col px-10 py-14 lg:flex">
         <div className="grid gap-8">
-          <Link href="/" aria-label="Supercuts home">
+          <Link href="/" aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
             <Wordmark />
           </Link>
           <div className="grid gap-6">
@@ -96,7 +101,7 @@ export function RailNav() {
       </nav>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-rule bg-bg/90 px-5 backdrop-blur lg:hidden">
-        <Link href="/" aria-label="Supercuts home">
+        <Link href="/" aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
           <Wordmark />
         </Link>
         <button
@@ -107,13 +112,13 @@ export function RailNav() {
           data-testid="menu-button"
           className="inline-flex h-9 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink"
         >
-          {open ? "Close" : "Menu"}
+          {open ? t({ en: "Close", ko: "닫기" }) : t({ en: "Menu", ko: "메뉴" })}
         </button>
         <AnimatePresence>
           {open ? (
             <motion.nav
               id="mobile-nav"
-              aria-label="Site"
+              aria-label={t({ en: "Site", ko: "사이트" })}
               initial={{ opacity: 0, filter: "blur(6px)" }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, filter: "blur(6px)" }}

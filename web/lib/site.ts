@@ -16,10 +16,10 @@ export const SETUP_COMMAND = "supercuts init --role buyer --network hsk-mainnet"
 
 /** Rail nav: landing anchors (highlighted while in view) and the explorer. */
 export const NAV_LINKS = [
-  { id: "top", href: "/", label: "Home" },
-  { id: "how", href: "/#how", label: "How it works" },
-  { id: "privacy", href: "/#privacy", label: "Privacy" },
-  { id: "verify", href: "/#verify", label: "Verify" },
-  { id: "explorer", href: "/explorer", label: "Explorer" },
-  { id: "docs", href: "/docs", label: "Docs" },
+  { id: "top", href: "/", label: { en: "Home", ko: "홈" } },
+  { id: "how", href: "/#how", label: { en: "How it works", ko: "작동 방식" } },
+  { id: "privacy", href: "/#privacy", label: { en: "Privacy", ko: "프라이버시" } },
+  { id: "verify", href: "/#verify", label: { en: "Verify", ko: "검증" } },
+  { id: "explorer", href: "/explorer", label: { en: "Explorer", ko: "익스플로러" } },
+  { id: "docs", href: "/docs", label: { en: "Docs", ko: "문서" } },
 ] as const;

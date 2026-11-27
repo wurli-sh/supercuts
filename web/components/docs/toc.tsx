@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/components/locale-provider";
+
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 
@@ -32,10 +34,11 @@ function useActive(ids: readonly string[]): string {
 
 /** Minimal right-hand table of contents: a hairline track with a blue bar beside the current section. */
 export function Toc({ items }: { items: readonly Item[] }) {
+  const t = useT();
   const ids = useMemo(() => items.map((i) => i.id), [items]);
   const active = useActive(ids);
   return (
-    <nav aria-label="On this page" className="sticky top-20 grid gap-3" data-testid="docs-toc">
+    <nav aria-label={t({ en: "On this page", ko: "이 페이지에서" })} className="sticky top-20 grid gap-3" data-testid="docs-toc">
       <ul role="list" className="grid border-l border-line">
         {items.map((s) => {
           const on = s.id === active;

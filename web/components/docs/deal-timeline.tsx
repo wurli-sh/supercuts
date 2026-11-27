@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/components/locale-provider";
+
 import { useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -24,6 +26,7 @@ const reachedAt = (ms: number) => REACHED.filter((r) => r <= ms).length - 1;
 const fmt = (ms: number) => `+${(ms / 1000).toFixed(3)} s`;
 
 export function DealTimeline() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const reduce = useReducedAfterMount();
@@ -52,12 +55,12 @@ export function DealTimeline() {
     <figure ref={ref} className="border border-line bg-surface" data-testid="docs-deal-timeline">
       <div className="grid gap-5 p-4 md:p-6">
         <div className="flex items-center justify-between font-mono text-micro tracking-wider text-ink-faint">
-          <span>Fig. 2 · one shielded deal, recorded run</span>
+          <span>{t({ en: "Fig. 2 · one shielded deal, recorded run", ko: "그림 2 · 차폐 거래 하나, 기록된 실행" })}</span>
           <span ref={clockRef} className="tabular-nums text-blue" aria-hidden>
             {fmt(reduce ? TOTAL : 0)}
           </span>
         </div>
-        <ol className="grid grid-cols-5 gap-1" aria-label="Deal states in order: draft, negotiating, agreed, settling, delivered. The recorded run took 3.2 seconds.">
+        <ol className="grid grid-cols-5 gap-1" aria-label={t({ en: "Deal states in order: draft, negotiating, agreed, settling, delivered. The recorded run took 3.2 seconds.", ko: "거래 상태 순서: draft, negotiating, agreed, settling, delivered. 기록된 실행은 3.2초가 걸렸습니다." })}>
           {STEPS.map((s, i) => {
             const done = i <= current;
             const now = i === current;
@@ -71,7 +74,7 @@ export function DealTimeline() {
           })}
         </ol>
         <figcaption className="font-mono text-xs text-ink-faint">
-          On chain during all of this: one claim, one private transfer. <span className="text-ink">No price, no seller address.</span>
+          {t({ en: "On chain during all of this: one claim, one private transfer.", ko: "이 모든 과정 동안 체인에는: 청구 하나, 비공개 전송 하나." })} <span className="text-ink">{t({ en: "No price, no seller address.", ko: "가격도, 판매자 주소도 없습니다." })}</span>
         </figcaption>
       </div>
     </figure>
