@@ -5,7 +5,8 @@ import { getAddress, isAddressEqual, type Account, type Address, type Hex } from
 import { MAX_HSP_FEE } from "@supercuts/core";
 import type { ToolCaller } from "./caller.ts";
 
-export const MERCHANT_NAME = "Supercuts";
+// HSP groups and attributes a team's payments by merchant_name; the owner confirmed this value on 2026-11-27.
+export const MERCHANT_NAME = "supercuts-seoul";
 export const FINAL_OK = ["payment-safe", "payment-finalized"];
 export const FINAL_BAD = ["payment-failed"];
 
@@ -62,7 +63,8 @@ export class AgenticClient {
     const value = formatUsd(p.amount, p.token.decimals);
     const cart = {
       contents: {
-        id: p.orderId, cart_expiry: p.expiresAt.toISOString(), merchant_name: MERCHANT_NAME,
+        // No merchant_name here: HSP sets it from the merchant_name argument (live schema, 2026-11-27).
+        id: p.orderId, user_cart_confirmation_required: true, cart_expiry: p.expiresAt.toISOString(),
         payment_request: {
           method_data: [{ supported_methods: "https://www.x402.org/", data: { x402Version: 2, network: p.token.network, chain_id: p.token.chainId, contract_address: p.token.address, coin: p.token.coin } }],
           details: { id: p.orderId, display_items: [{ label: p.description, amount: { currency: "USD", value } }], total: { label: "Total", amount: { currency: "USD", value } } },
@@ -100,7 +102,9 @@ export class AgenticClient {
   }
   async submit(mandate: unknown): Promise<string> {
     const r = await this.caller.call("submit_payment", { payment_mandate_json: typeof mandate === "string" ? mandate : JSON.stringify(mandate) });
-    return String(pick(r, "status") ?? "payment-submitted");
+    // Live HSP answers {data: {flow_id, metadata: {status, message}}}; the emulator used to answer {status}.
+    const meta = (r.data as Record<string, unknown> | undefined)?.metadata as Record<string, unknown> | undefined;
+    return String(meta?.status ?? pick(r, "status") ?? "payment-submitted");
   }
   async query(flowId: string): Promise<PaymentStatus> {
     const r = await this.caller.call("query_payment", { flow_id: flowId, expected_merchant_name: MERCHANT_NAME });
@@ -131,8 +135,8 @@ export class AgenticClient {
       const prepared = await this.prepare(flowId, payer.address, expect);
       await hooks.onQuote?.(prepared);
       if (!payer.signTypedData) throw new Error("payer cannot sign typed data");
-      const e = prepared.eip712;
-      const signature = await payer.signTypedData({ domain: e.domain, types: e.types, primaryType: e.primaryType, message: e.message } as Parameters<NonNullable<Account["signTypedData"]>>[0]);
+      const typed = typedDataToSign(prepared.eip712);
+      const signature = await payer.signTypedData(typed as Parameters<NonNullable<Account["signTypedData"]>>[0]);
       try {
         const mandate = await this.finalize(prepared, signature);
         await hooks.onSubmit?.();
@@ -144,6 +148,17 @@ export class AgenticClient {
       }
     }
   }
+}
+
+/**
+ * Live HSP sends `types.EIP712Domain` and a hex `domain.chainId` ("0x85"). viem derives the domain type itself and wants a
+ * numeric chainId, so both are normalised here; the signed struct is unchanged.
+ */
+export function typedDataToSign(e: Prepared["eip712"]) {
+  const types = { ...e.types };
+  delete types.EIP712Domain;
+  const domain = { ...e.domain, ...(e.domain.chainId != null ? { chainId: Number(e.domain.chainId) } : {}) };
+  return { domain, types, primaryType: e.primaryType, message: e.message };
 }
 
 /** The signature payload must pay exactly our pay_to from our payer, for the order amount plus at most MAX_HSP_FEE. */
