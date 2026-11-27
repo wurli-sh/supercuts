@@ -1,0 +1,219 @@
+{
+  "network": "hsp-testnet",
+  "chainId": 133,
+  "date": "2026-11-27T10:20:45.094Z",
+  "pool": "0x6BB40C8486C03BF62F218235f9DFcE333A28886b",
+  "passport": "0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A",
+  "deployments": [
+    {
+      "contract": "PoseidonT3",
+      "address": "0xb3246c30b3dc805dc6e76354a0f04a821d35a43b",
+      "tx": "0x4f60e992f4eb92f27dd5a44eaaa9207e209960c53412b2f465883d4ac309179f",
+      "block": 36294084,
+      "gasUsed": 5131120
+    },
+    {
+      "contract": "DepositVerifier",
+      "address": "0x1078148e3669f5d97eacb949dd45a16f4692e432",
+      "tx": "0x24044f330cb3cac85bf9f36a084254284efd2495df217b6c55ddbfe99345e222",
+      "block": 36294086,
+      "gasUsed": 450479
+    },
+    {
+      "contract": "TransferVerifier",
+      "address": "0x838ad8170c5bb8e1b558e3599dd8b694358ae3d1",
+      "tx": "0x6ac07793c1dfa3184294f5d7651f8cf5f9b60a55ed5fe1e3871fba3023339fb9",
+      "block": 36294088,
+      "gasUsed": 552219
+    },
+    {
+      "contract": "WithdrawVerifier",
+      "address": "0x567a3f73e1582322ec8af0715b90f83fba10d929",
+      "tx": "0x7b0e78e595d08d259462fb7d879a9f544d7565dc01c41dc68d6823841768690b",
+      "block": 36294090,
+      "gasUsed": 511201
+    },
+    {
+      "contract": "SupercutsShieldedPool",
+      "address": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "tx": "0x93e327cf86e4eda6c1c9297412585a0eaba7564003db1d03e98c9c95fe35239c",
+      "block": 36294092,
+      "gasUsed": 3453094
+    },
+    {
+      "contract": "SupercutsPassport",
+      "address": "0x44d87c090bb1332be5a639be5cdfb53225abdf5a",
+      "tx": "0x0df4fea73b3c69d11815b84a95dd01e5137d357e7070b040c2da25397d57cba1",
+      "block": 36294094,
+      "gasUsed": 1901110
+    }
+  ],
+  "creationCodeHashes": {
+    "depositVerifier": "0x84bf0c6463613a9c924de97378a0f500c93c6607840bbf0245e4420bb0d9a5cf",
+    "passport": "0xf7d0571449dd4a7d990a9303694be84bd3bfb66ee4d3bb85b320b3b09892df73",
+    "pool": "0x951702299775344ded5c3519c312d3607ad6fd11af40792d80f91308173582ae",
+    "poseidon": "0x84b6c3309b397dd2e964437e0090ebfeef9eb19ac7b46199f4a1d9725dced0a8",
+    "transferVerifier": "0xe91478d6ffd2bcb60889373f924ea18882662f56fbcd259b652850a672067b96",
+    "withdrawVerifier": "0x7aa4b4a243edc55e4adcbf7650e4a518c1484b7bc77f3227b597beba86d9f735"
+  },
+  "checks": [
+    {
+      "check": "code exists: poseidon",
+      "ok": true
+    },
+    {
+      "check": "code exists: depositVerifier",
+      "ok": true
+    },
+    {
+      "check": "code exists: transferVerifier",
+      "ok": true
+    },
+    {
+      "check": "code exists: withdrawVerifier",
+      "ok": true
+    },
+    {
+      "check": "code exists: asset",
+      "ok": true
+    },
+    {
+      "check": "code exists: pool",
+      "ok": true
+    },
+    {
+      "check": "code exists: vaultImplementation",
+      "ok": true
+    },
+    {
+      "check": "code exists: passport",
+      "ok": true
+    },
+    {
+      "check": "asset() matches",
+      "ok": true
+    },
+    {
+      "check": "verifierVersion()==1",
+      "ok": true
+    },
+    {
+      "check": "TREE_DEPTH()==20",
+      "ok": true
+    },
+    {
+      "check": "poseidonTwo matches",
+      "ok": true
+    },
+    {
+      "check": "pool.depositVerifier() is the recorded verifier",
+      "ok": true
+    },
+    {
+      "check": "pool.transferVerifier() is the recorded verifier",
+      "ok": true
+    },
+    {
+      "check": "pool.withdrawVerifier() is the recorded verifier",
+      "ok": true
+    },
+    {
+      "check": "vaultImplementation matches",
+      "ok": true
+    },
+    {
+      "check": "currentRoot() readable",
+      "ok": true
+    },
+    {
+      "check": "accountedBalance <= pool token balance",
+      "ok": true
+    },
+    {
+      "check": "depositVerifier bytecode == build",
+      "ok": true
+    },
+    {
+      "check": "transferVerifier bytecode == build",
+      "ok": true
+    },
+    {
+      "check": "withdrawVerifier bytecode == build",
+      "ok": true
+    },
+    {
+      "check": "pool has no owner()",
+      "ok": true
+    },
+    {
+      "check": "pool has no admin()",
+      "ok": true
+    },
+    {
+      "check": "pool has no attester()",
+      "ok": true
+    },
+    {
+      "check": "pool has no pause()",
+      "ok": true
+    },
+    {
+      "check": "pool has no paused()",
+      "ok": true
+    },
+    {
+      "check": "deployment records a relayer",
+      "ok": true
+    },
+    {
+      "check": "relayer is passport attester",
+      "ok": true
+    },
+    {
+      "check": "passport admin is the deployer",
+      "ok": true
+    },
+    {
+      "check": "PoseidonT3 runtime bytecode matches the pinned release",
+      "ok": true
+    },
+    {
+      "check": "poseidon contract matches circomlibjs KAT",
+      "ok": true
+    },
+    {
+      "check": "depositAddress == off-chain CREATE2",
+      "ok": true
+    }
+  ],
+  "hosted": {
+    "relayer": {
+      "url": "https://supercuts-seoul-relayer.onrender.com",
+      "ok": true
+    },
+    "sellers": {
+      "url": "https://supercuts-seoul-sellers.onrender.com",
+      "ok": true
+    },
+    "passports": [
+      {
+        "handle": "nova",
+        "wallet": "0x71ab1AF62e51AE89B64c71c7a2B76f600a98e6f5",
+        "registerTx": "0x7ffe43e242bf86ebb946be892782fef84ce235b7d89fca3193c89f8d8e62693d",
+        "tier": 1
+      },
+      {
+        "handle": "pixel",
+        "wallet": "0x5f7a6FA1EAb2426EAcABad3e8c260A31a88753Cd",
+        "registerTx": "0xa74f572b40fbe382994c817b7f17a1d85ac3f6adeb555ba28a3ee11ad7bbdf44",
+        "tier": 1
+      },
+      {
+        "handle": "ghost",
+        "wallet": "0xC6055512a834e8362Aa1e26947Df5dfFdAddd489",
+        "registerTx": "0x5c019d55dcbee13f3965319b455f4b4d9f8f4bcfc9d22fb74c17bde10ae2c3b9",
+        "tier": 0
+      }
+    ]
+  }
+}

@@ -461,3 +461,40 @@ Measured, not estimated. No project wallet has been funded on mainnet yet.
 - **Still open before mainnet:** M1 built and passing on testnet; `--rail eip3009 --with-crash` evidence; mainnet Render
   services (today's pair serves `hsp-testnet` only); `config/approvals.json` (H-0); mainnet buyer wallet created.
 
+## Optimized PoseidonT3 (D-42), 2026-11-27
+
+This amends D-12 for the on-chain hasher. The pool calls the published MIT-licensed
+`poseidon-solidity@0.0.5` PoseidonT3 library at a
+separate immutable address. The upstream README describes the library as unaudited. The published
+creation bytecode carries Solidity 0.7.6 metadata. Compiling the source with our pool's Solidity
+0.8.24 settings increased gas, so the deployment uses the pinned upstream bytecode. The circuits,
+verifiers, proving keys and trusted setup are unchanged. [Published package](https://www.npmjs.com/package/poseidon-solidity/v/0.0.5)
+
+The Anvil comparison used transaction receipts from the same local e2e scenario:
+
+| Action | circomlibjs | PoseidonT3 | Gas saved |
+|---|---:|---:|---:|
+| Claim | 1,192,922 | 973,790 | 219,132 |
+| Private transfer | 1,788,755 | 1,350,527 | 438,228 |
+| First partial withdrawal | 1,134,961 | 915,841 | 219,120 |
+| Total | 4,116,638 | 3,240,158 | 876,480 (21.29%) |
+
+At the 500 gwei price measured in D-41, the same three operations use about 2.06 HSK
+before and 1.62 HSK after. PoseidonT3 used 5,131,120 gas to deploy on HSK testnet.
+Against the published legacy deployment cost of 2,156,516 gas, the extra deployment
+cost is about 1.49 HSK at that price and is recovered after four such payments.
+
+The five JavaScript vectors, 10,000 differential fuzz cases with both raw and field-reduced
+inputs, and 36 field-boundary pairs all matched. The deployment manifest records the
+upstream source SHA-256 and creation bytecode hashes. The mainnet deploy also requires
+finalized HSP and EIP-3009 e2e evidence for the current testnet pool and matching creation
+bytecode. Network-specific constructor arguments are supplied at deploy time.
+
+The previous hsp-testnet pool (`0xB8C02B8E2a3Dc50FC6a9ff56f666D564d5782275`)
+held 36 USDC of accounted balances at cutover. Its manifest is available at
+`1464650:config/deployments/hsp-testnet.json`. Old notes remain tied to that pool and
+their original owner keys. Use that manifest for an old-pool client and relayer when
+spending them. Shared seller state is retained across the cutover.
+The [deployment evidence](evidence/poseidon-testnet-deploy-2026-11-27.json) records the six
+contract creations and three hosted seller registrations.
+

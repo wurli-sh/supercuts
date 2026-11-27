@@ -93,11 +93,13 @@ Against the hosted services (no local services, no tunnels):
 | what | command |
 |---|---|
 | real HSP funding on hsp-testnet (needs a successful `pnpm hsp:access`) | `pnpm e2e:testnet` |
-| the mainnet deposit path (EIP-3009 via the relayer) on the same deployment, no HSP | `node scripts/e2e.ts hsp-testnet --rail eip3009` |
+| the mainnet deposit path (EIP-3009 via the relayer) on the same deployment, no HSP | `pnpm e2e:testnet --rail eip3009 --with-crash` |
 | options | `--with-crash` (two crash/recovery runs; costs two deposits on real tokens), `--no-finality-wait` |
 
 Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
-HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 45).
+HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 120).
+Mainnet promotion requires both rails to pass with finalized disclosures on the current testnet deployment and requires
+its creation bytecode hashes to match. `--no-finality-wait` can be used for a smoke run.
 
 ## Web: landing and explorer (`web/`, Phase 3)
 
