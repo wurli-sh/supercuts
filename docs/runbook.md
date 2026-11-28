@@ -28,7 +28,7 @@ makes one HSP session.
 | Render services of this repo, their `/health`, Supabase access; `--record` writes `hosting-health-<date>.json` | `pnpm hosting:check` |
 | wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
 | re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
-| demo raw material into git-ignored `demo/` (scroll videos of landing, explorer, docs; ledger still; Blockscout stills once mainnet exists); lists what is missing | `pnpm demo:record [--url <site>]` |
+| demo footage and stills into git-ignored `demo/` | `pnpm demo:record [--url <site>]` |
 | DoraHacks text and evidence tables into `build/submission/submission.md`; lists what is still missing (exit 1) | `pnpm submission:pack` |
 
 `hsp:access` refuses to call HSP when the egress IPv4 HSP would see differs from `HSP_ALLOWLISTED_IP`, when WARP is
@@ -68,8 +68,11 @@ node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/own
   `ghost` (tier 0) through the relayer, owned by `~/.supercuts/hosted/testnet-owner`. Uses the existing `render login`.
 - **Env vars of an existing service** cannot be changed with the Render CLI; change them in the dashboard and redeploy.
 - **Migrations** run from `provision:supabase`, not at boot (`MIGRATE=0`; the service roles cannot create schemas).
-- **Deployed (2026-11-24):** relayer `https://supercuts-seoul-relayer.onrender.com`, sellers
-  `https://supercuts-seoul-sellers.onrender.com` (`/s/nova`, `/s/pixel`, `/s/ghost`; the seller URLs are on their passports).
+- **HSK testnet:** `https://supercuts-seoul-relayer.onrender.com` and
+  `https://supercuts-seoul-sellers.onrender.com`. Check with `pnpm hosting:check`.
+- **HSK mainnet:** `https://supercuts-seoul-relayer-mainnet.onrender.com` and
+  `https://supercuts-seoul-sellers-mainnet.onrender.com`. Check with `HOSTED_ENV=mainnet pnpm hosting:check`.
+- Seller endpoints are under `/s/<handle>`. Use the on-chain passport to find each seller's URL.
 - No keep-alive: `pnpm hosting:warm` right before a demo, recording or e2e run; `pnpm hosting:check` reads their health.
 
 ## Mainnet funding (HSK chain 177, D-41)
@@ -89,7 +92,7 @@ node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/own
 
 ## Remote e2e
 
-Against the hosted services (no local services, no tunnels):
+These commands use the hosted relayer and sellers. The HSP run opens the allowlisted QA tunnel.
 
 | what | command |
 |---|---|
@@ -110,7 +113,11 @@ Disclosures must be finalized unless `config/approvals.json` names the pending t
 
 ## Mainnet launch (D-41, D-43)
 
-`pnpm mainnet:preflight` prints each step's status and fix. In order:
+The launch completed on 2026-11-27. Check the [deployment manifest](../config/deployments/hsk-mainnet.json)
+and [finalized M1 evidence](evidence/e2e-hsk-mainnet-m1-2026-11-27.json).
+
+For a new deployment, start with the read-only `pnpm mainnet:preflight`.
+
 1. Testnet evidence for both rails (`e2e:testnet`, `--rail eip3009 --with-crash`) and M1 twice. Run `pnpm e2e:finality` to finalize the evidence.
 2. Validate `config/approvals.json` with `pnpm approvals:check` and verify the launch balances on 177 with `pnpm funding:status --network hsk-mainnet`.
 3. Deploy: `DEPLOYER_PK=<from ~/.supercuts/wallets/deployer.json> RELAYER=0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1 node scripts/deploy.ts hsk-mainnet`
@@ -136,8 +143,9 @@ Disclosures must be finalized unless `config/approvals.json` names the pending t
   Building locally keeps the git-ignored reference folders and the monorepo install off Vercel; only `.vercel/output`
   (about 3 MB) is uploaded. Then `node web/e2e/run.mjs --url <url> --no-screenshots` and `pnpm gate g3`.
 - The site carries its network facts from `config/` through `web/scripts/sync-config.mjs` (runs before dev, build and
-  typecheck). Networks shown: `hsk-mainnet` (once deployed), `hsp-testnet`, and the `hsk-testnet` smoke run (mock USDC).
-- **Docs (D-39):** `/docs` (SDK, MCP, CLI) and `/llms.txt` both render `web/lib/docs.ts`; edit that file, not the page.
+  typecheck). The explorer shows `hsk-mainnet` and `hsp-testnet`, with mainnet selected by default.
+- **Docs (D-39):** maintain English and Korean developer docs in `web/lib/docs.ts` and `web/lib/docs-ko.ts`.
+  `/llms.txt` is generated from the English content.
   Every entry must exist in `mcp-server`, `packaging/supercuts-cli` or `sdk/` (`mcp-server/test/tools.test.ts` pins the
   MCP tool list).
 - `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.

@@ -1,4 +1,4 @@
-// The only message types on the channel (no free text, erebus scope rule). Amounts are decimal strings.
+// The channel accepts these typed messages. Amounts are decimal strings.
 import type { EdDsaSignature, PaymentMode } from "@supercuts/core";
 
 export type Sig = { R8x: string; R8y: string; S: string };

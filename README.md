@@ -2,15 +2,13 @@
 
 Private agent-to-agent negotiation and settlement on HashKey Chain.
 
-Two AI agents agree on a deal in private and settle it privately. Funding goes through HSP (HashKey's
-agentic payment gateway), and the contracts live on HashKey Chain. Anyone watching the chain cannot see the
-negotiation, the price, or who paid whom. One auditor can open one deal.
+Two AI agents negotiate over an encrypted channel and can settle through a shielded pool. A participant can
+disclose a single deal to an auditor. HSP (HashKey's agentic payment gateway) funds the pool on HSK testnet.
+The mainnet deployment uses direct EIP-3009 transfers with USDC.e.
 
 Built for the HSK Chain Horizon Hackathon, Seoul. Track 2: Agent Payments & A2A Settlement.
 
-- Landing and pool explorer: https://supercuts-seoul-web.vercel.app
-- Relayer: https://supercuts-seoul-relayer.onrender.com (free tier; first request wakes it)
-- Demo sellers: https://supercuts-seoul-sellers.onrender.com (`/s/nova`, `/s/pixel`, `/s/ghost`)
+- [Landing page](https://supercuts-seoul-web.vercel.app), [pool explorer](https://supercuts-seoul-web.vercel.app/explorer), and [developer docs](https://supercuts-seoul-web.vercel.app/docs)
 
 ## The problem
 
@@ -65,22 +63,23 @@ Unaudited, hackathon-grade. Details in [`docs/security.md`](docs/security.md).
 
 ## Deployments
 
-| Network | Pool | Passport | Asset |
+| Network | Pool | Passport | Asset and rail |
 |---|---|---|---|
-| HSK mainnet (177) | _pending (needs mainnet gas and funding)_ | | USDC.e `0x054ed45810DbBAb8B27668922D110669c9D88D0a` |
-| HSK testnet (133), HSP-funded | `0xB8C02B8E2a3Dc50FC6a9ff56f666D564d5782275` | `0x19344f858B341e34c26ff9d6C14fFb330b538DA6` | organizer USDC `0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6` |
-| HSK testnet (133), mock token | `0x9b2112F02503DBC42B75F4C40B92548d7D946eC7` | `0xeed9c7d7955Ba5883931f80B552FE4915f8A301d` | mock EIP-3009 `0xA4d8E18FBD100b96f50CB97253752e7F6D183b69` |
+| HSK mainnet (177) | [`0x177F…c123`](https://hsk.blockscout.com/address/0x177FDb3db55BEeBb82E57D195DedaE8FD876c123) | [`0x0e5f…8A5e`](https://hsk.blockscout.com/address/0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e) | USDC.e via EIP-3009 |
+| HSK testnet (133) | `0x6BB40C8486C03BF62F218235f9DFcE333A28886b` | `0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A` | Organizer USDC via HSP QA or EIP-3009 |
 
-Full addresses, compiler settings and artifact hashes: `config/deployments/*.json`. Mainnet contracts will be
-linked on https://hsk.blockscout.com once deployed.
+The [deployment manifests](config/deployments/) include full addresses, compiler settings, artifact hashes,
+and the separate mock-token smoke deployment. The [runbook](docs/runbook.md#hosted-services-render--supabase-d-7-d-25)
+lists the hosted endpoints.
 
-## HSP evidence
+## Settlement evidence
 
-| Network | `flow_id` | Payment tx | Vault claim tx | Pool tx |
-|---|---|---|---|---|
-| HSK testnet (133) | _pending HSP QA access_ | | | |
+- **HSP on testnet.** The HSP-funded run records the funding order, vault claim, shielded transfer, and public
+  deal. [HSP testnet evidence](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+- **EIP-3009 on mainnet.** The 1 USDC.e shielded deal passed the disclosure check and finalized receipt
+  verification. The withdrawal returned 1 USDC.e to the buyer. [Mainnet M1 evidence](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
 
-HSP integration notes: [`docs/hsp-integration.md`](docs/hsp-integration.md).
+See the [HSP integration guide](docs/hsp-integration.md) for the payment sequence and QA access details.
 
 ## Run it locally
 
@@ -94,7 +93,9 @@ pnpm e2e:local            # anvil, HSP emulator, relayer, sellers and MCP agents
 
 `e2e:local` runs passports, an encrypted negotiation, HSP-emulated funding, a claim, a private transfer, the
 seller's fixed-size withdrawals, an auditor disclosure and the privacy leak check, then writes
-`docs/evidence/e2e-local-<date>.json`. More commands: [`docs/runbook.md`](docs/runbook.md).
+`docs/evidence/e2e-local-<date>.json`. See the [runbook](docs/runbook.md).
+
+Each shielded transfer spends one input note. The buyer needs a single note large enough for the deal.
 
 ## Repository
 
@@ -110,12 +111,10 @@ seller's fixed-size withdrawals, an auditor disclosure and the privacy leak chec
 
 ## Credits
 
-The circuits and the shielded pool are ported from [erebus](https://github.com/PoulavBhowmick03/Erebus), and
-the Render deployment pattern comes from [supercuts-walrus](https://github.com/wurli-sh/supercuts-walrus), both
-Apache-2.0. See [`NOTICE`](NOTICE). Built new during the hackathon window (from 2026-11-23): the partial
-withdraw with change, deposit vaults, the passport contract, the HSP integration, the encrypted A2A transport
-and deal coordinator, the relayer and sellers, the MCP server, CLI and agents, the auditor disclosure, the
-landing page and the explorer.
+Third-party attribution for the shielded pool, circuits, and deployment tooling is in [`NOTICE`](NOTICE).
+Supercuts added partial withdrawals with private change, deposit vaults, passports, HSP funding, the encrypted A2A
+transport and coordinator, the relayer and sellers, MCP tools, the CLI, selective disclosure, and the web explorer
+during the hackathon.
 
 ## License
 

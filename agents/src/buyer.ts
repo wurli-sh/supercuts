@@ -1,4 +1,4 @@
-// Reference buyer: deterministic policy, no LLM. Drives only MCP tools (erebus DoD #4).
+// Example buyer. It uses a deterministic policy and acts through MCP tools.
 import type { ToolClient } from "./mcp.ts";
 
 export interface DealPlan { seller: string; serviceId: string; offer: string; mode?: "shielded" | "public"; maxPrice: string; approveIfAsked?: boolean }

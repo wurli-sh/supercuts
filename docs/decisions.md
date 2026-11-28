@@ -105,67 +105,11 @@ re-downloaded and its SHA-256 matched. URLs and hashes are in `config/artifacts.
 `supercuts proofs install` must download with an authenticated `gh` (wurli-sh) or a token; anonymous download fails. If the repo goes public
 later nothing changes. Script: `pnpm --filter @supercuts/circuits publish:artifacts`.
 
-## Supabase access (H-4), 2026-11-24
+## Hosting access (H-4), 2026-11-24
 
-The owner configured `SUPABASE_ACCESS_TOKEN` in the repository-root `.env` (git-ignored).
-A read-only request to `GET https://api.supabase.com/v1/projects` returned HTTP 200 and
-one accessible project. Evidence: [access check](evidence/supabase-access-2026-11-24.json).
-The check records no token, project identifiers, or response body, and changes no resources.
-
-Authentication and project-list access are verified. Project creation, database connectivity,
-and write permissions remain unverified. H-4 remains partial; no other provider token was
-checked. `scripts/provision-supabase.ts` and `pnpm hosting:check` are still planned, not
-implemented. Runtime services will use per-role Postgres `DATABASE_URL` values per D-25.
-
-## Render access (H-4), 2026-11-24
-
-The owner reports granting Render's GitHub integration access to `wurli-sh/supercuts-seoul`.
-The refreshed Render CLI login passed `render services --output json`; the root `.env`
-still has no `RENDER_API_KEY`. CLI authentication works independently of that variable.
-
-All 19 visible services in the active workspace `wurli-workshop` were inspected. None
-points to `wurli-sh/supercuts-seoul`. The existing `supercuts-sellers-testnet` and
-`supercuts-x402-facilitator-testnet` services both point to `wurli-sh/supercuts-walrus`
-on `main`. They are not evidence of a Seoul deployment and must not be repointed as
-part of access verification.
-
-Evidence: [Render access check](evidence/render-access-2026-11-24.json). Repository
-permission, Seoul deployment and health, and write permissions remain unverified.
-No Render resources were changed. H-4 remains partial; use the CLI login for subsequent
-read-only checks and verify H-0/H-4 requirements before provisioning.
-
-## Hosting CLI follow-up (H-4), 2026-11-24
-
-Render CLI was upgraded from `2.22.0` to `2.38.0` at `~/.local/bin/render` using
-[the official release](https://github.com/render-oss/cli/releases/tag/v2.38.0).
-The Linux amd64 archive SHA-256 matched the release metadata. `render --version`
-reported `2.38.0`; `render services --output json` succeeded with 19 entries afterward.
-The upgrade preserved CLI authentication and changed no hosted services.
-
-The owner reports connecting Vercel to GitHub. Vercel CLI `51.8.0` is installed at
-`/usr/bin/vercel`, but `vercel whoami` reported an invalid token. The root `.env`
-had no `VERCEL_TOKEN`, and `.vercel/project.json` was absent. These observations do
-not establish whether the GitHub integration is configured or whether a remote
-project exists. Deployment access and project mapping remain unverified.
-
-At that check, the next step was `vercel login`. This instruction is superseded by
-the successful login recheck below. A separate token
-is not necessary for that local CLI check; H-4 still calls for a token for automated
-deployment. Evidence: [hosting CLI checks](evidence/hosting-cli-2026-11-24.json).
-H-4 remains partial. No Vercel resources were changed.
-
-## Vercel login recheck (H-4), 2026-11-24
-
-After the owner reported completing login, `vercel whoami` returned `wurli-sh`.
-`vercel project ls --format=json` succeeded and returned 14 projects in the active
-scope, none with `supercuts` in its name. CLI authentication and project-list access
-are verified; the earlier invalid-token result is historical, not the current status.
-Do not request another login unless a fresh check fails.
-
-The owner's reported GitHub connection, Seoul repository mapping and deployment
-remain unverified. A differently named project or another scope may hold the connection;
-inspect existing settings before creating or linking projects. No hosted resources changed.
-Evidence: [Vercel access recheck](evidence/vercel-access-2026-11-24.json).
+Supabase project-list access and the Render and Vercel CLI logins were verified before provisioning.
+The hosted services use separate Postgres roles and connection strings (D-25). See the
+[runbook](runbook.md#hosted-services-render--supabase-d-7-d-25) for the deployed services and health checks.
 
 ## Phase 2 choices (2026-11-24)
 - **Runtime:** workspace packages export their TypeScript sources (`exports: ./src/index.ts`) and run on Node 24's built-in type
@@ -280,10 +224,8 @@ first payment.
   reference folders and the whole workspace install never go to Vercel. `web/next.config.ts` sets `turbopack.root` and
   `outputFileTracingRoot` to the workspace root (pnpm links `web/node_modules` into the root store). The output was
   checked for env files and keys before upload.
-- **Gate g3 passes** (`docs/evidence/gate-g3-2026-11-24.json`); the deployed site passes the agent-browser e2e 19/19
-  (`docs/evidence/web-deploy-2026-11-24.json`).
-- **Open:** the repository is private, so the site's GitHub links 404 for visitors until it is made public; the wordmark
-  and art are placeholders (`docs/friction.md`).
+- The deployment passed all 19 browser checks. [Web deployment evidence](evidence/web-deploy-2026-11-24.json)
+- The latest retained G3 report covers the subsequent frontend update. [G3 evidence](evidence/gate-g3-2026-11-25.json)
 
 ## Frontend restyle to the wotta system (D-35), 2026-11-24 (superseded by D-37)
 - **Owner decision:** the web app moves from roof's look to the wotta system (`/home/probin-sir/Documents/hackathons/wotta/apps/web`):
@@ -421,8 +363,7 @@ the `eip3009` rail. Both reasons are gone: `hsp-testnet` is chain 133 with real 
 
 ## Mainnet gas, funding route and budget (D-41), 2026-11-27
 Measured, not estimated. No project wallet has been funded on mainnet yet.
-- **HSK mainnet gas:** base fee is a flat **500 gwei** (feeHistory over 20 blocks; pawproof's 2026-10 escrow deploy also paid
-  500.001 gwei), priority ~0.001 gwei, L1 data fee negligible (~1e-4 HSK per deploy). 1M gas = **0.5 HSK**. HSK = $0.08
+- **HSK mainnet gas:** base fee is a flat **500 gwei** (measured with `eth_feeHistory` over 20 blocks), priority ~0.001 gwei, L1 data fee negligible (~1e-4 HSK per deploy). 1M gas = **0.5 HSK**. HSK = $0.08
   (CoinGecko). Testnet 133 is ~1 gwei, so testnet gas costs say nothing about mainnet HSK needs.
 - **Gas per action** (gasUsed on 133, same bytecode on 177):
 
@@ -531,3 +472,11 @@ The owner approved the four named, passing HSK testnet rehearsals for promotion 
 check still requires both rails, EIP-3009 crash recovery, a repeated M1 buyer, verified disclosures, and the current deployment.
 The mainnet M1 run must wait for a finalized disclosure. The approved mainnet spend is 1 USDC.e and the approved deployment
 gas budget is 8 HSK. The owner funded the deployer with 8 HSK, the relayer with 5 HSK, and the buyer with 2 USDC.e.
+
+
+## HSK mainnet launch results, 2026-11-27
+
+The mainnet pool and passport were deployed and the hosted relayer and seller pair passed its health checks.
+M1 settled a 1 USDC.e shielded deal and returned the withdrawal to the buyer. The auditor verified the
+disclosure and all four settlement receipts were checked against finalized blocks.
+[Deployment manifest](../config/deployments/hsk-mainnet.json) · [Hosting health](evidence/hosting-health-mainnet-2026-11-27.json) · [Mainnet M1 evidence](evidence/e2e-hsk-mainnet-m1-2026-11-27.json)

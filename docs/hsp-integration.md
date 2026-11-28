@@ -4,9 +4,8 @@ Supercuts uses the **HSP Agentic Payment MCP server** (D-14) as the funding rail
 
 ## Where HSP is called
 
-Only from the buyer's allowlisted machine (D-32), with Cloudflare WARP off. Nothing on Render calls HSP: sellers and
-the relayer verify HSP payments on chain from the transaction receipt. The relayer's `/hsp/:tool` pass-through is not
-built (`404`); it would only be enabled on a static-IP host.
+The buyer reaches HSP QA through the allowlisted static-IP SSH tunnel (D-38). Follow the [runbook](runbook.md#owner-steps-and-readiness-plan-0-rule-4)
+to check access. The hosted sellers and relayer verify payments using on-chain receipts.
 
 ## Call sequence (`sdk/hsp/src/agentic.ts`)
 
@@ -44,15 +43,13 @@ for `e2e:local` and tests. Its responses follow the live QA server (`schemaSourc
 `query_payment` → top-level `status` plus `payment.tx_signature`. `sdk/hsp/test/live-fixture.test.ts` replays the recorded live
 payment (`docs/evidence/hsp-payment-2026-11-27.json`) through `AgenticClient`, so drift from HSP's real shapes fails a test.
 
-## Open items
+## Verified runs
 
-- **H-1 done (2026-11-27):** QA access works through the static IP `192.9.173.215` (D-38). First live payment: 1.00 USD on
-  chain 133, `payment-safe`, tx `0xcc84…5975`. `pnpm hsp:test-order quote|pay|status` repeats it.
-- **USD→token rate:** HSP converts the USD total at a live rate (0.9998 on 2026-11-27: $1 → 1.0002 USDC). `verifyPrepared`
-  refuses a total below `amount`, so if USDC trades above $1 a shielded deposit order would be refused. Not hit yet.
-- **Network:** Q4 is resolved. The payer held 200 USDC `0x8FE3…53c6` on HSK testnet 133, so `hsp-testnet` becomes chain 133
-  (D-31); the Sepolia fallbacks are dropped. The live `get_chain_config` lists that token (U-1 done, 2026-11-27).
-- **Organizer answers (not yet observed through the MCP):** same MCP server for Seoul; a no-code CREATE2 `pay_to` is accepted
-  (U-2, still confirmed with one 1-unit order); no registration, `merchant_name` only groups transactions (U-4).
-- **Still to measure:** U-6 (EIP-712 payload fixture), U-9 (funding latency), U-10 measured: `gas_fee_advanced: false` on 133, fee 0.000011 USD. Until then,
-  `hsp-testnet` evidence does not exist and `e2e:testnet` reports its prerequisites.
+- The first QA payment reached `payment-safe` on HSK testnet (chain 133) on 2026-11-27. The recorded response
+  includes the EIP-712 payload, status timings, and the token fee. [First HSP payment](evidence/hsp-payment-2026-11-27.json)
+- The HSP-funded testnet rehearsal paid a deterministic vault, claimed the deposit into the shielded pool,
+  and settled both a shielded deal and a public deal. [Testnet rehearsal](evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+- HSK mainnet (chain 177) uses EIP-3009 with USDC.e. [Mainnet M1 results](evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+HSP quotes token totals from a live USD rate. `verifyPrepared` requires at least the fixed deposit amount and
+allows surplus only up to `MAX_HSP_FEE`. A quote outside that range fails before signing.
