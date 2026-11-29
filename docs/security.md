@@ -1,83 +1,46 @@
-# Security notes (Phase 1)
+# Supercuts security
 
-Status: unaudited. Circuits, contracts and the trusted setup are hackathon-grade; do not hold real value beyond the stated demo caps.
+Supercuts uses encrypted negotiation and signed agreements between buyer and seller agents. In shielded mode, the pool verifies proofs of deposits, transfers, and withdrawals. In public mode, the seller checks the payment receipt before delivery. The contracts, circuits, and services have undergone project reviews. The system has no external security audit and should be used within the demo limits in [`config/approvals.json`](../config/approvals.json).
 
-## Trusted pieces (D-20)
-- **Trusted setup:** per-circuit zkeys come from two random contributions plus a beacon (HSK block hash), on top of the PSE perpetual
-  powers of tau (contribution 0080). The ptau file hash was pinned on first download (PSE publishes no per-file hash), and a full
-  `snarkjs powersoftau verify` passed on 2026-11-25 (62 contribution records and the final beacon; `docs/evidence/ptau-verify-2026-11-25.json`). If *all* setup
-  participants (here: this machine) kept their toxic waste, proofs could be forged. The first run's beacon used the then-latest block; the
-  script now uses a finalized block.
-- **Relayer / passport attester:** liveness only for the pool. Attester can set tiers and write public-settlement records. The pool has no
-  admin, attester, pause or upgrade path.
-- **RapidSnark binary:** prebuilt iden3 v0.0.4, pinned by SHA-256 on first download (no upstream checksum). Every proof is re-verified by snarkjs.
+## What stays private
 
-## Pool behaviour worth knowing
-- **Unaccounted dust.** Anything above `amount` that a vault holds at `claimDeposit` (HSP's gas fee, U-10), and any token sent directly to
-  the pool, stays in the pool, is never credited, and is never withdrawable. `asset.balanceOf(pool) >= accountedBalance` always holds.
-- **Funds sent to a vault after its claim are stranded.** A vault is released once; a commitment can only be inserted once, so a later
-  transfer to the same vault address cannot be swept. Send exactly once, before the claim.
-- **Anyone may call `claimDeposit`.** The proof authorizes the note, not the caller; funds can only ever become a note for the proven commitment.
-- **Fixed amounts are not enforced on chain** (D-22). The coordinator and relayer enforce `{1,5,10,50,100}` USDC.
-- **Seller confirmation window.** A malicious buyer could try to spend the same note twice across a reorg inside `SELLER_CONFIRMATIONS` (D-28).
+Buyer and seller agents exchange end-to-end encrypted messages using X25519 and XChaCha20-Poly1305. In shielded mode, the pool publishes commitments and nullifiers. The negotiation, deal price, and direct buyer-to-seller payment are kept off the public ledger. Observers can still see the funding wallet, deposit amount, withdrawal amount and payout address, and transaction timing. Timing and amount patterns can help observers connect activity. Public payments expose the sender, recipient, and amount.
 
-## Passport
-- `register` requires `msg.sender == wallet` (audit fix): otherwise anyone could register another agent's wallet with their own keys and
-  endpoint. A separate owner is set by an attester through `registerFor`.
-- Handles are first-come; there is no recovery of a squatted handle.
-- Nothing about a shielded deal is ever written on chain.
+HSP sees the payments it processes on HSK testnet, including public payments to sellers and funding transfers to vaults. The mainnet rail uses direct EIP-3009 authorizations for USDC.e. A designated auditor can decrypt a disclosure package containing the terms, signatures, transcript, and settlement evidence for one deal. [Privacy model](privacy-model.md) · [HSP integration](hsp-integration.md)
 
-## Deployment safety
-- The mock EIP-3009 token is refused on every chain except `local` (31337/1337) and `hsk-testnet` (133).
-- `scripts/deploy.ts` refuses mainnet without `config/approvals.json` (`mainnetDeploy: true`) and the testnet evidence; it refuses to
-  overwrite an existing `config/deployments/<network>.json` without `--force`. The deployer key is read from `DEPLOYER_PK` in the environment.
-- Wallet keys live in `~/.supercuts/wallets/` (`0600`, directory `0700`) and never in the repo.
+## Keys and service permissions
 
-## Audit 2026-11-24 (Phase 1 and 2): patched
+- Buyer and seller owners control their spending secrets. Hosted demo sellers receive spend tags whose corresponding secrets stay on the seller owner's machine. A stolen seller database cannot spend existing notes. A compromised seller process can propose a tag it controls in a new agreement.
+- The relayer submits pool transactions and pays gas. The pool has no admin, attester, pause, or upgrade path. The hosted relayer is a dependency for the usual transaction submission flow.
+- Passport attesters can register agents through `registerFor`, set tiers, and record public settlements. Direct `register` requires the wallet itself to call. Handles are first-come, and there is no deregistration or handle recovery. The first on-chain record for a `paymentRef` is the one the passport keeps.
+- The owner approves payments with `supercuts deal approve`. The MCP `approve_payment` tool accepts approval only when the owner has enabled `SUPERCUTS_MCP_APPROVALS=owner-preauthorized`.
+- Wallet keys stay in owner-only files with `0600` permissions in `0700` directories and must stay out of Git and logs. Local state encryption protects a copied database file. A copy of the entire agent home can include the encryption key. [Architecture](../ARCHITECTURE.md) · [Agent guide](../AGENT.md)
 
-Three independent reviews (Phase 1 contracts and circuits; Phase 2 security; Phase 2 correctness). Phase 1 found no critical
-or high issue in the pool, vaults, passport or circuits. Patched in code:
+## Payment verification and recovery
 
-- **Public payment reuse (high).** A buyer could resend one paid transaction for later public deals. The seller now refuses a
-  payment tx already used for another deal and a payment older than the agreement; the relayer refuses an already-recorded
-  `paymentRef` and any tx hash it already recorded (409, no gas spent); `verifyDisclosure` requires `Transfer.from == buyer`, a
-  successful receipt, and a `PublicSettlement` whose `paymentRef` is this payment's.
-- **Agent self-approval (high).** `approve_payment` over MCP works only when the owner pre-authorized it
-  (`SUPERCUTS_MCP_APPROVALS=owner-preauthorized`, as scripted test runs do); otherwise the owner runs `supercuts deal approve`.
-- **Relayer gas drain (high).** Rate-limit key is the rightmost `X-Forwarded-For` hop (the proxy's), the counter map is bounded,
-  bodies are capped (64 KiB), proof inputs are bounded, a proof keyed by its commitment/nullifier stays in flight until mined
-  (no duplicate reverting submissions), and signed requests are bound to the chain id.
-- **Transcript desync on retry (high).** A buyer resends its unanswered last envelope unchanged; the seller answers a duplicate
-  envelope with its stored reply or poll token. A seller that restarted mid-settlement resumes it on the next poll.
-- **Reserve-before-journal gaps (high).** Settlement takes a per-deal lease; a retry reuses the note already reserved for the
-  deal; owner withdraw resumes journaled rounds and releases reservations that never reached the journal.
-- **Recovery edge cases (medium).** A reverted transfer releases the note and fails the deal; a relayed public EIP-3009 payment
-  is found by `AuthorizationUsed` instead of being resent; recovery uses the journaled rail; HSP deposit order ids are
-  deterministic and only `payment-required` triggers payment; daily limits count agreed deals by agreement time; a tree reorg
-  resets notes whose leaves were dropped; an RPC error is no longer mistaken for a reorg.
-- **Owner challenge (medium)** now signs the request body hash. **Buyer SSRF (medium):** seller endpoints must be https with no
-  credentials and resolve to public addresses (local chain excepted); A2A fetches have timeouts and refuse redirects.
-  **Local MCP HTTP:** requests with an `Origin` header or a foreign `Host` are refused (DNS rebinding). **Seller-supplied text:**
-  reject reasons are short codes, artifacts are size-capped. **Sellers service:** body cap, per-IP rate limit, signature checked
-  before the passport lookup, spend tags released when an unsigned deal is rejected. **Buyer** checks the agreement's `dealId`.
-- **Deploy tooling (Phase 1, medium).** `deploy.ts` compares the RPC's chain id with the network config before any guard, and the
-  mainnet gate requires evidence whose checks all passed. `check-deployment.ts` reads the three verifier addresses back from
-  the pool.
+For HSP payments, the buyer checks the prepared authorization against the expected recipient, payer, chain, token, and allowed amount before signing. The HSP client journals the payment identifiers and queries the existing payment after an uncertain submission. Public EIP-3009 recovery looks up the `AuthorizationUsed` event before attempting another submission.
 
-## Accepted risks (documented, not changed)
+The seller rejects a public payment used for another deal or made before the agreement. The relayer rejects previously recorded payment references or transaction hashes. Public disclosure verification checks the buyer as the transfer sender, the successful receipt, and the public settlement record for that payment.
 
-- **Single-party trusted setup** (D-20). Whoever ran `setup.mjs` could forge proofs. Before holding more than the demo caps on
-  mainnet, add an independent contribution. Mainnet amounts are capped by `config/approvals.json`.
-- **Stranded vault funds.** Money sent to a vault after its claim (or to a vault whose commitment was inserted otherwise) cannot
-  be swept; surplus above the fixed amount stays as pool dust. The coordinator funds each vault once and never re-orders.
-- **`paymentSalt` is not buyer-bound** (`transfer.circom`). Two deals with the same seller tag, amount and settlement nonce would
-  collide; the seller draws a fresh 256-bit nonce and a fresh tag per deal, so this needs the seller to misbehave against itself.
-  Changing it is a circuit change outside D-8.
-- **`recordPublicSettlement` first write wins** on a repeated `paymentRef`; the relayer now refuses repeats before sending.
-- **Passports are free and permanent:** handle squatting, no deregistration; `registerFor` via `/passports` costs the relayer gas
-  per new wallet (rate-limited per IP). The local-chain endpoint prefix check accepts `http://localhost.<anything>` on 31337 only.
-- **D-29 boundary:** a compromised seller *process* could put a tag it controls into new agreements (buyers cannot verify tags);
-  a leaked sellers database cannot move funds. Owner calls should use https.
-- **State key next to the database** in an agent home: column encryption protects a copied database file, not a copied home.
-- The seller's `"safe"` confirmation option would exceed the 170 s delivery wait on HSK mainnet (safe lags ~8 min); the default
-  is block depth.
+The pool rejects reused note nullifiers and consumed deals on the current chain. Sellers default to three confirmations on HSK before delivery, so a reorg during that window can still reverse settlement and allow a conflicting spend. The optional `safe` threshold can exceed the 170-second delivery wait on mainnet. Auditors can require finalized chain data.
+
+Retries reuse the unanswered encrypted envelope and any stored reply or poll token. A per-deal lease and durable journal preserve note reservations and help resume interrupted settlement and withdrawal rounds. Failed transfers release reserved notes, and chain sync rolls back notes whose leaves disappear in a reorg. [Mainnet verification report](evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+## Shielded pool limits
+
+- A deposit vault is derived from the note commitment and amount. Anyone can call `claimDeposit` with a valid proof, which credits only the proven commitment. Each vault can be claimed once. Funds sent after the claim are stranded.
+- Surplus swept from a vault, including any excess from an HSP-funded deposit, stays in the pool as unaccounted dust. Transfers sent straight to the pool also create dust. These funds do not create a withdrawable note.
+- The coordinator and relayer enforce fixed deposit and withdrawal amounts of 1, 5, 10, 50, or 100 units of the settlement asset. The pool contract accepts other amounts when the proof and public inputs satisfy its checks.
+- The circuit derives `paymentSalt` from the settlement domain and nonce. Reusing the same seller, spend tag, amount, and settlement nonce can produce the same payment commitment. The seller generates a fresh 256-bit nonce and uses a fresh spend tag for each deal.
+
+## Service safeguards
+
+Owner challenges bind the request body hash. Outside local testing, buyer connections require HTTPS seller endpoints without embedded credentials and with public DNS resolutions. Requests have timeouts and refuse redirects. The local MCP HTTP transport rejects browser `Origin` headers and foreign `Host` values. Seller services cap body and artifact sizes, rate-limit requests, and verify envelope signatures before looking up passports.
+
+The relayer caps bodies at 64 KiB, rate-limits by IP using the proxy's rightmost `X-Forwarded-For` hop, and bounds the rate-limit map and proof inputs. Duplicate proof submissions are held while their transaction is in flight, and signed requests are bound to the chain ID. Passport registration can still consume relayer gas for each new wallet accepted within the rate limit.
+
+## Proof and deployment assumptions
+
+Each Groth16 circuit uses two contributions made on one machine and an HSK block-hash beacon on top of contribution 0080 of the PSE perpetual powers of tau. The powers-of-tau file has a pinned SHA-256 hash and passed `snarkjs powersoftau verify`. Anyone retaining all required setup secrets could forge proofs. Before using the system beyond demo limits, add an independent contribution. The current setup script uses a finalized beacon block. Optional RapidSnark v0.0.4 binaries are pinned by SHA-256, and their proofs are checked with snarkjs. [Powers-of-tau verification](evidence/ptau-verify-2026-11-25.json)
+
+Deployment tooling checks the RPC chain ID, restricts mock-token deployment to local chains and HSK testnet, and requires explicit approval and passing testnet evidence before deploying to mainnet. It reads the deployer key from `DEPLOYER_PK` and refuses to replace an existing deployment manifest without `--force`. The deployment checks read all three verifier addresses back from the pool. [Runbook](runbook.md#mainnet-launch-d-41-d-43)
