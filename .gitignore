@@ -3,6 +3,10 @@
 /supercuts-walrus/
 /*.md
 !/README.md
+!/ARCHITECTURE.md
+!/JUDGES.md
+!/FEEDBACK.md
+!/AGENT.md
 node_modules/
 build/
 out/
