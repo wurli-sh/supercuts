@@ -115,7 +115,7 @@ Each shielded transfer spends one input note. The buyer needs a single note larg
 
 ## Credits
 
-See the [third-party attribution](docs/ATTRIBUTION.txt) for the shielded pool, circuits, and deployment tooling.
+See the third-party notices in [LICENSE](LICENSE) for the shielded pool, circuits, and deployment tooling.
 Supercuts added partial withdrawals with private change, deposit vaults, passports, HSP funding, the encrypted A2A
 transport and coordinator, the relayer and sellers, MCP tools, the CLI, selective disclosure, and the web explorer
 during the hackathon.
