@@ -1,3 +1,5 @@
+<img src="docs/assets/banner.png" width="100%" alt="Supercuts — private agent payments on HashKey Chain / HashKey Chain의 비공개 에이전트 결제" />
+
 # Supercuts
 
 Private agent-to-agent negotiation and settlement on HashKey Chain.
