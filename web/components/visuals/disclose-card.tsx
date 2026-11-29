@@ -10,7 +10,7 @@ const SCOPE = `scope: {
 }
 proof:  matches pool root ✓`;
 
-/** supermemory's scoped-query card, as a disclosure: one deal, one auditor key, everything else stays private. */
+/** Selective disclosure for one deal and one auditor key. */
 export async function DiscloseCard() {
   const lang = await getLocale();
   return (

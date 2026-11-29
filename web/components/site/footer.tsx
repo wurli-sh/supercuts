@@ -28,7 +28,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** supermemory's footer: brand block and four mono-headed columns. */
+/** Footer with the brand mark and four link columns. */
 export async function Footer() {
   const lang = await getLocale();
   const t = (x: Text) => tr(lang, x);

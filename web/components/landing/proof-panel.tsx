@@ -71,7 +71,7 @@ function Bar({ label, note, value, blue }: { label: string; note: string; value:
   );
 }
 
-/** supermemory's benchmark panel: a blue column of tabs on the left, a grey proof column on the right. */
+/** Proof panel with blue tabs and a grey details column. */
 export function ProofPanel() {
   const t = useT();
   const [viewer, setViewer] = useState<Viewer>("competitor");

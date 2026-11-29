@@ -4,7 +4,7 @@ import { highlight } from "@/lib/highlight";
 import { tr } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
-/** supermemory's setup-prompt pill: a highlighted shell command with a copy button. */
+/** A highlighted shell command with a copy button. */
 export async function CopyCommand({ command, className }: { command: string; className?: string }) {
   const lang = await getLocale();
   const t = (x: { en: string; ko: string }) => tr(lang, x);

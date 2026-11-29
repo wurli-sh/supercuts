@@ -8,8 +8,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * wisp's layered button: colour, gloss and an inset highlight, with a CSS press (scale 0.97). No hover lift: buttons
- * are hovered tens of times a visit, so hover changes colour only. `mono` is supermemory's CTA: a blue block with an inner square
- * icon cell. Colour changes run over 180 ms (supermemory's hover duration).
+ * are hovered frequently, so hover changes only the colour. `mono` adds a square icon cell. Colour transitions take 180 ms.
  */
 type Variant = "primary" | "secondary" | "ghost" | "mono" | "mono-outline" | "night";
 type Size = "sm" | "md" | "lg";

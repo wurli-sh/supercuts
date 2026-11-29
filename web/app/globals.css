@@ -1,6 +1,6 @@
 /*
  * Supercuts web styles (D-37). Tailwind v4, CSS-only configuration.
- * Monochrome plus one blue family, laid out after supermemory.ai. Space Grotesk for text, Geist Mono for labels, code,
+ * Monochrome plus one blue family. Space Grotesk for text, Geist Mono for labels, code,
  * addresses and amounts. No other hues: status uses ink or blue.
  */
 @import "tailwindcss";
@@ -42,7 +42,7 @@
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Type scale additions (supermemory): statement headings, dek, mono micro labels. */
+  /* Type scale: statement headings, dek, mono micro labels. */
   --text-micro: 0.6875rem;
   --text-micro--line-height: 1rem;
   --text-dek: 1.125rem;
@@ -142,7 +142,7 @@
   background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.08) 100%);
 }
 
-/* pollar-news hatch, used for hidden values and bars. */
+/* Hatch for hidden values and bars. */
 .hatch {
   background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(9 17 32 / 0.18) 4px 6px);
 }
@@ -202,7 +202,7 @@
   top: 16px;
 }
 
-/* Page frame (supermemory): content column sits right of a fixed rail on wide screens. */
+/* Page frame: content column sits right of a fixed rail on wide screens. */
 @utility wrap {
   width: 100%;
   max-width: 1120px;

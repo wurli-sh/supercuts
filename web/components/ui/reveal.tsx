@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { blurIn, EASE } from "@/lib/motion";
 
 /**
- * pollar-news entrance: blur 8px to sharp with opacity, no slide, once, when the block scrolls in. Children marked with
+ * As the block enters view, fade in and sharpen from an 8px blur once. Children marked with
  * <RevealItem> cascade 60 ms apart.
  */
 export function Reveal({ children, className, stagger = 0.06, as = "div" }: { children: ReactNode; className?: string; stagger?: number; as?: "div" | "ul" | "ol" }) {

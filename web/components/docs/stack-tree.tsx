@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 
 /**
- * pollar-news node tree on a light dot grid: the agent reaches the SDK through MCP or the CLI, and only proofs leave the
+ * Component tree on a light dot grid: the agent reaches the SDK through MCP or the CLI, and only proofs leave the
  * machine. One branch at a time lights blue (the story's "answer"); the rest stays greyscale.
  */
 type Node = { id: string; x: number; y: number; label: Text; sub: Text; local: boolean };

@@ -28,7 +28,7 @@ const CARDS: readonly { title: Text<[string, string]>; lead: Text; rest: Text; a
   },
 ];
 
-/** supermemory's three feature cards: art on top, a two-line title and a two-tone body below. */
+/** Three feature cards with illustrations, headings and two-tone copy. */
 export async function Features() {
   const lang = await getLocale();
   return (

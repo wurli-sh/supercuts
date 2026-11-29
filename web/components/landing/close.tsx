@@ -5,7 +5,7 @@ import { DOCS_URL, SETUP_COMMAND } from "@/lib/site";
 import { tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
-/** supermemory's closing statement: centered, two-tone, mono CTAs and the setup command. */
+/** Centered closing statement with mono CTAs and the setup command. */
 export async function Close() {
   const lang = await getLocale();
   const t = (x: Text) => tr(lang, x);

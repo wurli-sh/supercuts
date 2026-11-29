@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** A landing row (supermemory `.row`): the content column with section spacing. */
+/** Landing section with standard spacing. */
 export function Section({ id, children, className, labelledBy }: { id?: string; children: ReactNode; className?: string; labelledBy?: string }) {
   return (
     <section id={id} aria-labelledby={labelledBy} className={cn("wrap pt-24", className)}>
@@ -10,7 +10,7 @@ export function Section({ id, children, className, labelledBy }: { id?: string; 
   );
 }
 
-/** The 44px statement heading. `muted` continues the sentence in a lighter ink, as supermemory does. */
+/** The 44px statement heading. `muted` continues the sentence in a lighter color. */
 export function Statement({ id, children, muted, className, night = false }: { id?: string; children: ReactNode; muted?: ReactNode; className?: string; night?: boolean }) {
   return (
     <h2 id={id} className={cn("max-w-3xl text-3xl font-medium tracking-tight text-balance md:text-statement", night ? "text-night-ink" : "text-ink", className)}>

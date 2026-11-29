@@ -7,7 +7,7 @@ import { useReducedAfterMount } from "@/lib/use-reduced";
 import { type Pt, pts } from "./geometry";
 
 /**
- * The hero showcase: one Supercuts deal, end to end, in supermemory's isometric line style.
+ * The isometric hero showcase follows one Supercuts deal end to end.
  *
  *   Buyer agent ↔ seller agent   haggle in an encrypted channel (hatched packets bounce between them)
  *   HSP deposit                  a fixed, public 50 USDC block drops into the pool

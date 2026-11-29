@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   poweredByHeader: false,
-  // Do not let `next dev` write agent files into web/ (the repo root AGENTS.md is the guide), as roof does.
+  // The root AGENTS.md also covers web/.
   agentRules: false,
   images: { remotePatterns: [] },
   async headers() {

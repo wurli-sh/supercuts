@@ -24,7 +24,7 @@ function Ext({ href, children }: { href: string | null; children: React.ReactNod
   );
 }
 
-/** supermemory's dark band: statement, deployment line, then a trust row (here, the FAQ). */
+/** Dark section with deployment details and the FAQ. */
 export async function VerifyBand({ deployment }: { deployment: Deployment | null }) {
   const lang = await getLocale();
   const t = (x: Text) => tr(lang, x);

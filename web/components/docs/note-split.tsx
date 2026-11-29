@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 
 /**
- * pollar-news counted grid: one cell per USDC. A 50 deposit splits into 37 for the seller (blue) and 13 change, then the
+ * Note grid: one cell per USDC. A 50 deposit splits into 37 for the seller (blue) and 13 change, then the
  * seller withdraws 10, 10, 10 and 5 in public and keeps 2 private. The numbers are the recorded e2e:local run.
  */
 const CELLS = 50;

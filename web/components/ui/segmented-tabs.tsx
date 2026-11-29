@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 type Item<T extends string> = { value: T; label: ReactNode };
 
 /**
- * Mono tabs with a blue underline on the active tab (supermemory's segment style). The underline does not slide:
+ * Mono tabs with a blue underline on the active tab. The underline does not slide:
  * tabs are switched often and by arrow keys, so the change is instant. Arrow keys, Home and End move between tabs. `tone="night"` and `tone="blue"` are the same control on dark and blue panels.
  * `trailing` stretches the rule to full width and puts quiet meta text at its right end.
  *

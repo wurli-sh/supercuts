@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { EASE } from "@/lib/motion";
 import { useT } from "@/components/locale-provider";
 
-/** supermemory's "memory versions" card stack, as a negotiation: two struck offers behind the signed terms. */
+/** Negotiation history showing two superseded offers behind the signed terms. */
 const BEHIND = [
   { text: { en: "Offer · 40.00 USDC", ko: "제안 · 40.00 USDC" }, tag: { en: "Countered", ko: "역제안됨" } },
   { text: { en: "Counter · 37.00 USDC", ko: "역제안 · 37.00 USDC" }, tag: { en: "Accepted", ko: "수락됨" } },

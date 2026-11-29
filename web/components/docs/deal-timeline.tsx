@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 
 /**
- * pollar-news timeline with a live counter: a deal walks its states while a mono clock ticks in blue. Step times are
+ * Timeline with a live counter: a deal walks its states while a mono clock ticks in blue. Step times are
  * the recorded e2e:local run (docs/evidence/e2e-local-2026-11-24.json): offer 87 ms, accept 310 ms, settle 2813 ms.
  */
 const STEPS = [

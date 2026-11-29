@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * pollar-news unit-grid, as the shielded pool: outlined cells fill with hatched notes one by one; one note is yours and
+ * Shielded pool grid: outlined cells fill with hatched notes one by one; one note is yours and
  * gets spent (its nullifier published) without saying which cell it was from the outside.
  */
 const COLS = 10;

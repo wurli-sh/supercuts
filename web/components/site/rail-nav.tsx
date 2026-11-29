@@ -69,7 +69,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
   );
 }
 
-/** supermemory's left rail on wide screens; a top bar with a sheet below 1024px. */
+/** Left rail on wide screens and a top bar with a menu below 1024px. */
 export function RailNav() {
   const t = useT();
   const pathname = usePathname();

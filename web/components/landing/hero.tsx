@@ -6,7 +6,7 @@ import { tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 
-/** supermemory's hero: statement, two-tone dek, CTA row with a copyable command, the showcase. */
+/** Hero with a two-tone introduction, setup command and animated showcase. */
 export async function Hero() {
   const lang = await getLocale();
   const t = (x: Text) => tr(lang, x);
