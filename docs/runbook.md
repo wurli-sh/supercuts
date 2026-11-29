@@ -18,11 +18,13 @@ For a fresh checkout, follow the [local quickstart](../README.md#run-it-locally)
 
 ## npm registry access
 
-Workspace packages are marked `"private": true` under plan §0 rule 7. For any future authorized
-npm release, use pnpm and always authenticate to `https://registry.npmjs.org/` with
+Workspace packages are marked `"private": true` under plan §0 rule 7. Get explicit authorization
+for the packages and versions in a future release before changing their publish eligibility. Use
+pnpm for each authorized release and always authenticate to `https://registry.npmjs.org/` with
 `NPM_ACCESS_TOKEN` from the environment. Load it from the ignored root `.env` locally or inject it
-as a CI secret. Use a user-level npm auth file (or one selected by `NPM_CONFIG_USERCONFIG`) with
-this literal entry, and keep the token value out of config files, Git and logs.
+as a CI secret. Stop if the token is missing or the registry check fails. Use a user-level npm auth
+file (or one selected by `NPM_CONFIG_USERCONFIG`) with this literal entry, and keep the token value
+out of auth config files, Git and logs.
 
 ```ini
 //registry.npmjs.org/:_authToken=${NPM_ACCESS_TOKEN}
