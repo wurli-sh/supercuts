@@ -1,8 +1,14 @@
 # Supercuts roadmap
 
-The goal is to find out whether independent agent developers can integrate Supercuts and use it repeatedly to purchase a small digital service on HashKey Chain. This plan assumes one part-time maintainer, with review and pilot participation subject to availability.
+This roadmap starts from the November 2026 hackathon build and assumes one part-time maintainer. The order reflects what an outside operator needs to run a deal. Pilot participation and independent review depend on availability.
 
-The hackathon build completed an HSP QA settlement on HSK testnet and a finalized 1 USDC.e shielded settlement, withdrawal and disclosure on HSK mainnet using EIP-3009. The mainnet run demonstrated the flow with demo funds. The [security notes](docs/security.md) document the remaining risks. [Testnet HSP evidence](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) · [Mainnet M1 evidence](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+## Hackathon baseline
+
+On November 27, Supercuts completed a shielded deal funded through HSP QA on HSK testnet and a 1 USDC.e shielded settlement, withdrawal and finalized disclosure on HSK mainnet using EIP-3009. Both were demo runs. [HSP QA report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) · [Mainnet M1 report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+## What Supercuts is for
+
+A buyer agent can find a seller through its on-chain passport, negotiate terms over an encrypted channel and bind the agreed terms to a shielded payment. Either party can give a designated auditor evidence for that one deal. The next product question is whether outside operators can use that flow repeatedly to buy a small digital service with a deliverable they can verify. [Privacy model](docs/privacy-model.md)
 
 ## Three-month plan · December 2026 to February 2027
 
