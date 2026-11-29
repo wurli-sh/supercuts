@@ -1,6 +1,7 @@
 # HSP integration
 
-Supercuts uses the **HSP Agentic Payment MCP server** (D-14) as the funding rail wherever we have HSP access (D-31).
+Supercuts uses the **HSP Agentic Payment MCP server** (D-14) for the HSP rail on `hsp-testnet` (D-31).
+The same deployment also supports direct EIP-3009 funding for rehearsals.
 
 ## Where HSP is called
 
@@ -9,7 +10,7 @@ to check access. The hosted sellers and relayer verify payments using on-chain r
 
 ## Call sequence (`sdk/hsp/src/agentic.ts`)
 
-1. `get_chain_config` → the one EIP-3009 token on the chosen chain (never chosen from memory).
+1. `get_chain_config` → the one EIP-3009 token on the chosen chain. Its address must match the deployed pool asset.
 2. `create_order(merchant_name="supercuts-seoul", pay_to, cart_mandate)` (owner-confirmed name; HSP groups team payments by it). The cart total is in USD; network, token and
    protocol come from `get_chain_config`. The returned `flow_id` and `payment_request_id` are journaled immediately.
 3. `get_order`: refuse unless it shows our `pay_to`.

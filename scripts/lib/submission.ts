@@ -12,6 +12,7 @@ export type SubmissionInput = {
 };
 export type HspRow = { network: string; flowId: string; paymentTx: string; claimTx: string; poolTx: string; file: string };
 export type GateRow = { gate: string; date: string; pass: boolean; passed: number; total: number; file: string };
+export const ATTRIBUTION_PATH = "docs/ATTRIBUTION.txt";
 
 const LINKS = {
   site: "https://supercuts-seoul-web.vercel.app",
@@ -56,7 +57,7 @@ export function buildSubmission(input: SubmissionInput) {
     else if (!r.pass) missing.push(`gate ${g} not passing (${r.passed}/${r.total})`);
   }
   if (!files.readme) missing.push("README.md");
-  if (!files.notice) missing.push("NOTICE");
+  if (!files.notice) missing.push(ATTRIBUTION_PATH);
   if (!files.demo) missing.push("demo video material under demo/ (H-7)");
 
   const md: string[] = [];

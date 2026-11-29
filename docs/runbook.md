@@ -13,11 +13,13 @@ All commands from the repo root, Node 24 (`source ~/.nvm/nvm.sh && nvm use 24`).
 | Phase 2 gate | `pnpm gate g2` |
 
 `e2e:local` writes `docs/evidence/e2e-local-<date>.json`.
+For a fresh checkout, follow the [local quickstart](../README.md#run-it-locally) to install Foundry's
+`forge-std` dependency and stage the pinned proving artifacts under `circuits/build/release/`.
 
 ## Owner steps and readiness (plan §0 rule 4)
 
-Each prints JSON and exits non-zero while something is missing. None of them changes anything, except `hsp:access`, which
-makes one HSP session.
+The checks report their results as JSON. `hsp:access` opens one HSP session. `hosting:warm --redeploy`
+can trigger a deployment. Recording and packaging commands write local artifacts.
 
 | what | command |
 |---|---|
@@ -25,7 +27,7 @@ makes one HSP session.
 | every wallet, network and minimum to fund (from `config/funding.json`) | `pnpm funding:plan` |
 | balances on chain against that plan; `--wait <s>` polls every 30 s | `pnpm funding:status [--network hsk-testnet]` |
 | one HSP session (tool list + `get_chain_config` into `docs/evidence/hsp-tools-<date>.json`) through the static-IP host (D-38) | `HSP_PROXY_SSH=ubuntu@192.9.173.215 HSP_ALLOWLISTED_IP=192.9.173.215 pnpm hsp:access` |
-| Render services of this repo, their `/health`, Supabase access; `--record` writes `hosting-health-<date>.json` | `pnpm hosting:check` |
+| report the repo's Render services, their `/health`, and Supabase access. `--record` saves `hosting-health-<date>.json` on testnet or `hosting-health-mainnet-<date>.json` on mainnet when both services are healthy | `pnpm hosting:check` |
 | wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
 | re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
 | demo footage and stills into git-ignored `demo/` | `pnpm demo:record [--url <site>]` |
@@ -40,11 +42,17 @@ connected (direct mode only; without `HSP_PROXY_SSH`), or when any earlier attem
 ## Agent homes (CLI)
 
 ```bash
-node packaging/supercuts-cli/src/main.ts init --role buyer --home ~/.supercuts/buyer --network hsk-testnet --relayer <relayer url> [--hsp <hsp mcp url>]
-node packaging/supercuts-cli/src/main.ts passport register --home ~/.supercuts/buyer --handle my-buyer
-node packaging/supercuts-cli/src/main.ts fund 50 --home ~/.supercuts/buyer
-node packaging/supercuts-cli/src/main.ts doctor --home ~/.supercuts/buyer
+node packaging/supercuts-cli/src/main.ts init --role buyer --home ~/.supercuts/buyer-testnet \
+  --network hsp-testnet --relayer https://supercuts-seoul-relayer.onrender.com --rail eip3009
+node packaging/supercuts-cli/src/main.ts passport register --home ~/.supercuts/buyer-testnet --handle my-buyer
+node packaging/supercuts-cli/src/main.ts doctor --home ~/.supercuts/buyer-testnet
 ```
+
+Use a unique handle when registering. The buyer starts at tier 0. Ask the passport attester for tier 1
+before trading with the hosted demo sellers. Have the owner fund the buyer with organizer USDC before
+running `node packaging/supercuts-cli/src/main.ts fund 5 --home ~/.supercuts/buyer-testnet`.
+For HSP funding, use `--rail hsp --hsp https://mcp-qa.hashkeymerchant.com/` at initialization and keep the allowlisted
+tunnel open with `HSP_PROXY_URL` set in the CLI or MCP process environment.
 
 Seller owner (its wallet is the seller passport's `owner`):
 
@@ -59,10 +67,10 @@ node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/own
   migrations (schemas `relayer`, `sellers`), creates the roles `supercuts_relayer` / `supercuts_sellers` with their own
   passwords and checks separation through the Supavisor pooler (IPv4, transaction mode, port 6543). Without `--apply` it only
   reads. Role passwords, state keys and the hosted seller keys live in `~/.supercuts/hosted/testnet.json` (0600, never committed).
-- **Services:** `render.yaml` is the Blueprint: `supercuts-seoul-relayer` and `supercuts-seoul-sellers`, free Docker web
-  services in Singapore from `main`, both built from the root `Dockerfile` and selected with `SERVICE`. They serve the
-  `hsp-testnet` deployment (HSK testnet 133, organizer USDC); the relayer also serves the `eip3009` rail there.
-- **Provisioning** (the walrus pattern: the Render CLI cannot create Blueprints): push `main`, then
+- **Services:** `render.yaml` defines two pairs of free Docker web services in Singapore. Each builds from `main` using
+  the root `Dockerfile` and selects its entry point with `SERVICE`. The unsuffixed pair serves `hsp-testnet`
+  (HSK testnet 133, organizer USDC) with both rails. The `-mainnet` pair serves `hsk-mainnet` using EIP-3009.
+- **Provisioning:** push `main`, then
   `pnpm provision:render --apply`. It creates missing services with `render services create` and the Blueprint's env vars and
   secrets, deploys HEAD with `render deploys create --wait`, then registers the hosted sellers `nova`, `pixel` (tier 1) and
   `ghost` (tier 0) through the relayer, owned by `~/.supercuts/hosted/testnet-owner`. Uses the existing `render login`.
@@ -104,8 +112,9 @@ These commands use the hosted relayer and sellers. The HSP run opens the allowli
 | finality of runs that skipped the wait (repeat any time; exit 2 = still waiting) | `pnpm e2e:finality` |
 | launch checklist, read-only | `pnpm mainnet:preflight` |
 
-Real-token runs use small amounts (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with 0.7 private, public 3) funded by the
-HSP payer wallet, and send the withdraw payout back to it. The auditor check waits for finality (`E2E_FINALITY_MIN`, default 120).
+The standard real-token testnet runs use the HSP payer wallet (pre-fund 5, shielded deal 3.7, withdraw 1, 1, 1 with
+0.7 private, public 3). The withdrawals go back to that payer. M1 pre-funds and returns 1 to its buyer.
+The auditor check waits for finality (`E2E_FINALITY_MIN`, default 120 minutes).
 `--no-finality-wait` keeps the auditor home and packages in `~/.supercuts/e2e-pending/` (never delete them before
 `pnpm e2e:finality` reports the run finalized). Run the remote e2e runs one at a time: they share the hosted seller pixel.
 Mainnet promotion requires verified disclosures on the current testnet deployment and matching creation bytecode hashes.
@@ -125,6 +134,18 @@ For a new deployment, start with the read-only `pnpm mainnet:preflight`.
 4. Hosting: `HOSTED_ENV=mainnet pnpm provision:render --apply` (creates the `-mainnet` pair, registers nova/pixel/ghost
    owned by `~/.supercuts/hosted/mainnet-owner`), then `HOSTED_ENV=mainnet pnpm hosting:warm`.
 5. Run `pnpm e2e:mainnet` and wait for the finalized disclosure. The 1 USDC.e returns to the buyer and can fund a repeat.
+
+## Demo setup
+
+The project operator runs `node scripts/demo-setup.ts` to prepare the agent homes and buyer MCP config under
+`~/.supercuts/demo/` and upload seller spend tags. It needs the hosted seller owner's home and the same
+`circuits/build/release/` artifacts as the local scenario.
+
+| Demo | Command | What it changes |
+|---|---|---|
+| Testnet, EIP-3009 | `node scripts/demo-setup.ts --network hsp-testnet` | Registers a buyer and moves 51 testnet USDC from the configured HSP payer by default. |
+| Testnet, HSP | `node scripts/demo-setup.ts --network hsp-testnet --rail hsp` | Uses the same setup and configures the buyer's deposits to use HSP. Keep the SSH tunnel open for the MCP session. Use `--hsp-proxy` if its local address differs from `http://127.0.0.1:18888`. |
+| Mainnet, EIP-3009 | `node scripts/demo-setup.ts --network hsk-mainnet` | Reuses the existing M1 buyer home and uploads fresh tags for `pixel` by default. Setup sends no funds. |
 
 ## Web: landing and explorer (`web/`, Phase 3)
 
@@ -149,7 +170,8 @@ For a new deployment, start with the read-only `pnpm mainnet:preflight`.
   Every entry must exist in `mcp-server`, `packaging/supercuts-cli` or `sdk/` (`mcp-server/test/tools.test.ts` pins the
   MCP tool list).
 - `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.
-- `RELAYER_URL` / `SELLERS_URL` override the hosted service URLs on the health strip; `RPC_<NETWORK>` overrides an RPC.
+- `RELAYER_URL` / `SELLERS_URL` override testnet URLs on the health strip. Use `RELAYER_URL_MAINNET` /
+  `SELLERS_URL_MAINNET` for mainnet. RPC overrides use uppercase network IDs with underscores, such as `RPC_HSK_MAINNET`.
 
 ## Browser testing (D-33)
 

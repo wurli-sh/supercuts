@@ -1,8 +1,8 @@
 // pnpm hosting:check [--record]  -> read-only: Render services for this repo, their /health, Supabase access. Changes nothing.
 //   --record writes docs/evidence/hosting-health-<date>.json, only when both services are healthy (gate g2 reads it).
 // pnpm hosting:warm [--redeploy] -> wakes both services (free tier sleeps) by polling /health with backoff for up to
-//   10 minutes. --redeploy triggers `render deploys create` for a service still not healthy after 3 minutes (walrus hit
-//   services that accept requests but never start). No scheduled keep-alive (plan P2.7).
+//   10 minutes. --redeploy triggers `render deploys create` if a service is still unhealthy after 3 minutes.
+//   No scheduled keep-alive (plan P2.7).
 // Service URLs: RELAYER_URL / SELLERS_URL if set, else the URL Render reports for the render.yaml services.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -14,8 +14,7 @@ const SUFFIX = process.env.HOSTED_ENV === "mainnet" ? "-mainnet" : "";
 const NAMES = { relayer: `supercuts-seoul-relayer${SUFFIX}`, sellers: `supercuts-seoul-sellers${SUFFIX}` } as const;
 type Svc = { id: string; name: string; repo: string; branch: string; url: string; suspended: string };
 
-// The repo is the identity of our services. Without a git remote, fall back to the Seoul repo (AGENTS.md) rather than
-// matching services by name alone (supercuts-walrus has services with similar names).
+// Identify services by repository as well as by name. Use the Seoul repository as the fallback when origin is unavailable.
 function repoSlug(): string {
   if (process.env.HOSTING_REPO) return process.env.HOSTING_REPO;
   try {
@@ -71,7 +70,7 @@ const slug = repoSlug();
 const rs = renderServices();
 const services = rs.ok ? rs.services : [];
 const targets = locate(services, slug);
-// services named like ours but built from another repo (e.g. supercuts-walrus) must never be treated as ours
+// Report similarly named services from other repositories separately.
 const lookalikes = services.filter((s) => /supercuts/i.test(s.name) && !s.repo.endsWith(`/${slug}`)).map((s) => ({ name: s.name, repo: s.repo }));
 
 if (mode === "check") {

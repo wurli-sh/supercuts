@@ -1,4 +1,4 @@
-// pnpm provision:render [--apply]   (H-4, D-7, P2.7; the supercuts-walrus deploy pattern)
+// pnpm provision:render [--apply] (H-4, D-7, P2.7)
 // Creates the render.yaml services with the Render CLI (it cannot create Blueprints or edit env vars of existing services),
 // deploys the pushed HEAD and registers the hosted sellers' passports. Uses the existing `render login`; no API key.
 //   1. secrets from ~/.supercuts/hosted/testnet.json (Supabase role passwords from provision:supabase, state keys and seller

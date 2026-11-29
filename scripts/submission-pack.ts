@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { root } from "./lib/ops.ts";
-import { buildSubmission } from "./lib/submission.ts";
+import { ATTRIBUTION_PATH, buildSubmission } from "./lib/submission.ts";
 
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const depDir = resolve(root, "config/deployments");
@@ -17,7 +17,7 @@ const demo = existsSync(resolve(root, "demo")) && readdirSync(resolve(root, "dem
 
 const s = buildSubmission({
   networks: json(resolve(root, "config/networks.json")).networks, deployments, evidence,
-  files: { readme: existsSync(resolve(root, "README.md")), notice: existsSync(resolve(root, "NOTICE")), demo },
+  files: { readme: existsSync(resolve(root, "README.md")), notice: existsSync(resolve(root, ATTRIBUTION_PATH)), demo },
 });
 const out = resolve(root, "build/submission/submission.md");
 mkdirSync(resolve(out, ".."), { recursive: true });

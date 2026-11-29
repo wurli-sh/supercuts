@@ -12,7 +12,7 @@ Each entry has its source. Entries marked **OPEN** are not resolved yet.
   scripts and `scripts/p1-local-check.mjs` run on node; `deploy.ts` / `check-deployment.ts` (no snarkjs) run under bun.
 - **`evm_version = "paris"`** in `contracts/evm/foundry.toml` until the HSK node is smoke-tested (P1.5 step 4.1).
 - **forge-std is fetched, not vendored in git**: `contracts/evm/lib/` is git-ignored. Fetch with
-  `curl -sL https://github.com/foundry-rs/forge-std/archive/refs/tags/v1.9.7.tar.gz | tar xz -C contracts/evm/lib && mv contracts/evm/lib/forge-std-1.9.7 contracts/evm/lib/forge-std`.
+  `mkdir -p contracts/evm/lib && curl -fsSL https://github.com/foundry-rs/forge-std/archive/refs/tags/v1.9.7.tar.gz | tar xz -C contracts/evm/lib && mv contracts/evm/lib/forge-std-1.9.7 contracts/evm/lib/forge-std`.
   OpenZeppelin `5.4.0` comes from pnpm.
 
 ## U-5 (re-measured, HSK RPC)
@@ -48,8 +48,8 @@ RapidSnark numbers are **OPEN** (see below).
 
 ## RapidSnark (D-9) — RESOLVED 2026-11-23
 iden3 publishes prebuilt `v0.0.4` zips (tag commit `74dd3911e48f1a18605977bf2a12adb38222fd9c`) but no checksum. The owner approved pinning
-the first download (trust on first use). Pinned in `config/artifacts.json` (zip + binary SHA-256, linux-x64). The supercuts-walrus tree has
-only an unbuilt source checkout, so it could not be reused. `prove-all --prover=both` passes and public signals match.
+the first download (trust on first use). `config/artifacts.json` pins the zip and binary SHA-256 for Linux x64.
+`prove-all --prover=both` passes and public signals match.
 Measured (Node 24): transfer snarkjs 3.3 s vs RapidSnark 0.68 s; withdraw 1.4 s vs 0.27 s; deposit 1.2 s vs 0.15 s.
 
 ## Circuit change (D-24, the only allowed one)
@@ -173,8 +173,8 @@ first payment.
   breaking. Options, for the owner: ask HSP to allowlist a range, or make HSP calls from a host with a static IP (the plan's
   static-IP pass-through, D-32). Until then every HSP session needs the sheet updated first.
 - **Supabase:** the one accessible project is named `supercuts-seoul` (status `ACTIVE_HEALTHY`, region `ap-southeast-2`).
-  Provisioning must reuse it, not create a second project. Render still has no service from this repo; the two `supercuts-*`
-  services there belong to `supercuts-walrus` and are reported as lookalikes, never used.
+  Provisioning must reuse it. At this point Render had no services from this repo. The hosting check reported two
+  similarly named `supercuts-*` services from another repo.
 
 ## Hosting and remote e2e (2026-11-24, late)
 - **hsp-testnet is deployed on HSK testnet 133 on the organizer USDC** (`config/deployments/hsp-testnet.json`, pool
@@ -184,11 +184,11 @@ first payment.
   `pnpm provision:supabase --apply` through the Management API: the same `migrateHosted` as Docker, role passwords in
   `~/.supercuts/hosted/testnet.json`, separation checked through the Supavisor pooler (IPv4, transaction mode, 6543).
   Services run with `MIGRATE=0`. Evidence: `docs/evidence/supabase-provision-2026-11-24.json`.
-- **Render, the walrus pattern:** `render.yaml` is the Blueprint, and `pnpm provision:render --apply` creates the same
+- **Render:** `render.yaml` is the Blueprint, and `pnpm provision:render --apply` creates the same
   services with the Render CLI (which cannot create Blueprints or set a Dockerfile path), deploys HEAD and registers the
   hosted sellers. Hence **one root `Dockerfile`** building both bundles, selected at runtime with `SERVICE`; the per-service
-  Dockerfiles are gone. Names `supercuts-seoul-relayer` / `supercuts-seoul-sellers`: walrus already owns
-  `supercuts-sellers-testnet`. No API key: the existing `render login`.
+  Dockerfiles are gone. The services use the names `supercuts-seoul-relayer` and `supercuts-seoul-sellers`.
+  The CLI uses the existing `render login`.
 - **One hosted pair, one deployment.** The services serve `hsp-testnet`. The mainnet deposit path (EIP-3009 through the
   relayer) is rehearsed on that same deployment with `node scripts/e2e.ts hsp-testnet --rail eip3009`, so the separate
   mock-token `e2e:hsk-testnet` (which would need its own services and schemas) is replaced by that run. Mainnet will need its
@@ -227,28 +227,27 @@ first payment.
 - The deployment passed all 19 browser checks. [Web deployment evidence](evidence/web-deploy-2026-11-24.json)
 - The latest retained G3 report covers the subsequent frontend update. [G3 evidence](evidence/gate-g3-2026-11-25.json)
 
-## Frontend restyle to the wotta system (D-35), 2026-11-24 (superseded by D-37)
-- **Owner decision:** the web app moves from roof's look to the wotta system (`/home/probin-sir/Documents/hackathons/wotta/apps/web`):
-  Tailwind v4 (CSS-only `@theme`), wotta's colour palette (cobalt brand, charcoal nav and dark sections, light surfaces),
-  wotta's button (inner highlight + outer shadow, 100 ms colour transitions, 0.99 press), island nav, segmented tabs,
+## Frontend restyle (D-35), 2026-11-24 (superseded by D-37)
+- The owner chose Tailwind v4 with CSS-only `@theme`, a cobalt brand, charcoal navigation and dark sections,
+  and light surfaces. Buttons use an inner highlight, outer shadow, 100 ms colour transitions and 0.99 press scale.
+  The design uses an island nav, segmented tabs,
   skeleton shimmer and how-it-works rail. Fonts are Onest (UI) and Geist Mono (addresses, hashes, amounts, code), both OFL.
   Icons are lucide-react; chain and token logos come from GMWalletApp/crypto-icons (README: MIT, synced from web3icons).
-- **Kept:** the current border radii, roof's section structure, the data layer and the copy rules.
+- The existing border radii, section structure, data layer and copy rules carried forward.
 - **Theme:** light page with charcoal sections ("what the chain sees", developers). The landing's sections share one
   fixed height and interactive states never resize them. No logo or placeholder: the name is plain text until a logo exists.
-- **Token check:** `web/scripts/check-tokens.mjs` now compares our colour tokens with wotta's `@theme`, not roof's tokens
-  (plan P3.1 and P3.3 amended locally).
+- `web/scripts/check-tokens.mjs` checked colour tokens against the new `@theme` values.
 
 ## X visuals pipeline (D-36), 2026-11-24 (removed by D-37)
-- **Owner request:** visuals for an X account in the style of Toolcraft's polar-signals bars. Roof has no social pipeline,
-  so `brand/x/` holds one: native polar-signals PNG exports (wotta cobalt, light and charcoal variants) plus HTML
+- The owner requested visuals for an X account in the style of Toolcraft's polar-signals bars.
+  `brand/x/` held native polar-signals PNG exports (cobalt, light and charcoal variants) plus HTML
   templates rendered to exact sizes by agent-browser (`node brand/x/render.mjs`).
 - **First set:** a 1500×500 header and three 1600×900 posts (launch, shielded vs public, live explorer totals read from the
   API at render time). No avatar until the logo exists. Nothing is posted.
 - **Limits:** polar-signals has no seed, so the exported PNGs are the record; see `brand/x/README.md`.
 
-## Web revamp after supermemory.ai (D-37), 2026-11-25
-- **Owner decision:** `web/` takes supermemory.ai's layout and style near 1:1 with Supercuts content: a sticky left rail
+## Web revamp (D-37), 2026-11-25
+- The owner chose a new layout for `web/` with a sticky left rail
   nav, a statement hero over an animated isometric showcase, three feature cards, a blue/grey proof panel, a dark verify
   band and a centered closing CTA. Testimonials, writing, the "what agents do" bento, the "built on" strip, the six-step
   strip and the verify-band illustrations are left out (owner, 2026-11-25).
@@ -256,9 +255,10 @@ first payment.
   Monochrome plus one blue family (`#175cd4`, cobalt `#1148f7`, and their tints); no other hues, status uses ink or blue.
   No border radius anywhere (a base rule forces 0).
 - **Motion and visuals:** SVG scenes drawn for Supercuts' own mechanism (agents and encrypted channel, HSP deposit,
-  shielded pool with its Merkle path, Groth16 verifier, public versus auditor view), in pollar-news' idiom (hatch for hidden values, blur-in entrances, Bézier wires). SMIL runs only on screen and
+  shielded pool with its Merkle path, Groth16 verifier, public versus auditor view). The scenes use hatching for hidden
+  values, blur-in entrances and Bézier curves. SMIL runs only on screen and
   freezes under reduced motion. Buttons, hovers and skeletons follow wisp (outer spring shell, inner glossed face).
-- **Retired:** the wotta token parity check (D-35, `web/scripts/check-tokens.mjs`), the static `og.png` and its scripts
+- **Retired:** the token parity check (D-35, `web/scripts/check-tokens.mjs`), the static `og.png` and its scripts
   (replaced by `web/app/opengraph-image.tsx`), the chain logo icons, `brand/x/` (D-36) and the logo concepts. Gate g3
   now checks that no web source uses Onest instead of token parity.
 - **Explorer:** shows the real testnet deployment only; the mock-USDC smoke run is no longer selectable on the page or
@@ -334,14 +334,14 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   not the hard-coded `Supercuts`; `prepare_payment` returns `payment_details_total` and `payment_request_id` = the cart `details.id`.
 
 ## Developer docs page and llms.txt (D-39), 2026-11-25
-Owner request: a `/docs` page with the core docs for the SDK, MCP server and CLI, a few pollar-news-style visuals, and `llms.txt`.
+The owner requested a `/docs` page with core documentation and diagrams for the SDK, MCP server and CLI, plus `llms.txt`.
 - **One source:** `web/lib/docs.ts` holds every tool, command, env var and package listed. `/docs` and `/llms.txt`
   (`web/lib/llms.ts`, served static by `web/app/llms.txt/route.ts`) both read it, so they cannot drift. Everything listed
   exists in `mcp-server/src/server.ts`, `packaging/supercuts-cli/src/main.ts` and `sdk/*`. A new
   `mcp-server/test/tools.test.ts` checks that each role's server registers exactly `TOOLS[role]` (seller
   `respond_offer`, `accept_offer` and `deliver` are registered in a loop and are automatic, status-only tools).
-- **Visuals (pollar-news, adapted to D-37):** night plates with a soft CRT finish (`.crt`: scanlines, faint grille,
-  vignette) and greyscale content where blue replaces pollar's yellow as the single "answer" colour. Fig. 1 node tree
+- The figures use dark panels, a soft CRT finish (`.crt` adds scanlines, a faint grille and a vignette),
+  and grayscale content with blue highlights. Fig. 1 node tree
   (what runs where; the dashed boundary is the user's machine), Fig. 2 deal timeline with a live counter, Fig. 3 counted
   grid (one cell = 1 USDC). Fig. 2 and 3 use the recorded `e2e-local-2026-11-24.json` numbers (offer 87 ms, accept 310 ms,
   settle 2813 ms; deposit 50, deal 37, withdraw 10+10+10+5, 2 kept private). All freeze under reduced motion.

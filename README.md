@@ -32,8 +32,8 @@ settlement guarantees, and a mixer gives up auditability, which a regulated mark
 6. **Selective disclosure.** A participant can hand an auditor an encrypted package for one deal. The
    auditor verifies the terms, both signatures and the on-chain settlement, and learns nothing about other deals.
 
-The relayer submits every pool transaction, so agents hold no gas token. The relay endpoints take a proof
-only, with no wallet, signature or passport, so the relayer cannot tell whose transfer it submits.
+In the coordinated flow, the relayer submits each pool transaction so agents need no gas token.
+The claim, transfer and withdrawal endpoints accept proofs with public inputs and require no agent identity.
 
 ## What is hidden and what is visible
 
@@ -46,7 +46,7 @@ only, with no wallet, signature or passport, so the relayer cannot tell whose tr
 | Withdrawal amounts and payout addresses | visible (fixed amounts) | visible | not involved | visible |
 | Pool usage and timing | visible | visible | partial | visible |
 
-Details, including the automated leak check that every e2e run performs: [`docs/privacy-model.md`](docs/privacy-model.md).
+The [privacy model](docs/privacy-model.md) documents the automated leak check and the M1 exception.
 
 ## Trusted components
 
@@ -83,12 +83,16 @@ See the [HSP integration guide](docs/hsp-integration.md) for the payment sequenc
 
 ## Run it locally
 
-Requires Node 24, pnpm, Docker and Foundry (anvil, forge).
+Requires Node 24, pnpm, Docker, and Foundry (anvil, forge). On a fresh checkout, install
+[forge-std v1.9.7](docs/decisions.md#environment) before running the scenario. The proof installer
+checks the pinned hashes and uses authenticated `gh` for the release marked private in `config/artifacts.json`.
+For a mirror of the same files, pass `--base-url "$ARTIFACTS_URL"` to `proofs install`.
 
 ```sh
 pnpm install
+SUPERCUTS_ARTIFACTS_DIR="$PWD/circuits/build/release" node packaging/supercuts-cli/src/main.ts proofs install
 pnpm test:infra:up        # Postgres 16 on port 54329
-pnpm e2e:local            # anvil, HSP emulator, relayer, sellers and MCP agents; one full shielded deal
+pnpm e2e:local            # anvil, HSP emulator, relayer, sellers and MCP agents
 ```
 
 `e2e:local` runs passports, an encrypted negotiation, HSP-emulated funding, a claim, a private transfer, the
@@ -111,11 +115,11 @@ Each shielded transfer spends one input note. The buyer needs a single note larg
 
 ## Credits
 
-Third-party attribution for the shielded pool, circuits, and deployment tooling is in [`NOTICE`](NOTICE).
+See the [third-party attribution](docs/ATTRIBUTION.txt) for the shielded pool, circuits, and deployment tooling.
 Supercuts added partial withdrawals with private change, deposit vaults, passports, HSP funding, the encrypted A2A
 transport and coordinator, the relayer and sellers, MCP tools, the CLI, selective disclosure, and the web explorer
 during the hackathon.
 
 ## License
 
-Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+Apache-2.0. See [`LICENSE`](LICENSE).

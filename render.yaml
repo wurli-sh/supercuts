@@ -1,8 +1,8 @@
-# Render Blueprint (D-7, the supercuts-walrus pattern): two free Docker web services from main, auto-deployed on every
+# Render Blueprint (D-7): two free Docker web services from main, auto-deployed on every
 # commit. Both build the root Dockerfile and pick their entry point with SERVICE. They serve the hsp-testnet deployment
 # (HSK testnet 133, organizer USDC); the relayer also serves the eip3009 rail on it.
 # The Render CLI cannot create a Blueprint, so `pnpm provision:render --apply` creates these exact services with
-# `render services create` (as walrus's deploy script does) and sets the sync:false secrets from
+# `render services create` and sets the sync:false secrets from
 # ~/.supercuts/hosted/testnet.json. Nothing secret is in this file. Migrations run from `pnpm provision:supabase`,
 # not at boot (MIGRATE=0: the service roles cannot create schemas, D-25).
 # D-43: the *-mainnet pair serves hsk-mainnet (chain 177, USDC.e, eip3009 rail). It shares the Supabase project and roles
