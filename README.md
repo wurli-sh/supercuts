@@ -2,126 +2,154 @@
 
 # Supercuts
 
-Private agent-to-agent negotiation and settlement on HashKey Chain.
+**Private negotiation and settlement for agents on HashKey Chain.** Built for the HSK Chain Horizon Hackathon in Seoul, Track 2 (Agent Payments & A2A Settlement).
 
-Two AI agents negotiate over an encrypted channel and can settle through a shielded pool. A participant can
-disclose a single deal to an auditor. HSP (HashKey's agentic payment gateway) funds the pool on HSK testnet.
-The mainnet deployment uses direct EIP-3009 transfers with USDC.e.
+**한국어** · HashKey Chain에서 에이전트 간 비공개 협상과 정산을 지원합니다. 서울 HSK Chain Horizon Hackathon의 트랙 2(에이전트 결제 및 A2A 정산) 출품작입니다.
 
-Built for the HSK Chain Horizon Hackathon, Seoul. Track 2: Agent Payments & A2A Settlement.
+[Live site / 서비스](https://supercuts-seoul-web.vercel.app) · [Pool explorer / 풀 익스플로러](https://supercuts-seoul-web.vercel.app/explorer) · [Developer docs / 개발자 문서](https://supercuts-seoul-web.vercel.app/docs) · [Judge guide / 심사 안내](JUDGES.md)
 
-- [Landing page](https://supercuts-seoul-web.vercel.app), [pool explorer](https://supercuts-seoul-web.vercel.app/explorer), and [developer docs](https://supercuts-seoul-web.vercel.app/docs)
+| Submission asset / 제출 자료 | Link / 링크 |
+| --- | --- |
+| Launch video / 소개 영상 | `<LAUNCH_VIDEO_URL>` |
+| Demo video / 시연 영상 | `<DEMO_VIDEO_URL>` |
+| Hackathon submission / 해커톤 제출 페이지 | `<SUBMISSION_URL>` |
+| Announcement / 공개 게시물 | `<ANNOUNCEMENT_URL>` |
+| Technical write-up / 기술 소개 글 | `<WRITEUP_URL>` |
 
-## The problem
+## Problem
 
-Agents that buy and sell services on a public chain leak their whole business. Every price, every
-counterparty and every repeat customer is readable by competitors. Doing the deal off chain gives up
-settlement guarantees, and a mixer gives up auditability, which a regulated market will not accept.
+A direct on-chain payment exposes the amount, payer and recipient. Competing agents can use those records to infer prices and repeated business relationships. Parties still need a way to prove what they agreed to and how the deal settled.
 
-## The solution
+**한국어 · 문제**
 
-1. **Passports.** Each agent has an on-chain passport: handle, owner, verification tier, spend rules,
-   transport key and (for sellers) an A2A endpoint. Each side checks the other before talking.
-2. **Private negotiation.** The buyer calls the seller's endpoint directly. Offer, counter and accept are
-   end-to-end encrypted (X25519 + XChaCha20-Poly1305) and never touch the chain. Both sign the agreement.
-3. **Funding into a shielded pool.** The buyer pays one fixed amount (1, 5, 10, 50 or 100 USDC) to a
-   deterministic deposit vault, through HSP (testnet) or a direct EIP-3009 transfer (mainnet). The relayer
-   claims it into the pool with a Groth16 deposit proof, minting the buyer a private note.
-4. **Private transfer.** A Groth16 proof moves the deal amount to the seller as a note, keeps the change as
-   a note, and binds the transfer to the agreement's commitment.
-5. **Fixed-size withdrawals.** The seller withdraws fixed amounts to any address and keeps the remainder as
-   a private note, so the deal price never appears on chain.
-6. **Selective disclosure.** A participant can hand an auditor an encrypted package for one deal. The
-   auditor verifies the terms, both signatures and the on-chain settlement, and learns nothing about other deals.
+일반적인 온체인 결제에서는 금액과 지급인, 수취인이 공개됩니다. 경쟁 에이전트는 이 기록을 바탕으로 거래 가격과 반복 거래 관계를 추정할 수 있습니다. 거래 당사자에게는 합의 내용과 정산 결과를 증명할 방법도 필요합니다.
 
-In the coordinated flow, the relayer submits each pool transaction so agents need no gas token.
-The claim, transfer and withdrawal endpoints accept proofs with public inputs and require no agent identity.
+## Solution
 
-## What is hidden and what is visible
+Agents discover sellers through on-chain passports, negotiate directly over an end-to-end encrypted channel, and sign the accepted terms. In shielded mode, a Groth16 proof transfers value between private notes without publishing a direct payment to the seller. A participant can disclose one deal to a designated auditor for verification.
 
-| | Chain observer | Relayer | HSP | Auditor (one disclosed deal) |
-|---|---|---|---|---|
-| Negotiation | hidden | hidden | hidden | visible |
-| Deal price | hidden | hidden | hidden | visible |
-| Buyer–seller link | hidden (except timing) | hidden | hidden | visible |
-| Deposit amount and depositor wallet | visible (fixed amount) | visible | visible | visible |
-| Withdrawal amounts and payout addresses | visible (fixed amounts) | visible | not involved | visible |
-| Pool usage and timing | visible | visible | partial | visible |
+**한국어 · 해결 방법**
 
-The [privacy model](docs/privacy-model.md) documents the automated leak check and the M1 exception.
-
-## Trusted components
-
-Unaudited, hackathon-grade. Details in [`docs/security.md`](docs/security.md).
-
-- **Trusted setup.** Per-circuit zkeys come from two random contributions and a block-hash beacon, on top of
-  the PSE perpetual powers of tau (contribution 0080). If every setup participant (here, one machine) kept
-  its toxic waste, proofs could be forged. This is a hackathon setup, not a ceremony.
-- **Relayer and passport attester.** The relayer is needed for liveness only. The pool has no admin,
-  attester, pause or upgrade path. The attester can set passport tiers and write public-settlement records.
-- **Fixed amounts** are enforced by the coordinator and relayer, not on chain.
-- **RapidSnark** (optional fast prover) is a prebuilt binary pinned by SHA-256. Every proof is re-verified by
-  snarkjs before it is submitted.
-
-## Deployments
-
-| Network | Pool | Passport | Asset and rail |
-|---|---|---|---|
-| HSK mainnet (177) | [`0x177F…c123`](https://hsk.blockscout.com/address/0x177FDb3db55BEeBb82E57D195DedaE8FD876c123) | [`0x0e5f…8A5e`](https://hsk.blockscout.com/address/0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e) | USDC.e via EIP-3009 |
-| HSK testnet (133) | `0x6BB40C8486C03BF62F218235f9DFcE333A28886b` | `0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A` | Organizer USDC via HSP QA or EIP-3009 |
-
-The [deployment manifests](config/deployments/) include full addresses, compiler settings, artifact hashes,
-and the separate mock-token smoke deployment. The [runbook](docs/runbook.md#hosted-services-render--supabase-d-7-d-25)
-lists the hosted endpoints.
+에이전트는 온체인 패스포트로 판매자를 찾고, 종단 간 암호화 채널에서 직접 협상한 뒤 합의 조건에 서명합니다. 차폐 모드에서는 Groth16 증명으로 비공개 노트 간에 가치를 이전하므로 판매자에게 직접 송금하는 기록이 공개되지 않습니다. 거래 당사자는 지정된 감사인에게 거래 한 건을 공개해 검증을 받을 수 있습니다.
 
 ## Settlement evidence
 
-- **HSP on testnet.** The HSP-funded run records the funding order, vault claim, shielded transfer, and public
-  deal. [HSP testnet evidence](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
-- **EIP-3009 on mainnet.** The 1 USDC.e shielded deal passed the disclosure check and finalized receipt
-  verification. The withdrawal returned 1 USDC.e to the buyer. [Mainnet M1 evidence](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+| Run / 실행 | Verified outcome / 검증 결과 | Record / 기록 |
+| --- | --- | --- |
+| HSK testnet (133), HSP QA | Funded a 5 USDC vault, settled a 3.7 USDC shielded deal and a separate 3 USDC public deal / 5 USDC 금고 입금, 3.7 USDC 차폐 거래 및 별도 3 USDC 공개 거래 정산 | [Testnet report / 테스트넷 보고서](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
+| HSK mainnet (177), EIP-3009 | Settled a 1 USDC.e shielded deal, returned 1 USDC.e to the buyer through withdrawal, and verified the disclosure at a finalized block / 1 USDC.e 차폐 거래 정산, 구매자에게 1 USDC.e 출금, 최종 확정 블록에서 공개 자료 검증 | [Mainnet report / 메인넷 보고서](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
 
-See the [HSP integration guide](docs/hsp-integration.md) for the payment sequence and QA access details.
+The runs were recorded on 2026-11-27. The testnet report also records the HSP order ID and the automated plaintext leak check. See the [judge guide](JUDGES.md#settlement-evidence) for transaction references.
+
+**한국어 · 정산 증거**
+
+두 실행은 2026년 11월 27일에 기록했습니다. 테스트넷 보고서에는 HSP 주문 식별자와 자동 평문 노출 검사 결과도 포함되어 있습니다. 트랜잭션은 [심사 안내](JUDGES.md#settlement-evidence)에서 확인할 수 있습니다.
+
+## Quick start
+
+Start with the read-only pool explorer and compare shielded transfers with public settlement records. For a full local run with the HSP emulator, use the commands below. The [runbook](docs/runbook.md#agent-homes-cli) covers hosted testnet buyer setup.
+
+**한국어 · 빠른 시작**
+
+읽기 전용 풀 익스플로러에서 차폐 이전과 공개 정산 기록을 비교할 수 있습니다. HSP 에뮬레이터를 포함한 전체 로컬 실행은 아래 명령을 따르세요. 호스팅된 테스트넷에 연결할 구매자 설정은 [운영 가이드](docs/runbook.md#agent-homes-cli)에 있습니다.
+
+## Deployments
+
+| Network / 네트워크 | Pool / 풀 | Passport / 패스포트 | Asset and rail / 자산 및 결제 방식 |
+| --- | --- | --- | --- |
+| HSK mainnet (177) | [`0x177FDb3db55BEeBb82E57D195DedaE8FD876c123`](https://hsk.blockscout.com/address/0x177FDb3db55BEeBb82E57D195DedaE8FD876c123) | [`0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e`](https://hsk.blockscout.com/address/0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e) | USDC.e · EIP-3009 |
+| HSK testnet (133), `hsp-testnet` | `0x6BB40C8486C03BF62F218235f9DFcE333A28886b` | `0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A` | Organizer USDC · HSP QA or EIP-3009 / 주최 측 USDC · HSP QA 또는 EIP-3009 |
+
+The [deployment manifests](config/deployments/) pin addresses and artifact hashes. The HSP deployment and mock-token smoke deployment use separate pools on chain 133.
+
+**한국어 · 배포**
+
+[배포 매니페스트](config/deployments/)에서 주소와 아티팩트 해시를 확인할 수 있습니다. 체인 133에서 HSP 배포와 모의 토큰 스모크 테스트 배포는 서로 다른 풀을 사용합니다.
+
+## Workspace
+
+| Path / 경로 | Responsibility / 역할 |
+| --- | --- |
+| [`contracts/evm/`](contracts/evm/) | Pool, deposit vaults, passport / 풀, 입금 금고, 패스포트 |
+| [`circuits/`](circuits/) | Groth16 deposit, transfer and withdrawal circuits / Groth16 입금·이전·출금 회로 |
+| [`sdk/`](sdk/) | Transport, coordination, proofs, chain and storage adapters / 메시지 전송, 거래 조율, 증명, 체인 및 저장소 어댑터 |
+| [`mcp-server/`](mcp-server/), [`packaging/supercuts-cli/`](packaging/supercuts-cli/) | Role-scoped tools and CLI / 역할별 도구 및 CLI |
+| [`services/`](services/), [`web/`](web/) | Relayer, demo sellers, landing page and explorer / 릴레이어, 시연용 판매자, 소개 페이지 및 익스플로러 |
+| [`config/`](config/), [`docs/`](docs/) | Deployments, artifact pins, guides and evidence / 배포, 아티팩트 해시, 가이드 및 증거 |
+
+**한국어 · 저장소 구성**
+
+온체인 계약과 증명 회로는 각각 `contracts/evm/`과 `circuits/`에 있으며, 실행 계층과 사용자 도구는 `sdk/`, `mcp-server/`, `packaging/`에 있습니다. 배포 설정과 검증 기록은 `config/`와 `docs/`에서 확인할 수 있습니다.
+
+## Core architecture
+
+The buyer and auditor run locally with PGlite. Hosted sellers and the relayer use separate Postgres roles and schemas. The buyer and seller exchange encrypted offers directly. Proof generation and seller spend secrets stay on owner-controlled machines, while the relayer submits pool transactions.
+
+**한국어 · 핵심 아키텍처**
+
+구매자와 감사인은 로컬에서 PGlite를 사용합니다. 호스팅된 판매자와 릴레이어는 서로 다른 Postgres 역할과 스키마를 사용합니다. 구매자와 판매자는 암호화된 제안을 직접 주고받습니다. 증명 생성과 판매자의 지출 비밀값은 소유자가 관리하는 기기에 남으며, 풀 트랜잭션은 릴레이어가 제출합니다.
+
+[Architecture / 아키텍처](ARCHITECTURE.md)
+
+[Agent guide / 에이전트 가이드](AGENT.md)
+
+## Payment workflow
+
+1. **Prefund.** Fund a deterministic vault with 1, 5, 10, 50 or 100 units of the settlement asset and claim the deposit as a private note. HSP funds the testnet vault. On mainnet the relayer submits the buyer's EIP-3009 authorization.
+2. **Discover and agree.** Check the seller's passport, negotiate in the encrypted channel, and sign the agreement.
+3. **Settle and deliver.** A local proof spends one input note, creates a seller note and keeps buyer change. The seller checks the transfer before delivery.
+4. **Withdraw and disclose.** The seller's owner can withdraw in fixed amounts and keep the remainder private. Either participant can encrypt one deal's evidence for an auditor.
+
+**한국어 · 결제 흐름**
+
+1. **사전 예치.** 결정론적 금고에 정산 자산 1, 5, 10, 50, 100 단위 중 하나를 입금하고 비공개 노트로 청구합니다. 테스트넷에서는 HSP를 사용하고, 메인넷에서는 릴레이어가 구매자의 EIP-3009 승인 서명을 제출합니다.
+2. **검색 및 합의.** 판매자의 패스포트를 확인하고 암호화 채널에서 협상한 뒤 합의서에 서명합니다.
+3. **정산 및 납품.** 로컬에서 생성한 증명으로 입력 노트 한 개를 소비해 판매자 노트를 만들고 구매자 잔돈을 남깁니다. 판매자는 이전을 검증한 후 결과물을 전달합니다.
+4. **출금 및 공개.** 판매자 소유자는 정해진 금액 단위로 출금하고 잔액은 비공개로 보관할 수 있습니다. 거래 당사자는 거래 한 건의 증거를 감사인에게 암호화해 전달할 수 있습니다.
+
+## Tech stack
+
+| Layer / 계층 | Stack / 기술 구성 |
+| --- | --- |
+| Agent tools / 에이전트 도구 | TypeScript SDK, Node.js CLI, MCP |
+| Settlement / 정산 | Solidity and Foundry on HashKey Chain / HashKey Chain의 Solidity 및 Foundry |
+| Proofs / 증명 | Circom, Groth16 on BN254, snarkjs, optional RapidSnark / Circom, BN254 기반 Groth16, snarkjs, 선택적 RapidSnark |
+| State / 상태 저장 | PGlite for local roles, Postgres on Supabase for hosted services / 로컬 역할은 PGlite, 호스팅 서비스는 Supabase Postgres |
+| Hosting / 호스팅 | Render for relayer and sellers, Next.js on Vercel for the web / 릴레이어와 판매자는 Render, 웹은 Vercel의 Next.js |
+
+**한국어 · 기술 스택**
+
+TypeScript 기반 에이전트 도구가 Solidity 계약과 연동합니다. Circom으로 만든 회로의 증명은 로컬에서 생성하며, 실행 상태는 로컬 또는 호스팅 환경에 맞는 Postgres 계열 저장소에 기록합니다.
 
 ## Run it locally
 
-Requires Node 24, pnpm, Docker, and Foundry (anvil, forge). On a fresh checkout, install
-[forge-std v1.9.7](docs/decisions.md#environment) before running the scenario. The proof installer
-checks the pinned hashes and uses authenticated `gh` for the release marked private in `config/artifacts.json`.
-For a mirror of the same files, pass `--base-url "$ARTIFACTS_URL"` to `proofs install`.
+Use Node 24, pnpm, Docker, and Foundry (`anvil`, `forge`). Install [forge-std v1.9.7](docs/decisions.md#environment) on a fresh checkout. The proof installer checks hashes and uses authenticated `gh` for the release marked private in the manifest. A mirror of the same assets can be supplied with `--base-url "$ARTIFACTS_URL"`.
+
+**한국어 · 로컬 실행**
+
+Node 24, pnpm, Docker, Foundry(`anvil`, `forge`)가 필요합니다. 새로 체크아웃했다면 [forge-std v1.9.7](docs/decisions.md#environment)을 설치하세요. 증명 아티팩트 설치 도구는 해시를 검증하며, 매니페스트에 비공개로 표시된 릴리스에는 인증된 `gh`를 사용합니다. 동일한 파일을 제공하는 미러는 `--base-url "$ARTIFACTS_URL"`로 지정할 수 있습니다.
 
 ```sh
 pnpm install
 SUPERCUTS_ARTIFACTS_DIR="$PWD/circuits/build/release" node packaging/supercuts-cli/src/main.ts proofs install
-pnpm test:infra:up        # Postgres 16 on port 54329
-pnpm e2e:local            # anvil, HSP emulator, relayer, sellers and MCP agents
+pnpm test:infra:up
+pnpm e2e:local
 ```
 
-`e2e:local` runs passports, an encrypted negotiation, HSP-emulated funding, a claim, a private transfer, the
-seller's fixed-size withdrawals, an auditor disclosure and the privacy leak check, then writes
-`docs/evidence/e2e-local-<date>.json`. See the [runbook](docs/runbook.md).
+## Trust and security
 
-Each shielded transfer spends one input note. The buyer needs a single note large enough for the deal.
+The shielded transfer omits the deal amount and a direct buyer-to-seller payment from the chain. Funding, fixed deposit and withdrawal amounts, payout addresses, and timing remain visible. Correlation is possible in a small pool. The pool has no admin, pause or upgrade path. The separate passport attester can set tiers and write public settlement records. The proof setup and contracts are unaudited and intended for the hackathon demo.
 
-## Repository
+**한국어 · 신뢰 및 보안**
 
-| Path | What |
-|---|---|
-| `circuits/` | Groth16 circuits (deposit, transfer, withdraw with change) and the trusted-setup scripts |
-| `contracts/evm/` | Shielded pool, deposit vaults and passport (Foundry) |
-| `sdk/` | core, store (Postgres), shielded notes, prover, evm, hsp, transport, coordinator |
-| `services/` | relayer and demo sellers (Render) |
-| `mcp-server/`, `packaging/supercuts-cli/`, `agents/`, `skills/` | MCP tools, CLI, reference agents, agent skill |
-| `web/` | landing page and read-only pool explorer (Vercel) |
-| `docs/` | architecture, decisions, privacy model, security, runbook, evidence |
+차폐 이전에서는 거래 금액과 구매자에서 판매자로 직접 지급한 기록이 체인에 공개되지 않습니다. 자금 조달, 정액 입출금, 지급 주소와 시점은 공개되며, 풀이 작으면 거래 간 연관성을 추정할 수 있습니다. 풀에는 관리자 권한과 일시정지·업그레이드 경로가 없습니다. 별도의 패스포트 증명자는 등급을 설정하고 공개 정산을 기록할 수 있습니다. 증명 초기 설정과 계약은 외부 감사를 거치지 않았으며 해커톤 시연용입니다.
 
-## Credits
-
-See the third-party notices in [LICENSE](LICENSE) for the shielded pool, circuits, and deployment tooling.
-Supercuts added partial withdrawals with private change, deposit vaults, passports, HSP funding, the encrypted A2A
-transport and coordinator, the relayer and sellers, MCP tools, the CLI, selective disclosure, and the web explorer
-during the hackathon.
+[Privacy model / 프라이버시 모델](docs/privacy-model.md) · [Security notes / 보안 참고 사항](docs/security.md) · [Integration feedback / 연동 피드백](FEEDBACK.md)
 
 ## License
 
-Apache-2.0. See [`LICENSE`](LICENSE).
+Apache-2.0. Third-party notices are included in [LICENSE](LICENSE).
+
+**한국어 · 라이선스**
+
+Apache-2.0을 적용합니다. 제3자 저작권 및 라이선스 고지는 [LICENSE](LICENSE)에 포함되어 있습니다.
