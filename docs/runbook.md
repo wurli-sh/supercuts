@@ -16,6 +16,39 @@ All commands from the repo root, Node 24 (`source ~/.nvm/nvm.sh && nvm use 24`).
 For a fresh checkout, follow the [local quickstart](../README.md#run-it-locally) to install Foundry's
 `forge-std` dependency and stage the pinned proving artifacts under `circuits/build/release/`.
 
+## npm registry access
+
+Workspace packages are marked `"private": true` under plan §0 rule 7. For any future authorized
+npm release, use pnpm and always authenticate to `https://registry.npmjs.org/` with
+`NPM_ACCESS_TOKEN` from the environment. Load it from the ignored root `.env` locally or inject it
+as a CI secret. Use a user-level npm auth file (or one selected by `NPM_CONFIG_USERCONFIG`) with
+this literal entry, and keep the token value out of config files, Git and logs.
+
+```ini
+//registry.npmjs.org/:_authToken=${NPM_ACCESS_TOKEN}
+```
+
+To check the token without publishing, run this from the repo root. The check reports the HTTP
+status and exits nonzero if npm does not return an authenticated account.
+
+```bash
+node --env-file-if-exists=.env --input-type=module - <<'NODE'
+const token = process.env.NPM_ACCESS_TOKEN;
+if (!token) throw new Error('NPM_ACCESS_TOKEN is missing');
+const response = await fetch('https://registry.npmjs.org/-/whoami', {
+  headers: { authorization: `Bearer ${token}` },
+  redirect: 'error',
+  signal: AbortSignal.timeout(15000),
+});
+const account = await response.json().catch(() => ({}));
+console.log(`npm registry authentication: HTTP ${response.status}`);
+if (!response.ok || typeof account?.username !== 'string' || !account.username) process.exitCode = 1;
+NODE
+```
+
+This checks authentication only. An authorized release also requires package or scope write access
+and must meet [npm's publishing authentication requirements](https://docs.npmjs.com/requiring-2fa-for-package-publishing-and-settings-modification/).
+
 ## Owner steps and readiness (plan §0 rule 4)
 
 The checks report their results as JSON. `hsp:access` opens one HSP session. `hosting:warm --redeploy`
