@@ -14,6 +14,7 @@ coverage/
 .vercel
 !/brand/x/out/
 /demo/
+/web/socials/
 
 # Local wallet keys and secrets
 *.key
