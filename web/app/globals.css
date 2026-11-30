@@ -64,8 +64,6 @@
     0 1px 2px rgb(9 17 32 / 0.12), 0 0 16px rgb(23 92 212 / 0.26);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-
-  --animate-text-shimmer: text-shimmer-sweep 1.2s ease-in-out infinite;
 }
 
 @keyframes skeleton-sweep {
@@ -74,15 +72,6 @@
   }
   to {
     transform: translateX(100%);
-  }
-}
-
-@keyframes text-shimmer-sweep {
-  from {
-    background-position: 100% center;
-  }
-  to {
-    background-position: -100% center;
   }
 }
 
