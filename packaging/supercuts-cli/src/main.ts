@@ -2,10 +2,12 @@
 // supercuts <command> ... Prints JSON; exits non-zero on failure.
 import { readFileSync } from "node:fs";
 import { getAddress, type Hex } from "viem";
-import { initCrypto, parseUnits, type Role } from "@supercuts/core";
-import { BuyerCoordinator, openAgent, readConfig } from "@supercuts/coordinator";
-import { createProver, ensureArtifacts } from "@supercuts/prover";
+import { initCrypto, parseUnits, type Role } from "@supercuts-seoul/core";
+import { BuyerCoordinator, openAgent, readConfig } from "@supercuts-seoul/coordinator";
+import { createProver, ensureArtifacts } from "@supercuts-seoul/prover";
 import * as cmd from "./commands.ts";
+import { formatError, formatHelp, formatJson, paintFor, type UsageLine } from "./format.ts";
+import pkg from "../package.json" with { type: "json" };
 
 const argv = process.argv.slice(2);
 const flag = (name: string, def?: string) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
@@ -15,16 +17,25 @@ const policy = () => ({
   perDealLimit: parseUnits(flag("per-deal", "40")!), dailyLimit: parseUnits(flag("daily", "200")!), minCounterpartyTier: Number(flag("min-tier", "1")),
   shieldedAbove: parseUnits(flag("shielded-above", "5")!), allowPublic: !has("shielded-only"),
 });
-const USAGE = `supercuts init --role buyer|seller|auditor --home <dir> --network <n> --relayer <url> [--hsp <url>] [--handle <h>]
-supercuts passport register --handle <h> [--endpoint <url>] [--owner <addr>] [--per-deal 40 --daily 200 --min-tier 1 --shielded-above 5 --shielded-only]
-supercuts fund <fixedAmount>
-supercuts deal open|offer|counter|accept|approve|settle|status ...
-supercuts seller tags generate --handle <h> --count <n> [--seller <url>]
-supercuts seller withdraw --handle <h> --seller <url> --to <addr> [--min-piece 5] [--privacy-delay <min-max seconds>]
-supercuts proofs install [--base-url <url>] [--with-rapidsnark]
-supercuts recover | disclose <dealId> --auditor <x25519> | verify-disclosure <file> | doctor`;
+const USAGE: UsageLine[] = [
+  { cmd: "init", args: "--role buyer|seller|auditor --home <dir> --network <n> --relayer <url> [--hsp <url>] [--handle <h>]" },
+  { cmd: "passport register", args: "--handle <h> [--endpoint <url>] [--owner <addr>] [--per-deal 40 --daily 200 --min-tier 1 --shielded-above 5 --shielded-only]" },
+  { cmd: "fund", args: "<fixedAmount>" },
+  { cmd: "deal", args: "open|offer|counter|accept|approve|settle|status ..." },
+  { cmd: "seller tags generate", args: "--handle <h> --count <n> [--seller <url>]" },
+  { cmd: "seller withdraw", args: "--handle <h> --seller <url> --to <addr> [--min-piece 5] [--privacy-delay <min-max seconds>]" },
+  { cmd: "proofs install", args: "[--base-url <url>] [--with-rapidsnark]" },
+  { cmd: "recover", args: "" },
+  { cmd: "disclose", args: "<dealId> --auditor <x25519>" },
+  { cmd: "verify-disclosure", args: "<file>" },
+  { cmd: "doctor", args: "" },
+];
+const usageText = USAGE.map((l) => `supercuts ${l.cmd} ${l.args}`.trimEnd()).join("\n");
+
+const HELP = Symbol("help");
 
 async function main(): Promise<unknown> {
+  if (has("help") || argv[0] === "-h" || argv[0] === "help") return HELP;
   await initCrypto();
   const [c, sub, ...rest] = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--")));
   switch (c) {
@@ -66,7 +77,23 @@ async function main(): Promise<unknown> {
       break;
     }
   }
-  return { usage: USAGE };
+  return HELP;
 }
-main().then((r) => { process.stdout.write(`${JSON.stringify(r, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`); process.exit(0); },
-  (e) => { process.stdout.write(`${JSON.stringify({ ok: false, error: (e as Error).message.split("\n")[0] })}\n`); process.exit(1); });
+const paint = paintFor(process.stdout);
+if (has("version") || argv[0] === "-v") {
+  process.stdout.write(`${pkg.version}\n`);
+  process.exit(0);
+}
+main().then((r) => {
+  // Help: readable on a terminal, the original { usage } JSON for scripts.
+  if (r === HELP) process.stdout.write(`${process.stdout.isTTY ? formatHelp(pkg.version, USAGE, paint) : formatJson({ usage: usageText }, paint)}\n`);
+  else process.stdout.write(`${formatJson(r, paint)}\n`);
+  process.exit(0);
+}, (e) => {
+  const err = e as NodeJS.ErrnoException & { path?: string };
+  const msg = err.code === "ENOENT" && err.path?.endsWith("config.json")
+    ? `no agent home at ${err.path.slice(0, -"/config.json".length)} (run \`supercuts init\` first, or pass --home)`
+    : err.message.split("\n")[0];
+  process.stdout.write(`${formatError(msg, paint)}\n`);
+  process.exit(1);
+});
