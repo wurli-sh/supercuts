@@ -7,7 +7,7 @@
 // Without --apply it only reads (project, pooler, current schemas and roles). Prints JSON, never a secret.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { migrateHosted, openPg, setRolePassword, type Db, type Queryable, type Row } from "@supercuts/store";
+import { migrateHosted, openPg, setRolePassword, type Db, type Queryable, type Row } from "@supercuts-seoul/store";
 import { envValue, out, root, today } from "./lib/ops.ts";
 import { loadSecrets, newPassword, roleUrl, saveSecrets } from "./lib/hosted-secrets.ts";
 

@@ -2,7 +2,7 @@
 import {
   agreementDomain, agreementPaymentSalt, dealCommitment, dealNullifier, limbs, noteCommitment, noteNullifier, domain,
   type Agreement, type EdDsaSignature,
-} from "@supercuts/core";
+} from "@supercuts-seoul/core";
 import type { MerkleTree } from "./merkle.ts";
 import type { OwnedNote } from "./notes.ts";
 

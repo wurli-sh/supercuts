@@ -1,5 +1,5 @@
 // The channel accepts these typed messages. Amounts are decimal strings.
-import type { EdDsaSignature, PaymentMode } from "@supercuts/core";
+import type { EdDsaSignature, PaymentMode } from "@supercuts-seoul/core";
 
 export type Sig = { R8x: string; R8y: string; S: string };
 export type Message =

@@ -36,11 +36,32 @@ async function download(url: string, part: string, expectedSize: number, f: type
   if (have >= expectedSize) return false;
   const headers: Record<string, string> = have ? { Range: `bytes=${have}-` } : {};
   const res = await f(url, { headers });
-  if (!res.ok || !res.body) throw new Error(`download ${url}: HTTP ${res.status}`);
+  if (!res.ok || !res.body) {
+    const hint = res.status === 404 && RELEASE.private
+      ? ` (release ${RELEASE.tag} on ${RELEASE.repo} is not public yet: log in with \`gh auth login\`, or set SUPERCUTS_ARTIFACTS_URL / --base-url to a mirror)`
+      : "";
+    throw new Error(`download ${url}: HTTP ${res.status}${hint}`);
+  }
   const resumed = have > 0 && res.status === 206;
   if (have > 0 && !resumed) rmSync(part); // server ignored Range: start over
   await pipeline(Readable.fromWeb(res.body as never), createWriteStream(part, { flags: resumed ? "a" : "w", mode: 0o644 }));
   return resumed;
+}
+
+/** `gh release download` into `part`; false when gh is missing or not authorized, so the caller falls back to HTTPS. */
+function ghDownload(name: string, part: string, dir: string): boolean {
+  const tmp = `${dir}/.gh-${name}`;
+  rmSync(tmp, { recursive: true, force: true });
+  try {
+    execFileSync("gh", ["release", "download", RELEASE.tag, "-R", RELEASE.repo, "-p", name, "-D", tmp], { stdio: "ignore" });
+    rmSync(part, { force: true });
+    renameSync(join(tmp, name), part);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 export async function installArtifacts(opts: InstallOptions = {}): Promise<InstallReport> {
@@ -53,14 +74,8 @@ export async function installArtifacts(opts: InstallOptions = {}): Promise<Insta
     const final = join(dir, name);
     if (existsSync(final) && (await sha256File(final)) === pin.sha256) { report.cached.push(name); continue; }
     const part = `${final}.part`;
-    if (!opts.baseUrl && RELEASE.private) {
-      // Private release: only an authenticated `gh` can fetch it (docs/decisions.md, proving-key release).
-      rmSync(part, { force: true });
-      const tmp = `${dir}/.gh-${name}`;
-      rmSync(tmp, { recursive: true, force: true });
-      execFileSync("gh", ["release", "download", RELEASE.tag, "-R", RELEASE.repo, "-p", name, "-D", tmp], { stdio: "ignore" });
-      renameSync(join(tmp, name), part);
-      rmSync(tmp, { recursive: true, force: true });
+    if (!opts.baseUrl && RELEASE.private && ghDownload(name, part, dir)) {
+      // Private release: an authenticated `gh` fetches it (docs/decisions.md, proving-key release).
     } else if (await download(opts.baseUrl ? `${opts.baseUrl}/${name}` : pin.url, part, pin.size, f)) report.resumed.push(name);
     const got = await sha256File(part);
     if (got !== pin.sha256) {

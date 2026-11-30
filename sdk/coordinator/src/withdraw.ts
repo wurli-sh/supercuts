@@ -2,10 +2,10 @@
 // note with the locally stored spend secret, then prove and relay fixed-amount partial withdrawals (D-22, D-24).
 import { createHash } from "node:crypto";
 import { isAddressEqual, type Address, type Hex, type LocalAccount } from "viem";
-import { domain, FIXED_AMOUNTS, noteCommitment, paymentSalt, spendTag, type BabyJubKey } from "@supercuts/core";
-import { buildWithdrawInput, newNote, NoteWallet, nullifierOf, planWithdrawals, type OwnedNote, type Prover, type ProofCalldata } from "@supercuts/shielded";
-import { loadTree, syncTree, waitFor, Contracts, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
-import type { Store } from "@supercuts/store";
+import { domain, FIXED_AMOUNTS, noteCommitment, paymentSalt, spendTag, type BabyJubKey } from "@supercuts-seoul/core";
+import { buildWithdrawInput, newNote, NoteWallet, nullifierOf, planWithdrawals, type OwnedNote, type Prover, type ProofCalldata } from "@supercuts-seoul/shielded";
+import { loadTree, syncTree, waitFor, Contracts, type Deployment, type NetworkConfig, type Public } from "@supercuts-seoul/evm";
+import type { Store } from "@supercuts-seoul/store";
 import type { RelayerApi } from "./relayer-api.ts";
 
 export interface OwnerChallenge { handle: string; action: string; nonce: string; expiresAt: number; bodySha256: string }
@@ -120,7 +120,7 @@ export async function ownerWithdraw(d: WithdrawDeps, opts: { recipient: Address;
 
 /** Owner-side tag generation: secrets stay in the local store, only Poseidon(2006, secret) tags are returned for upload. */
 export async function generateTags(store: Store, handle: string, count: number): Promise<{ index: number; tag: string }[]> {
-  const { randomField } = await import("@supercuts/core");
+  const { randomField } = await import("@supercuts-seoul/core");
   const start = (await store.maxSecretIndex(handle)) + 1;
   const out = [];
   for (let i = start; i < start + count; i++) {

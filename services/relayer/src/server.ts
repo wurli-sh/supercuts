@@ -2,9 +2,9 @@
 // RELAYER_PRIVATE_KEY, PORT, SUPERCUTS_DEPLOYMENT_JSON? (inline deployment, else config/deployments/<network>.json).
 import { serve } from "@hono/node-server";
 import { privateKeyToAccount } from "viem/accounts";
-import { initCrypto } from "@supercuts/core";
-import { createStore } from "@supercuts/store";
-import { loadDeployment, network, publicClient, type Deployment } from "@supercuts/evm";
+import { initCrypto } from "@supercuts-seoul/core";
+import { createStore } from "@supercuts-seoul/store";
+import { loadDeployment, network, publicClient, type Deployment } from "@supercuts-seoul/evm";
 import { createRelayerApp } from "./app.ts";
 
 const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} required`); return v; };

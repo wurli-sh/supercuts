@@ -5,12 +5,12 @@ import { decodeEventLog, getAddress, isAddressEqual, type Address, type Hex } fr
 import {
   agreementFromJson, agreementPaymentSalt, agreementToJson, canonicalJson, dealCommitment, noteCommitment, randomBytes32, randomField,
   serviceDigest, signAgreement, verifyAgreementSignature, type Agreement, type PaymentMode, type ServiceDescription,
-} from "@supercuts/core";
-import { erc20Abi, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
+} from "@supercuts-seoul/core";
+import { erc20Abi, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts-seoul/evm";
 import {
   assertMessage, envelopeHash, openEnvelopeWithKey, verifyEnvelopeSignature, sealEnvelopeWithKey, sigFromJson, sigToJson,
   ZERO_HASH, type A2AHandler, type A2AResult, type AgentCard, type Envelope, type Message,
-} from "@supercuts/transport";
+} from "@supercuts-seoul/transport";
 import { decideSeller, policyFromChain } from "./policy.ts";
 import { signRequest } from "./relayer-api.ts";
 import { notePublicKey, type Ctx } from "./context.ts";

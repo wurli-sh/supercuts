@@ -1,28 +1,69 @@
 {
-  "name": "@supercuts/cli",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/cli",
+  "version": "0.1.0",
+  "description": "Supercuts CLI: set up agent homes, register passports, fund the private pool, run deals and verify disclosures.",
+  "keywords": [
+    "supercuts",
+    "cli",
+    "ai-agents",
+    "payments",
+    "privacy",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "packaging/supercuts-cli"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "supercuts": "./src/main.ts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../scripts/build-package.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
-    "@supercuts/evm": "workspace:*",
-    "@supercuts/coordinator": "workspace:*",
-    "@supercuts/prover": "workspace:*",
-    "@supercuts/transport": "workspace:*",
-    "@supercuts/shielded": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
+    "@supercuts-seoul/evm": "workspace:*",
+    "@supercuts-seoul/coordinator": "workspace:*",
+    "@supercuts-seoul/prover": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*",
+    "@supercuts-seoul/shielded": "workspace:*",
     "viem": "^2.58.4",
-    "@supercuts/hsp": "workspace:*"
+    "@supercuts-seoul/hsp": "workspace:*"
   },
-  "bin": {
-    "supercuts": "./src/main.ts"
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "bin": {
+      "supercuts": "./dist/main.js"
+    }
   }
 }

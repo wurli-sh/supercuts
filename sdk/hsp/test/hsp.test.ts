@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { createWalletClient, http, type Address } from "viem";
-import { ANVIL_KEYS, deployLocal, startAnvil, type Anvil } from "@supercuts/evm/devnet";
-import { Contracts, erc20Abi, network, publicClient, type Deployment } from "@supercuts/evm";
+import { ANVIL_KEYS, deployLocal, startAnvil, type Anvil } from "@supercuts-seoul/evm/devnet";
+import { Contracts, erc20Abi, network, publicClient, type Deployment } from "@supercuts-seoul/evm";
 import { AgenticClient, createEmulator, EMULATOR_MANIFEST, formatUsd, mcpCaller, resolveToken, type ToolCaller } from "../src/index.ts";
 
 let anvil: Anvil, d: Deployment, url: string, close: () => Promise<void>, c: Contracts;

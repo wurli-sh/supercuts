@@ -1,10 +1,10 @@
 import type { LocalAccount, Address, Hex } from "viem";
-import { babyJubPublicKey, type BabyJubKey } from "@supercuts/core";
-import type { Store } from "@supercuts/store";
-import { Contracts, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
-import { noProver, type PoolInfo, type Prover } from "@supercuts/shielded";
-import type { AgenticClient } from "@supercuts/hsp";
-import type { TransportKeys } from "@supercuts/transport";
+import { babyJubPublicKey, type BabyJubKey } from "@supercuts-seoul/core";
+import type { Store } from "@supercuts-seoul/store";
+import { Contracts, type Deployment, type NetworkConfig, type Public } from "@supercuts-seoul/evm";
+import { noProver, type PoolInfo, type Prover } from "@supercuts-seoul/shielded";
+import type { AgenticClient } from "@supercuts-seoul/hsp";
+import type { TransportKeys } from "@supercuts-seoul/transport";
 import type { RelayerApi } from "./relayer-api.ts";
 
 export interface AgentKeys {

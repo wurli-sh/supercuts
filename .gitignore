@@ -25,3 +25,12 @@ coverage/
 *.key
 /secrets/
 /.supercuts/wallets/
+
+# Built package output and copied license (scripts/build-package.ts)
+/sdk/*/dist/
+/sdk/*/LICENSE
+/mcp-server/dist/
+/mcp-server/LICENSE
+/packaging/*/dist/
+/packaging/*/LICENSE
+*.tgz

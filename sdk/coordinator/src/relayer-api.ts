@@ -1,8 +1,8 @@
 // Client for the relayer service (P2.7). /relay/claim, /relay/transfer and /relay/withdraw carry no identity (D-27).
 import type { Account, Address, Hex } from "viem";
-import type { ProofCalldata } from "@supercuts/shielded";
-import type { Authorization } from "@supercuts/evm";
-import { toJson } from "@supercuts/core";
+import type { ProofCalldata } from "@supercuts-seoul/shielded";
+import type { Authorization } from "@supercuts-seoul/evm";
+import { toJson } from "@supercuts-seoul/core";
 
 export type ProofJson = { a: string[]; b: string[][]; c: string[]; input: string[] };
 export const proofToJson = (p: ProofCalldata): ProofJson => JSON.parse(toJson(p));

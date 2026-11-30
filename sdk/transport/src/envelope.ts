@@ -8,7 +8,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { randomBytes } from "node:crypto";
 import { getAddress, isAddressEqual, recoverMessageAddress, type Account, type Address, type Hex } from "viem";
-import { canonicalJson } from "@supercuts/core";
+import { canonicalJson } from "@supercuts-seoul/core";
 
 export const ZERO_HASH: Hex = `0x${"00".repeat(32)}`;
 const INFO = utf8ToBytes("supercuts/v1/channel");

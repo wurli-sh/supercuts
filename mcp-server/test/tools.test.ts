@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { Role } from "@supercuts/core";
-import type { Agent } from "@supercuts/coordinator";
+import type { Role } from "@supercuts-seoul/core";
+import type { Agent } from "@supercuts-seoul/coordinator";
 import { createMcpServer, TOOLS } from "../src/server.ts";
 
 // Tools are registered without touching the agent; listing them never calls a handler.

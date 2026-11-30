@@ -1,23 +1,61 @@
 {
-  "name": "@supercuts/coordinator",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/coordinator",
+  "version": "0.1.0",
+  "description": "Supercuts coordinator: buyer and seller deal state machines, shielded funding, settlement and auditor disclosure for AI agents.",
+  "keywords": [
+    "supercuts",
+    "ai-agents",
+    "a2a",
+    "payments",
+    "privacy",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "sdk/coordinator"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../scripts/build-package.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
-    "@supercuts/shielded": "workspace:*",
-    "@supercuts/evm": "workspace:*",
-    "@supercuts/hsp": "workspace:*",
-    "@supercuts/transport": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
+    "@supercuts-seoul/shielded": "workspace:*",
+    "@supercuts-seoul/evm": "workspace:*",
+    "@supercuts-seoul/hsp": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*",
     "viem": "^2.58.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

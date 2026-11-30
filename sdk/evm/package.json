@@ -1,24 +1,62 @@
 {
-  "name": "@supercuts/evm",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/evm",
+  "version": "0.1.0",
+  "description": "Supercuts EVM layer: networks, public deployments, shielded pool and passport clients, EIP-3009 authorizations and tree sync.",
+  "keywords": [
+    "supercuts",
+    "evm",
+    "viem",
+    "eip-3009",
+    "hashkey-chain",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "sdk/evm"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./devnet": "./src/devnet.ts"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../scripts/build-package.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
     "viem": "^2.58.4",
-    "@supercuts/shielded": "workspace:*"
+    "@supercuts-seoul/shielded": "workspace:*"
   },
   "devDependencies": {
-    "@supercuts/prover": "workspace:*"
+    "@supercuts-seoul/prover": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

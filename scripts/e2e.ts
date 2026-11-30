@@ -9,11 +9,11 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { decodeEventLog, isAddressEqual, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { isFixedAmount, noteCommitment } from "@supercuts/core";
-import { initHome, BuyerCoordinator, Ctx, HttpRelayer, wallet as noteWallet, RelayerError } from "@supercuts/coordinator";
-import { buildDepositInput, newNote } from "@supercuts/shielded";
-import { erc20Abi, signAuthorization, supercutsPassportAbi, supercutsShieldedPoolAbi, waitFor, walletClient, Contracts } from "@supercuts/evm";
-import { openPg } from "@supercuts/store";
+import { isFixedAmount, noteCommitment } from "@supercuts-seoul/core";
+import { initHome, BuyerCoordinator, Ctx, HttpRelayer, wallet as noteWallet, RelayerError } from "@supercuts-seoul/coordinator";
+import { buildDepositInput, newNote } from "@supercuts-seoul/shielded";
+import { erc20Abi, signAuthorization, supercutsPassportAbi, supercutsShieldedPoolAbi, waitFor, walletClient, Contracts } from "@supercuts-seoul/evm";
+import { openPg } from "@supercuts-seoul/store";
 import { connect, runDeal, verifyPackage, type ToolClient } from "../agents/src/index.ts";
 import * as cli from "../packaging/supercuts-cli/src/commands.ts";
 import { BUYER_POLICY, startLocalnet, U, type Localnet } from "./lib/localnet.ts";
@@ -57,7 +57,7 @@ try {
   evidence.deployment = ln.d;
   const relayer = new HttpRelayer(ln.relayerUrl);
   check("relayer health", (await relayer.health()).ok === true);
-  const { artifactsStatus } = await import("@supercuts/prover");
+  const { artifactsStatus } = await import("@supercuts-seoul/prover");
   check("artifacts installed through the production installer from a local fixture server", Object.values(await artifactsStatus(ln.artifactsDir)).every((v) => v === "ok"));
 
   // 2. passports: buyers tier 1 (attester), sellers nova/pixel tier 1 and ghost tier 0 (localnet), 50 tags for nova
@@ -138,7 +138,7 @@ try {
   // 10. crash and recovery, twice (after journal; after broadcast): each recovers to a single settlement
   for (const point of ["after-journal:transfer", "after-broadcast:transfer"]) {
     const c = await ln.buyer(`crash${point.length}${point[6]}`, BUYER_POLICY, { mint: U("60"), crashAt: (p) => { if (p === point) throw new Error(`crash at ${p}`); } });
-    const { prefund } = await import("@supercuts/coordinator");
+    const { prefund } = await import("@supercuts-seoul/coordinator");
     await prefund(new Ctx({ ...c.ctx.d, crashAt: undefined }), U("50"));
     const id = (await c.coord.openNegotiation("nova")).dealId;
     await c.coord.proposeOffer(id, { serviceId: "market-brief", amount: U("40") });
@@ -158,13 +158,13 @@ try {
     const before = await ctr.accountedBalance();
     const payer = privateKeyToAccount(generatePrivateKey());
     const keys = { noteKey: new Uint8Array(32).fill(7) };
-    const { babyJubPublicKey } = await import("@supercuts/core");
+    const { babyJubPublicKey } = await import("@supercuts-seoul/core");
     const note = newNote({ chainId: 31337, pool: ln.d.pool, verifierVersion: 1, asset: ln.d.asset }, babyJubPublicKey(keys.noteKey), U("5"));
     const vault = await ctr.depositAddress(noteCommitment(note), U("5"));
     await ln.mint(payer.address, U("5"));
     const snap = await ln.pub.request({ method: "evm_snapshot" as never }) as string;
     const { authorization: a, signature } = await signAuthorization(ln.pub, ln.d.asset, payer, vault, U("5"));
-    const { splitSignature } = await import("@supercuts/evm");
+    const { splitSignature } = await import("@supercuts-seoul/evm");
     const s = splitSignature(signature);
     await waitFor(ln.pub, await walletClient(ln.net, ln.admin).writeContract({ address: ln.d.asset, abi: erc20Abi, functionName: "transferWithAuthorization", args: [a.from, a.to, a.value, a.validAfter, a.validBefore, a.nonce, s.v, s.r, s.s] }), { blocks: 1 });
     const funded = await ctr.balanceOf(vault);
@@ -194,7 +194,7 @@ try {
   check("every credited deposit is a fixed amount", claims.every((c) => isFixedAmount(c.args.amount!)));
 
   // note states and journal
-  const { openAgent } = await import("@supercuts/coordinator");
+  const { openAgent } = await import("@supercuts-seoul/coordinator");
   const aliceAgent = await openAgent(alice.home);
   const notes = await aliceAgent.store.listNotes(["pending-insert", "spendable", "reserved", "spent"]);
   check("note states: no reserved or pending-insert notes remain", notes.every((n) => n.status === "spendable" || n.status === "spent"), notes.map((n) => n.status));
@@ -246,7 +246,7 @@ try {
   for (const svc of ["relayer", "sellers"]) {
     const r = await build({ entryPoints: [resolve(root, `services/${svc}/src/server.ts`)], bundle: true, platform: "node", format: "esm", write: false, metafile: true, logLevel: "silent", external: ["pg-native"] });
     const inputs = Object.keys(r.metafile.inputs);
-    check(`${svc} module graph has no snarkjs or @supercuts/prover`, !inputs.some((i) => /snarkjs|sdk\/prover\//.test(i)), inputs.filter((i) => /snarkjs|sdk\/prover\//.test(i)));
+    check(`${svc} module graph has no snarkjs or @supercuts-seoul/prover`, !inputs.some((i) => /snarkjs|sdk\/prover\//.test(i)), inputs.filter((i) => /snarkjs|sdk\/prover\//.test(i)));
   }
 
   evidence.timings = timings;

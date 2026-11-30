@@ -6,12 +6,12 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { bytesToHex, hexToBytes, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { babyJubPublicKey, initCrypto, type Role } from "@supercuts/core";
-import { createStore, newStateKey, type Store } from "@supercuts/store";
-import { loadDeployment, network, publicClient, type Deployment } from "@supercuts/evm";
-import { AgenticClient, mcpCaller } from "@supercuts/hsp";
-import { newTransportKeys } from "@supercuts/transport";
-import type { Prover } from "@supercuts/shielded";
+import { babyJubPublicKey, initCrypto, type Role } from "@supercuts-seoul/core";
+import { createStore, newStateKey, type Store } from "@supercuts-seoul/store";
+import { loadDeployment, network, publicClient, type Deployment } from "@supercuts-seoul/evm";
+import { AgenticClient, mcpCaller } from "@supercuts-seoul/hsp";
+import { newTransportKeys } from "@supercuts-seoul/transport";
+import type { Prover } from "@supercuts-seoul/shielded";
 import { Ctx, type AgentKeys } from "./context.ts";
 import { HttpRelayer } from "./relayer-api.ts";
 

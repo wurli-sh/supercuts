@@ -1,29 +1,70 @@
 {
-  "name": "@supercuts/mcp",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/mcp",
+  "version": "0.1.0",
+  "description": "Supercuts MCP server: role-scoped tools (buyer, seller, auditor) that let AI agents negotiate and settle private USDC deals.",
+  "keywords": [
+    "supercuts",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "payments",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "mcp-server"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "supercuts-mcp": "./src/stdio.ts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../scripts/build-package.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
-    "@supercuts/evm": "workspace:*",
-    "@supercuts/coordinator": "workspace:*",
-    "@supercuts/prover": "workspace:*",
-    "@supercuts/transport": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
+    "@supercuts-seoul/evm": "workspace:*",
+    "@supercuts-seoul/coordinator": "workspace:*",
+    "@supercuts-seoul/prover": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7",
     "viem": "^2.58.4",
-    "@supercuts/hsp": "workspace:*"
+    "@supercuts-seoul/hsp": "workspace:*"
   },
-  "bin": {
-    "supercuts-mcp": "./src/stdio.ts"
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "bin": {
+      "supercuts-mcp": "./dist/stdio.js"
+    }
   }
 }

@@ -68,10 +68,10 @@ Revert strings: `not attester`, `not owner`, `not admin`, `zero admin`, `zero ow
 
 | what | command |
 |---|---|
-| circuits compile + counts | `pnpm --filter @supercuts/circuits build` |
-| trusted setup (writes verifiers, `config/artifacts.json`) | `pnpm --filter @supercuts/circuits setup` |
+| circuits compile + counts | `pnpm --filter @supercuts-seoul/circuits build` |
+| trusted setup (writes verifiers, `config/artifacts.json`) | `pnpm --filter @supercuts-seoul/circuits setup` |
 | circuit witness tests | `pnpm circuits:test` |
-| prove all (G1.2, snarkjs) | `pnpm --filter @supercuts/circuits prove:all --prover=snarkjs` |
+| prove all (G1.2, snarkjs) | `pnpm --filter @supercuts-seoul/circuits prove:all --prover=snarkjs` |
 | regenerate pool proof fixtures | `node circuits/scripts/gen-pool-fixtures.mjs` |
 | contract tests | `pnpm contracts:test` |
 | mainnet-fork test (real USDC.e) | `pnpm contracts:test:fork` |

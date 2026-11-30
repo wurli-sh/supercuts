@@ -2,14 +2,14 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { getAddress, type Address, type Hex } from "viem";
-import { formatUnits, parseUnits, type Role } from "@supercuts/core";
+import { formatUnits, parseUnits, type Role } from "@supercuts-seoul/core";
 import {
   BuyerCoordinator, discloseDeal, generateTags, initHome, notePub, openAgent, ownerWithdraw, prefund, signRequest, uploadTags, verifyDisclosure,
   type HomeConfig, type Policy, type SealedDisclosure,
-} from "@supercuts/coordinator";
-import { artifactsStatus, createProver, defaultArtifactsDir, ensureArtifacts, rapidsnarkUsable } from "@supercuts/prover";
-import { waitFor } from "@supercuts/evm";
-import { mcpCaller } from "@supercuts/hsp";
+} from "@supercuts-seoul/coordinator";
+import { artifactsStatus, createProver, defaultArtifactsDir, ensureArtifacts, rapidsnarkUsable } from "@supercuts-seoul/prover";
+import { waitFor } from "@supercuts-seoul/evm";
+import { mcpCaller } from "@supercuts-seoul/hsp";
 
 export type Out = Record<string, unknown>;
 

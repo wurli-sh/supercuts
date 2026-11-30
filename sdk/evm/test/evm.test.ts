@@ -4,10 +4,10 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import type { Address } from "viem";
-import { initCrypto } from "@supercuts/core";
-import { createStore, newStateKey, type Store } from "@supercuts/store";
-import { buildDepositInput, newNote } from "@supercuts/shielded";
-import { createProver, installArtifacts } from "@supercuts/prover";
+import { initCrypto } from "@supercuts-seoul/core";
+import { createStore, newStateKey, type Store } from "@supercuts-seoul/store";
+import { buildDepositInput, newNote } from "@supercuts-seoul/shielded";
+import { createProver, installArtifacts } from "@supercuts-seoul/prover";
 import {
   Contracts, erc20Abi, loadTree, network, publicClient, signAuthorization, splitSignature, supercutsShieldedPoolAbi, syncTree, waitFor, walletClient,
   type Deployment, type Public,

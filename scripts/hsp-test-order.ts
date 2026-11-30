@@ -12,7 +12,7 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { getAddress, isAddressEqual, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { mcpCaller } from "@supercuts/hsp";
+import { mcpCaller } from "@supercuts-seoul/hsp";
 import { root } from "./lib/ops.ts";
 import { egressIpv4, openTunnel, type Tunnel } from "./lib/hsp-tunnel.ts";
 

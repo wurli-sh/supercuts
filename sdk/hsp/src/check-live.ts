@@ -1,4 +1,4 @@
-// pnpm --filter @supercuts/hsp check:live  -- lists the HSP tools and chain config; makes no orders.
+// pnpm --filter @supercuts-seoul/hsp check:live  -- lists the HSP tools and chain config; makes no orders.
 // One request per run, no retries (the HSP guide says not to retry a blocked endpoint). WARP must be off.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";

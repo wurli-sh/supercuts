@@ -4,8 +4,8 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { isAddressEqual, recoverMessageAddress, type Address, type Hex } from "viem";
-import { a2aServer } from "@supercuts/transport";
-import { bodyDigest, ownerMessage, type SellerCoordinator } from "@supercuts/coordinator";
+import { a2aServer } from "@supercuts-seoul/transport";
+import { bodyDigest, ownerMessage, type SellerCoordinator } from "@supercuts-seoul/coordinator";
 
 const ownerHeader = z.object({ handle: z.string(), action: z.string(), nonce: z.string().min(8).max(64), expiresAt: z.number().int(), bodySha256: z.string().regex(/^[0-9a-f]{64}$/), signature: z.string().regex(/^0x[0-9a-fA-F]{130}$/) });
 

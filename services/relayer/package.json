@@ -1,5 +1,5 @@
 {
-  "name": "@supercuts/relayer",
+  "name": "@supercuts-seoul/relayer",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,18 +13,18 @@
     "start": "node src/server.ts"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
-    "@supercuts/evm": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
+    "@supercuts-seoul/evm": "workspace:*",
     "hono": "^4.13.21",
     "@hono/node-server": "^2.1.11",
     "zod": "^4.6.7",
     "viem": "^2.58.4"
   },
   "devDependencies": {
-    "@supercuts/prover": "workspace:*",
-    "@supercuts/shielded": "workspace:*",
-    "@supercuts/coordinator": "workspace:*",
-    "@supercuts/transport": "workspace:*"
+    "@supercuts-seoul/prover": "workspace:*",
+    "@supercuts-seoul/shielded": "workspace:*",
+    "@supercuts-seoul/coordinator": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*"
   }
 }

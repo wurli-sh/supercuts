@@ -1,5 +1,5 @@
 // Policy engine (P2.6): pure, no key material. Mirrors SupercutsPassport.checkDeal plus the off-chain daily total.
-import type { PaymentMode } from "@supercuts/core";
+import type { PaymentMode } from "@supercuts-seoul/core";
 
 export interface Policy { perDealLimit: bigint; dailyLimit: bigint; minCounterpartyTier: number; shieldedAbove: bigint; allowPublic: boolean }
 export interface Party { tier: number; policy: Policy }

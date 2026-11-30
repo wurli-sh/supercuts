@@ -20,12 +20,12 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { decodeEventLog, isAddressEqual, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { FIXED_AMOUNTS, formatUnits, isFixedAmount } from "@supercuts/core";
-import { initHome, BuyerCoordinator, Ctx, HttpRelayer, openAgent, prefund, wallet as noteWallet } from "@supercuts/coordinator";
-import { createStore, openPg } from "@supercuts/store";
-import { NoteWallet } from "@supercuts/shielded";
-import { AgenticClient, mcpCaller } from "@supercuts/hsp";
-import { Contracts, supercutsShieldedPoolAbi, erc20Abi, type Public } from "@supercuts/evm";
+import { FIXED_AMOUNTS, formatUnits, isFixedAmount } from "@supercuts-seoul/core";
+import { initHome, BuyerCoordinator, Ctx, HttpRelayer, openAgent, prefund, wallet as noteWallet } from "@supercuts-seoul/coordinator";
+import { createStore, openPg } from "@supercuts-seoul/store";
+import { NoteWallet } from "@supercuts-seoul/shielded";
+import { AgenticClient, mcpCaller } from "@supercuts-seoul/hsp";
+import { Contracts, supercutsShieldedPoolAbi, erc20Abi, type Public } from "@supercuts-seoul/evm";
 import { connect, runDeal, verifyPackage, type ToolClient } from "../agents/src/index.ts";
 import * as cli from "../packaging/supercuts-cli/src/commands.ts";
 import { BUYER_POLICY, newKeys, U } from "./lib/localnet.ts";
@@ -310,7 +310,7 @@ try {
   for (const svc of ["relayer", "sellers"]) {
     const b = await build({ entryPoints: [resolve(root, `services/${svc}/src/server.ts`)], bundle: true, platform: "node", format: "esm", write: false, metafile: true, logLevel: "silent", external: ["pg-native"] });
     const bad = Object.keys(b.metafile.inputs).filter((i) => /snarkjs|sdk\/prover\//.test(i));
-    check(`${svc} module graph has no snarkjs or @supercuts/prover`, bad.length === 0, bad);
+    check(`${svc} module graph has no snarkjs or @supercuts-seoul/prover`, bad.length === 0, bad);
   }
 
   // D-28 budgets on HSK networks: pre-funded deal and full withdraw <= 60 s; deposit reported until U-9 is known

@@ -2,7 +2,7 @@
 // create_order -> get_order (check pay_to) -> prepare_payment (check pay_to, payer, amount, EIP-712) -> sign ->
 // finalize_payment -> submit_payment -> query_payment until payment-safe | payment-finalized | payment-failed.
 import { getAddress, isAddressEqual, type Account, type Address, type Hex } from "viem";
-import { MAX_HSP_FEE } from "@supercuts/core";
+import { MAX_HSP_FEE } from "@supercuts-seoul/core";
 import type { ToolCaller } from "./caller.ts";
 
 // HSP groups and attributes a team's payments by merchant_name; the owner confirmed this value on 2026-11-27.

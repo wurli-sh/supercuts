@@ -1,14 +1,14 @@
 {
-  "name": "@supercuts/scripts",
+  "name": "@supercuts-seoul/scripts",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "description": "e2e runners, gates, deploy and evidence tooling (not shipped)",
   "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "node --test *.test.mjs" },
   "dependencies": {
-    "@supercuts/core": "workspace:*", "@supercuts/store": "workspace:*", "@supercuts/evm": "workspace:*", "@supercuts/hsp": "workspace:*",
-    "@supercuts/transport": "workspace:*", "@supercuts/shielded": "workspace:*", "@supercuts/prover": "workspace:*",
-    "@supercuts/coordinator": "workspace:*", "@supercuts/relayer": "workspace:*", "@supercuts/sellers": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*", "@supercuts-seoul/store": "workspace:*", "@supercuts-seoul/evm": "workspace:*", "@supercuts-seoul/hsp": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*", "@supercuts-seoul/shielded": "workspace:*", "@supercuts-seoul/prover": "workspace:*",
+    "@supercuts-seoul/coordinator": "workspace:*", "@supercuts-seoul/relayer": "workspace:*", "@supercuts-seoul/sellers": "workspace:*",
     "@hono/node-server": "^2.1.11", "@modelcontextprotocol/sdk": "^1.32.2", "viem": "^2.58.4", "esbuild": "^0.28.2"
   }
 }

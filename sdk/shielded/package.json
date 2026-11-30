@@ -1,18 +1,56 @@
 {
-  "name": "@supercuts/shielded",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/shielded",
+  "version": "0.1.0",
+  "description": "Supercuts shielded wallet: notes, the Merkle tree, note selection and circuit inputs for deposit, transfer and withdraw.",
+  "keywords": [
+    "supercuts",
+    "shielded-pool",
+    "merkle-tree",
+    "zk",
+    "privacy",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "sdk/shielded"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../scripts/build-package.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*"
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineChain, type Address, type Chain } from "viem";
 import networksJson from "../../../config/networks.json" with { type: "json" };
+import hskMainnet from "../../../config/deployments/hsk-mainnet.json" with { type: "json" };
+import hskTestnet from "../../../config/deployments/hsk-testnet.json" with { type: "json" };
+import hspTestnet from "../../../config/deployments/hsp-testnet.json" with { type: "json" };
 
 export type NetworkName = "local" | "hsk-testnet" | "hsp-testnet" | "hsk-mainnet";
 export interface NetworkConfig {
@@ -41,11 +44,20 @@ export function network(name: string, rpcOverride?: string): NetworkConfig {
   };
 }
 
-export const configDir = (): string => process.env.SUPERCUTS_CONFIG_DIR ?? resolve(import.meta.dirname, "../../../config");
+/** Running from the repo's TypeScript sources (dev, tests) rather than the published `dist` build. */
+const fromSource = import.meta.url.endsWith(".ts");
+/** Public deployments bundled into the published package; `local` is per-machine and always read from disk. */
+const BUNDLED: Record<string, unknown> = { "hsk-mainnet": hskMainnet, "hsk-testnet": hskTestnet, "hsp-testnet": hspTestnet };
+
+/** Directory holding `deployments/<network>.json`: SUPERCUTS_CONFIG_DIR, else the repo's config/ (source only). */
+export const configDir = (): string | undefined =>
+  process.env.SUPERCUTS_CONFIG_DIR ?? (fromSource ? resolve(import.meta.dirname, "../../../config") : undefined);
 export function loadDeployment(name: string): Deployment {
-  const p = resolve(configDir(), "deployments", `${name}.json`);
-  if (!existsSync(p)) throw new Error(`no deployment for ${name} (${p})`);
-  return JSON.parse(readFileSync(p, "utf8")) as Deployment;
+  const dir = configDir();
+  const p = dir ? resolve(dir, "deployments", `${name}.json`) : undefined;
+  if (p && existsSync(p)) return JSON.parse(readFileSync(p, "utf8")) as Deployment;
+  if (BUNDLED[name]) return structuredClone(BUNDLED[name]) as Deployment;
+  throw new Error(`no deployment for ${name}${p ? ` (${p})` : ""}: set SUPERCUTS_CONFIG_DIR to a folder with deployments/${name}.json, or run \`supercuts init --deployment <file>\``);
 }
 
 export function chainOf(n: NetworkConfig): Chain {

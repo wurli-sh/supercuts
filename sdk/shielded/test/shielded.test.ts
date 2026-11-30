@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import kat from "../../core/test/fixtures/kat.json" with { type: "json" };
-import { agreementFromJson, FIXED_AMOUNTS, initCrypto, noteCommitment, spendTag, type Agreement } from "@supercuts/core";
-import { createStore, newStateKey } from "@supercuts/store";
+import { agreementFromJson, FIXED_AMOUNTS, initCrypto, noteCommitment, spendTag, type Agreement } from "@supercuts-seoul/core";
+import { createStore, newStateKey } from "@supercuts-seoul/store";
 import { buildDepositInput, buildTransferInput, buildWithdrawInput, MerkleTree, newNote, NoteWallet, planWithdrawals, selectNoteFor, type OwnedNote } from "../src/index.ts";
 
 const big = (o: Record<string, unknown>) => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));

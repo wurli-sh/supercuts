@@ -2,14 +2,14 @@
 // transcript plus each message's key (so the auditor can decrypt and check the wallet-signed plaintext), and the
 // settlement reference; it is sealed to the auditor's X25519 key and reveals nothing about other deals.
 import { decodeEventLog, isAddressEqual, keccak256, toHex, type Address, type Hex } from "viem";
-import { agreementFromJson, canonicalJson, dealCommitment, verifyAgreementSignature, type DisclosurePackage } from "@supercuts/core";
-import { Contracts, erc20Abi, eventsInChunks, supercutsPassportAbi, supercutsShieldedPoolAbi, type Deployment, type Public } from "@supercuts/evm";
+import { agreementFromJson, canonicalJson, dealCommitment, verifyAgreementSignature, type DisclosurePackage } from "@supercuts-seoul/core";
+import { Contracts, erc20Abi, eventsInChunks, supercutsPassportAbi, supercutsShieldedPoolAbi, type Deployment, type Public } from "@supercuts-seoul/evm";
 
 /** Event-lookup window for the auditor (no network config here): HSK RPCs page at 1,000 (sdk/evm config LOG_CHUNK). */
 const LOOKUP_CHUNK = 1_000;
-import type { Store } from "@supercuts/store";
-import { decryptWithKey, openFromKey, sealToKey, verifyChain, verifyEnvelopeSignature, type Envelope, type Message, type TransportKeys } from "@supercuts/transport";
-import { sigFromJson } from "@supercuts/transport";
+import type { Store } from "@supercuts-seoul/store";
+import { decryptWithKey, openFromKey, sealToKey, verifyChain, verifyEnvelopeSignature, type Envelope, type Message, type TransportKeys } from "@supercuts-seoul/transport";
+import { sigFromJson } from "@supercuts-seoul/transport";
 
 export interface SealedDisclosure { v: 1; epk: Hex; nonce: Hex; ciphertext: Hex }
 

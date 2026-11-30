@@ -3,14 +3,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Hex } from "viem";
-import { formatUnits, parseUnits, toJson, type Role } from "@supercuts/core";
+import { formatUnits, parseUnits, toJson, type Role } from "@supercuts-seoul/core";
 import {
   BuyerCoordinator, discloseDeal, notePub, prefund, SellerCoordinator, verifyDisclosure, wallet, type Agent, type SealedDisclosure,
-} from "@supercuts/coordinator";
-import { newTransportKeys } from "@supercuts/transport";
+} from "@supercuts-seoul/coordinator";
+import { newTransportKeys } from "@supercuts-seoul/transport";
 import { hexToBytes } from "viem";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import pkg from "../package.json" with { type: "json" };
 
 export const TOOLS: Record<Role, string[]> = {
   buyer: ["get_my_account", "find_agents", "get_passport", "prefund", "open_negotiation", "propose_offer", "counter_offer", "accept_offer", "settle_deal", "deal_status", "approve_payment", "disclose_deal"],
@@ -28,7 +29,7 @@ const fail = (e: unknown) => ({ isError: true, content: [{ type: "text" as const
 const wrap = <A,>(fn: (a: A) => Promise<ReturnType<typeof out>>) => async (a: A) => { try { return await fn(a); } catch (e) { return fail(e); } };
 
 export function createMcpServer(role: Role, agent: Agent, extra: { seller?: SellerCoordinator } = {}): McpServer {
-  const s = new McpServer({ name: `supercuts-${role}`, version: "0.0.0" });
+  const s = new McpServer({ name: `supercuts-${role}`, version: pkg.version });
   const ctx = agent.ctx;
 
   if (role === "buyer") {

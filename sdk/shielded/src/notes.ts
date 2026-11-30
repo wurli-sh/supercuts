@@ -1,6 +1,6 @@
 import {
   domain, noteCommitment, noteNullifier, randomField, spendTag, type BabyJubKey, type NoteOpening, type PoolDomain,
-} from "@supercuts/core";
+} from "@supercuts-seoul/core";
 
 /** A note we can spend: the public opening plus the spend secret. Stored encrypted in `notes.opening_encrypted`. */
 export interface OwnedNote extends NoteOpening {

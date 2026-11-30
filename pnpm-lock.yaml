@@ -65,25 +65,25 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@supercuts/coordinator':
+      '@supercuts-seoul/coordinator':
         specifier: workspace:*
         version: link:../sdk/coordinator
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../sdk/core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../sdk/evm
-      '@supercuts/hsp':
+      '@supercuts-seoul/hsp':
         specifier: workspace:*
         version: link:../sdk/hsp
-      '@supercuts/prover':
+      '@supercuts-seoul/prover':
         specifier: workspace:*
         version: link:../sdk/prover
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../sdk/store
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../sdk/transport
       viem:
@@ -95,28 +95,28 @@ importers:
 
   packaging/supercuts-cli:
     dependencies:
-      '@supercuts/coordinator':
+      '@supercuts-seoul/coordinator':
         specifier: workspace:*
         version: link:../../sdk/coordinator
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../../sdk/core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../../sdk/evm
-      '@supercuts/hsp':
+      '@supercuts-seoul/hsp':
         specifier: workspace:*
         version: link:../../sdk/hsp
-      '@supercuts/prover':
+      '@supercuts-seoul/prover':
         specifier: workspace:*
         version: link:../../sdk/prover
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../../sdk/shielded
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../../sdk/store
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../../sdk/transport
       viem:
@@ -131,34 +131,34 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@supercuts/coordinator':
+      '@supercuts-seoul/coordinator':
         specifier: workspace:*
         version: link:../sdk/coordinator
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../sdk/core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../sdk/evm
-      '@supercuts/hsp':
+      '@supercuts-seoul/hsp':
         specifier: workspace:*
         version: link:../sdk/hsp
-      '@supercuts/prover':
+      '@supercuts-seoul/prover':
         specifier: workspace:*
         version: link:../sdk/prover
-      '@supercuts/relayer':
+      '@supercuts-seoul/relayer':
         specifier: workspace:*
         version: link:../services/relayer
-      '@supercuts/sellers':
+      '@supercuts-seoul/sellers':
         specifier: workspace:*
         version: link:../services/sellers
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../sdk/shielded
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../sdk/store
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../sdk/transport
       esbuild:
@@ -170,22 +170,22 @@ importers:
 
   sdk/coordinator:
     dependencies:
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../evm
-      '@supercuts/hsp':
+      '@supercuts-seoul/hsp':
         specifier: workspace:*
         version: link:../hsp
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../shielded
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../store
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../transport
       viem:
@@ -206,20 +206,20 @@ importers:
 
   sdk/evm:
     dependencies:
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../shielded
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../store
       viem:
         specifier: ^2.58.4
         version: 2.58.4(typescript@7.0.2)(zod@4.6.7)
     devDependencies:
-      '@supercuts/prover':
+      '@supercuts-seoul/prover':
         specifier: workspace:*
         version: link:../prover
 
@@ -228,7 +228,7 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
       undici:
@@ -241,16 +241,16 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../evm
 
   sdk/prover:
     dependencies:
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../shielded
       snarkjs:
@@ -259,10 +259,10 @@ importers:
 
   sdk/shielded:
     dependencies:
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../store
 
@@ -292,7 +292,7 @@ importers:
       '@noble/hashes':
         specifier: ^2.4.0
         version: 2.4.0
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../core
       viem:
@@ -304,13 +304,13 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.21)
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../../sdk/core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../../sdk/evm
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../../sdk/store
       hono:
@@ -323,16 +323,16 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@supercuts/coordinator':
+      '@supercuts-seoul/coordinator':
         specifier: workspace:*
         version: link:../../sdk/coordinator
-      '@supercuts/prover':
+      '@supercuts-seoul/prover':
         specifier: workspace:*
         version: link:../../sdk/prover
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../../sdk/shielded
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../../sdk/transport
 
@@ -341,22 +341,22 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.21)
-      '@supercuts/coordinator':
+      '@supercuts-seoul/coordinator':
         specifier: workspace:*
         version: link:../../sdk/coordinator
-      '@supercuts/core':
+      '@supercuts-seoul/core':
         specifier: workspace:*
         version: link:../../sdk/core
-      '@supercuts/evm':
+      '@supercuts-seoul/evm':
         specifier: workspace:*
         version: link:../../sdk/evm
-      '@supercuts/shielded':
+      '@supercuts-seoul/shielded':
         specifier: workspace:*
         version: link:../../sdk/shielded
-      '@supercuts/store':
+      '@supercuts-seoul/store':
         specifier: workspace:*
         version: link:../../sdk/store
-      '@supercuts/transport':
+      '@supercuts-seoul/transport':
         specifier: workspace:*
         version: link:../../sdk/transport
       hono:
@@ -369,7 +369,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@supercuts/scripts':
+      '@supercuts-seoul/scripts':
         specifier: workspace:*
         version: link:../../scripts
 
@@ -6069,7 +6069,7 @@ snapshots:
       '@next/eslint-plugin-next': 16.4.5(eslint@9.39.5(jiti@2.7.0))
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
@@ -6093,7 +6093,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.3
@@ -6108,14 +6108,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -6130,7 +6130,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.73.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.18.0
       is-glob: 4.0.3

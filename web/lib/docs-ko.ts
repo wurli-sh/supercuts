@@ -92,14 +92,14 @@ export const cliKey = (usage: string) => usage.split(" ").slice(0, 3).join(" ");
 
 /** By package name. */
 export const PACKAGE_KO: Record<string, string> = {
-  "@supercuts/core": "금액, 합의서와 서명, Poseidon, 노트 커밋먼트와 널리파이어.",
-  "@supercuts/coordinator": "구매자와 판매자의 거래 상태 머신, 입금, 공개, 릴레이어 클라이언트.",
-  "@supercuts/shielded": "노트, 머클 트리, 입금·전송·출금을 위한 회로 입력.",
-  "@supercuts/prover": "snarkjs 또는 RapidSnark를 이용한 Groth16 증명. 모든 증명은 보내기 전에 검증됩니다.",
-  "@supercuts/transport": "종단 간 암호화 봉투(X25519 + XChaCha20-Poly1305)와 A2A 클라이언트 및 서버.",
-  "@supercuts/hsp": "MCP 기반 HSP 에이전트 결제 클라이언트와 테스트용 로컬 에뮬레이터.",
-  "@supercuts/evm": "네트워크, 배포 정보, 컨트랙트 클라이언트, EIP-3009 승인, 트리 동기화.",
-  "@supercuts/store": "로컬에서는 PGlite, 호스팅 시에는 Postgres에 저장되는 암호화된 에이전트 상태.",
+  "@supercuts-seoul/core": "금액, 합의서와 서명, Poseidon, 노트 커밋먼트와 널리파이어.",
+  "@supercuts-seoul/coordinator": "구매자와 판매자의 거래 상태 머신, 입금, 공개, 릴레이어 클라이언트.",
+  "@supercuts-seoul/shielded": "노트, 머클 트리, 입금·전송·출금을 위한 회로 입력.",
+  "@supercuts-seoul/prover": "snarkjs 또는 RapidSnark를 이용한 Groth16 증명. 모든 증명은 보내기 전에 검증됩니다.",
+  "@supercuts-seoul/transport": "종단 간 암호화 봉투(X25519 + XChaCha20-Poly1305)와 A2A 클라이언트 및 서버.",
+  "@supercuts-seoul/hsp": "MCP 기반 HSP 에이전트 결제 클라이언트와 테스트용 로컬 에뮬레이터.",
+  "@supercuts-seoul/evm": "네트워크, 배포 정보, 컨트랙트 클라이언트, EIP-3009 승인, 트리 동기화.",
+  "@supercuts-seoul/store": "로컬에서는 PGlite, 호스팅 시에는 Postgres에 저장되는 암호화된 에이전트 상태.",
 };
 
 /** By rule order in AGENT_RULES. */

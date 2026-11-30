@@ -1,6 +1,6 @@
 // Note wallet over the store's `notes` table (own notes: pending-insert -> spendable -> reserved -> spent).
-import { noteCommitment, type BabyJubKey } from "@supercuts/core";
-import type { NoteRow, Store } from "@supercuts/store";
+import { noteCommitment, type BabyJubKey } from "@supercuts-seoul/core";
+import type { NoteRow, Store } from "@supercuts-seoul/store";
 import { newNote, nullifierOf, type OwnedNote, type PoolInfo } from "./notes.ts";
 
 export interface SpendableNote { commitment: string; leafIndex: number; note: OwnedNote; status: NoteRow["status"]; reservedBy: string | null }

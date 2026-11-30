@@ -3,12 +3,12 @@
 import { serve } from "@hono/node-server";
 import { hexToBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { initCrypto } from "@supercuts/core";
-import { createStore } from "@supercuts/store";
-import { loadDeployment, network, publicClient, type Deployment } from "@supercuts/evm";
-import { newTransportKeys } from "@supercuts/transport";
-import { Ctx, HttpRelayer, SellerCoordinator } from "@supercuts/coordinator";
-import { noProver } from "@supercuts/shielded";
+import { initCrypto } from "@supercuts-seoul/core";
+import { createStore } from "@supercuts-seoul/store";
+import { loadDeployment, network, publicClient, type Deployment } from "@supercuts-seoul/evm";
+import { newTransportKeys } from "@supercuts-seoul/transport";
+import { Ctx, HttpRelayer, SellerCoordinator } from "@supercuts-seoul/coordinator";
+import { noProver } from "@supercuts-seoul/shielded";
 import { createSellersApp } from "./app.ts";
 import { CATALOGS } from "./catalog.ts";
 

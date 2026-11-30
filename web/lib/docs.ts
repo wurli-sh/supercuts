@@ -106,19 +106,19 @@ export const CLI_COMMANDS: Command[] = [
 
 export type Package = { name: string; does: string; key: string[] };
 export const SDK_PACKAGES: Package[] = [
-  { name: "@supercuts/core", does: "Amounts, agreements and signatures, Poseidon, note commitments and nullifiers.", key: ["FIXED_AMOUNTS", "parseUnits", "signAgreement", "dealCommitment", "noteCommitment"] },
-  { name: "@supercuts/coordinator", does: "The deal state machine for buyers and sellers, funding, disclosure and the relayer client.", key: ["openAgent", "BuyerCoordinator", "SellerCoordinator", "prefund", "discloseDeal", "verifyDisclosure"] },
-  { name: "@supercuts/shielded", does: "Notes, the Merkle tree and circuit inputs for deposit, transfer and withdraw.", key: ["NoteWallet", "MerkleTree", "selectNoteFor", "planWithdrawals"] },
-  { name: "@supercuts/prover", does: "Groth16 proving with snarkjs or RapidSnark; every proof is verified before it is sent.", key: ["createProver", "ensureArtifacts", "artifactsStatus"] },
-  { name: "@supercuts/transport", does: "End-to-end encrypted envelopes (X25519 + XChaCha20-Poly1305) and the A2A client and server.", key: ["sealEnvelope", "openEnvelope", "A2AClient", "a2aServer"] },
-  { name: "@supercuts/hsp", does: "HSP agentic payment client over MCP, and a local emulator for tests.", key: ["mcpCaller", "AgenticClient", "createEmulator"] },
-  { name: "@supercuts/evm", does: "Networks, deployments, contract clients, EIP-3009 authorizations and tree sync.", key: ["network", "loadDeployment", "Contracts", "signAuthorization", "syncTree"] },
-  { name: "@supercuts/store", does: "Encrypted agent state on PGlite locally or Postgres when hosted.", key: ["createStore", "openDb", "migrate"] },
+  { name: "@supercuts-seoul/core", does: "Amounts, agreements and signatures, Poseidon, note commitments and nullifiers.", key: ["FIXED_AMOUNTS", "parseUnits", "signAgreement", "dealCommitment", "noteCommitment"] },
+  { name: "@supercuts-seoul/coordinator", does: "The deal state machine for buyers and sellers, funding, disclosure and the relayer client.", key: ["openAgent", "BuyerCoordinator", "SellerCoordinator", "prefund", "discloseDeal", "verifyDisclosure"] },
+  { name: "@supercuts-seoul/shielded", does: "Notes, the Merkle tree and circuit inputs for deposit, transfer and withdraw.", key: ["NoteWallet", "MerkleTree", "selectNoteFor", "planWithdrawals"] },
+  { name: "@supercuts-seoul/prover", does: "Groth16 proving with snarkjs or RapidSnark; every proof is verified before it is sent.", key: ["createProver", "ensureArtifacts", "artifactsStatus"] },
+  { name: "@supercuts-seoul/transport", does: "End-to-end encrypted envelopes (X25519 + XChaCha20-Poly1305) and the A2A client and server.", key: ["sealEnvelope", "openEnvelope", "A2AClient", "a2aServer"] },
+  { name: "@supercuts-seoul/hsp", does: "HSP agentic payment client over MCP, and a local emulator for tests.", key: ["mcpCaller", "AgenticClient", "createEmulator"] },
+  { name: "@supercuts-seoul/evm", does: "Networks, deployments, contract clients, EIP-3009 authorizations and tree sync.", key: ["network", "loadDeployment", "Contracts", "signAuthorization", "syncTree"] },
+  { name: "@supercuts-seoul/store", does: "Encrypted agent state on PGlite locally or Postgres when hosted.", key: ["createStore", "openDb", "migrate"] },
 ];
 
-export const SDK_EXAMPLE = `import { BuyerCoordinator, openAgent, prefund } from "@supercuts/coordinator";
-import { createProver, ensureArtifacts } from "@supercuts/prover";
-import { parseUnits } from "@supercuts/core";
+export const SDK_EXAMPLE = `import { BuyerCoordinator, openAgent, prefund } from "@supercuts-seoul/coordinator";
+import { createProver, ensureArtifacts } from "@supercuts-seoul/prover";
+import { parseUnits } from "@supercuts-seoul/core";
 
 const prover = createProver({ dir: await ensureArtifacts() });
 const agent = await openAgent(process.env.SUPERCUTS_HOME!, { prover });

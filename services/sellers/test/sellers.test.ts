@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { A2AClient, envelopeHash, sealEnvelope, ZERO_HASH } from "@supercuts/transport";
-import { bodyDigest, ownerHeaders, ownerMessage, notePublicKey } from "@supercuts/coordinator";
+import { A2AClient, envelopeHash, sealEnvelope, ZERO_HASH } from "@supercuts-seoul/transport";
+import { bodyDigest, ownerHeaders, ownerMessage, notePublicKey } from "@supercuts-seoul/coordinator";
 import { BUYER_POLICY, provisionTags, startLocalnet, U, type Localnet } from "../../../scripts/lib/localnet.ts";
 
 let ln: Localnet;

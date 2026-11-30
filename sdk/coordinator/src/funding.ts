@@ -1,10 +1,10 @@
 // Pre-funding (D-28, D-30): deposit note -> vault address -> fund the vault (HSP or EIP-3009) -> claimDeposit.
 // Every step is journaled first; recovery observes (HSP flow, vault balance, insertedCommitments) instead of re-sending.
 import type { Hex } from "viem";
-import { isFixedAmount, noteCommitment } from "@supercuts/core";
-import { buildDepositInput, NoteWallet, type OwnedNote } from "@supercuts/shielded";
-import { eventsInChunks, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
-import { resolveToken } from "@supercuts/hsp";
+import { isFixedAmount, noteCommitment } from "@supercuts-seoul/core";
+import { buildDepositInput, NoteWallet, type OwnedNote } from "@supercuts-seoul/shielded";
+import { eventsInChunks, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts-seoul/evm";
+import { resolveToken } from "@supercuts-seoul/hsp";
 import { authorizationToJson, RelayerError } from "./relayer-api.ts";
 import { sleep, type Ctx } from "./context.ts";
 import { notePublicKey } from "./context.ts";

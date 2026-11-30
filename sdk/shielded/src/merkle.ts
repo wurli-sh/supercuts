@@ -1,5 +1,5 @@
 // The pool's tree: depth 20, Poseidon(2) nodes, zero leaf = 0 (same as SupercutsShieldedPool and the circuits).
-import { poseidon } from "@supercuts/core";
+import { poseidon } from "@supercuts-seoul/core";
 
 export const TREE_DEPTH = 20;
 let zeros: bigint[] | undefined;

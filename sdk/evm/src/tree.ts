@@ -1,8 +1,8 @@
 // Tree sync (P2.4): NoteInserted logs -> tree_leaves, root recomputed after every insert and required to equal the
 // event's root. Reorgs: cached leaves at or beyond the chain's nextLeafIndex, or whose block hash is no longer
 // canonical, are dropped and re-fetched.
-import type { Store } from "@supercuts/store";
-import { MerkleTree } from "@supercuts/shielded";
+import type { Store } from "@supercuts-seoul/store";
+import { MerkleTree } from "@supercuts-seoul/shielded";
 import { supercutsShieldedPoolAbi } from "./abi/index.ts";
 import type { Contracts } from "./clients.ts";
 

@@ -1,7 +1,7 @@
 // Fixed demo catalogs. Deliverables are deterministic generated artifacts; no LLM involved.
 import { createHash } from "node:crypto";
-import { parseUnits } from "@supercuts/core";
-import type { CatalogItem } from "@supercuts/coordinator";
+import { parseUnits } from "@supercuts-seoul/core";
+import type { CatalogItem } from "@supercuts-seoul/coordinator";
 
 const report = (kind: string) => (dealId: string) => ({
   kind, dealId, generatedAt: "deterministic", digest: createHash("sha256").update(`${kind}|${dealId}`).digest("hex"),

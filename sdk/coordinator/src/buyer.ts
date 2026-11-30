@@ -5,15 +5,15 @@ import { getAddress, isAddressEqual, type Address, type Hex } from "viem";
 import {
   agreementFromJson, agreementToJson, canonicalJson, dealCommitment, dealNullifier, MAX_NOTE, randomU128, signAgreement,
   smallestFixedAtLeast, validateAgreement, verifyAgreementSignature, type Agreement, type PaymentMode,
-} from "@supercuts/core";
-import { buildTransferInput, selectNoteFor, type OwnedNote, type ProofCalldata, type SpendableNote } from "@supercuts/shielded";
-import { erc20Abi, eventsInChunks, loadTree, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts/evm";
-import { resolveToken } from "@supercuts/hsp";
+} from "@supercuts-seoul/core";
+import { buildTransferInput, selectNoteFor, type OwnedNote, type ProofCalldata, type SpendableNote } from "@supercuts-seoul/shielded";
+import { erc20Abi, eventsInChunks, loadTree, signAuthorization, supercutsShieldedPoolAbi, syncTree, waitFor } from "@supercuts-seoul/evm";
+import { resolveToken } from "@supercuts-seoul/hsp";
 import {
   A2AClient, envelopeHash, openEnvelopeWithKey, sealEnvelopeWithKey, sigFromJson, sigToJson, ZERO_HASH, assertMessage,
   type AgentCard, type Envelope, type Message,
-} from "@supercuts/transport";
-import type { DealRow } from "@supercuts/store";
+} from "@supercuts-seoul/transport";
+import type { DealRow } from "@supercuts-seoul/store";
 import { decideBuyer, policyFromChain, type Decision } from "./policy.ts";
 import { authorizationToJson, RelayerError } from "./relayer-api.ts";
 import { notePublicKey, sleep, type Ctx } from "./context.ts";

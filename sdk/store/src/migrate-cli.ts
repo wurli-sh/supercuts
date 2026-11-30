@@ -1,4 +1,4 @@
-// pnpm --filter @supercuts/store migrate -- <schema> [--hosted]   (DATABASE_URL or PGLITE_DIR)
+// pnpm --filter @supercuts-seoul/store migrate -- <schema> [--hosted]   (DATABASE_URL or PGLITE_DIR)
 import { openDb } from "./adapter.ts";
 import { assertSchema, migrate, migrateHosted } from "./migrate.ts";
 

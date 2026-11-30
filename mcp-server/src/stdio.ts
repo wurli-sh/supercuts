@@ -2,10 +2,10 @@
 // supercuts-mcp (stdio). Env: SUPERCUTS_ROLE=buyer|seller|auditor, SUPERCUTS_HOME=<agent home>.
 // Optional: SUPERCUTS_MCP_HTTP=1 serves streamable HTTP on /mcp instead (127.0.0.1 unless SUPERCUTS_MCP_HOST + SUPERCUTS_MCP_TOKEN).
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import type { Role } from "@supercuts/core";
-import { openAgent } from "@supercuts/coordinator";
-import { createProver, ensureArtifacts, defaultArtifactsDir } from "@supercuts/prover";
-import { serveMcpHttp } from "@supercuts/hsp";
+import type { Role } from "@supercuts-seoul/core";
+import { openAgent } from "@supercuts-seoul/coordinator";
+import { createProver, ensureArtifacts, defaultArtifactsDir } from "@supercuts-seoul/prover";
+import { serveMcpHttp } from "@supercuts-seoul/hsp";
 import { createMcpServer } from "./server.ts";
 
 const role = process.env.SUPERCUTS_ROLE as Role;

@@ -5,9 +5,9 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { getAddress, isAddressEqual, keccak256, toHex, decodeEventLog, recoverMessageAddress, type Address, type Hex, type LocalAccount } from "viem";
-import { isFixedAmount, MAX_HSP_FEE, toJson } from "@supercuts/core";
-import { Contracts, erc20Abi, splitSignature, supercutsPassportAbi, supercutsShieldedPoolAbi, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
-import type { Store } from "@supercuts/store";
+import { isFixedAmount, MAX_HSP_FEE, toJson } from "@supercuts-seoul/core";
+import { Contracts, erc20Abi, splitSignature, supercutsPassportAbi, supercutsShieldedPoolAbi, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts-seoul/evm";
+import type { Store } from "@supercuts-seoul/store";
 
 const dec = z.string().regex(/^\d{1,78}$/);
 const hex32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/);

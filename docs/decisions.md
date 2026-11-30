@@ -104,7 +104,7 @@ sections up to power 17. The file on disk still matched the pinned BLAKE2b. Evid
 Published GitHub Release `circuits-v1` on `wurli-sh/supercuts-seoul` (9 artifacts + `manifest.json`), approved by the owner; every asset was
 re-downloaded and its SHA-256 matched. URLs and hashes are in `config/artifacts.json` (`release`). **The repo is private**, so
 `supercuts proofs install` must download with an authenticated `gh` (wurli-sh) or a token; anonymous download fails. If the repo goes public
-later nothing changes. Script: `pnpm --filter @supercuts/circuits publish:artifacts`.
+later nothing changes. Script: `pnpm --filter @supercuts-seoul/circuits publish:artifacts`.
 
 ## Hosting access (H-4), 2026-11-24
 
@@ -481,3 +481,25 @@ The mainnet pool and passport were deployed and the hosted relayer and seller pa
 M1 settled a 1 USDC.e shielded deal and returned the withdrawal to the buyer. The auditor verified the
 disclosure and all four settlement receipts were checked against finalized blocks.
 [Deployment manifest](../config/deployments/hsk-mainnet.json) · [Hosting health](evidence/hosting-health-mainnet-2026-11-27.json) · [Mainnet M1 evidence](evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+## npm release packaging (D-45), 2026-11-30
+
+- **Scope:** the npm org is `supercuts-seoul`, so every workspace package moved from `@supercuts/*` to `@supercuts-seoul/*`
+  (code, Dockerfile, scripts, docs; evidence files keep the names they were recorded with).
+- **Published set, v0.1.0:** the 8 SDK packages (`core`, `store`, `shielded`, `transport`, `evm`, `hsp`, `prover`,
+  `coordinator`), `@supercuts-seoul/mcp` (bin `supercuts-mcp`) and `@supercuts-seoul/cli` (bin `supercuts`). `private`
+  is removed from those 10 only; services, agents, circuits, contracts, scripts and web stay private.
+- **Build:** `scripts/build-package.ts` (each package's `build` and `prepack`) bundles `src/index.ts`, the bins and the
+  prover's `child.ts` with esbuild into ESM `dist/` (dependencies external, `config/*.json` inlined) and emits `.d.ts`
+  with tsc. `publishConfig` swaps `exports`/`bin` to `dist`, so the workspace keeps running the TypeScript sources.
+- **Runtime fixes for installed packages:** the public deployments (`hsk-mainnet`, `hsk-testnet`, `hsp-testnet`) are
+  bundled into `@supercuts-seoul/evm`; `local` and `SUPERCUTS_CONFIG_DIR` still read from disk. The prover spawns
+  `child.js` when built. After each verification the prover terminates snarkjs's cached bn128 worker threads, which
+  otherwise kept a library caller's process alive. The installer falls back to the public HTTPS URL when `gh` is
+  missing or unauthorized.
+- **CLI output:** JSON stays the contract. On a TTY it is syntax-coloured (`node:util` `styleText`, no dependency) and
+  `--help` is readable text; pipes get plain JSON. `NO_COLOR`/`FORCE_COLOR` are honoured. `--version` was added.
+- **Open before users can prove:** the proving-key release `circuits-v1` lives on the private repo. Once the repo is public,
+  set `release.private` to `false` in `config/artifacts.json` (anonymous HTTPS works either way via the fallback).
+- **Check:** `pnpm release:check` packs all 10, installs the tarballs into a clean project, imports each package, runs both
+  bins and confirms the versions are still free on npm. It publishes nothing.

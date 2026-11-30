@@ -16,7 +16,7 @@ COPY sdk/transport/package.json sdk/transport/
 COPY sdk/coordinator/package.json sdk/coordinator/
 COPY services/relayer/package.json services/relayer/
 COPY services/sellers/package.json services/sellers/
-RUN pnpm install --frozen-lockfile --filter @supercuts/relayer... --filter @supercuts/sellers...
+RUN pnpm install --frozen-lockfile --filter @supercuts-seoul/relayer... --filter @supercuts-seoul/sellers...
 COPY config config
 COPY types types
 COPY scripts/bundle.mjs scripts/

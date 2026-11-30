@@ -2,8 +2,8 @@
 // public settlement, inline funding, owner approval, refusal, owner withdraw, disclosure, tamper and crash recovery.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { newTransportKeys, type Envelope } from "@supercuts/transport";
-import { syncTree } from "@supercuts/evm";
+import { newTransportKeys, type Envelope } from "@supercuts-seoul/transport";
+import { syncTree } from "@supercuts-seoul/evm";
 import { BuyerCoordinator, Ctx, discloseDeal, ownerWithdraw, verifyDisclosure, wallet } from "../src/index.ts";
 import { BUYER_POLICY, provisionTags, startLocalnet, U, type Localnet } from "../../../scripts/lib/localnet.ts";
 import { HttpRelayer } from "../src/relayer-api.ts";
@@ -58,7 +58,7 @@ describe("deal flows", () => {
     const rep = await verifyDisclosure(pkg, auditor, ln.pub, ln.d, { finalized: false });
     expect(rep).toMatchObject({ ok: true, amount: U("37").toString(), mode: "shielded" });
     // tamper: a modified transcript fails
-    const { openFromKey, sealToKey } = await import("@supercuts/transport");
+    const { openFromKey, sealToKey } = await import("@supercuts-seoul/transport");
     const inner = openFromKey<{ transcript: Envelope[] }>(auditor, pkg);
     inner.transcript[0] = { ...inner.transcript[0], seq: 9 };
     const bad = await verifyDisclosure({ v: 1, ...sealToKey(auditor.publicKey, inner) }, auditor, ln.pub, ln.d, { finalized: false });

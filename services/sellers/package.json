@@ -1,5 +1,5 @@
 {
-  "name": "@supercuts/sellers",
+  "name": "@supercuts-seoul/sellers",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,18 +13,18 @@
     "start": "node src/server.ts"
   },
   "dependencies": {
-    "@supercuts/core": "workspace:*",
-    "@supercuts/store": "workspace:*",
-    "@supercuts/evm": "workspace:*",
-    "@supercuts/transport": "workspace:*",
-    "@supercuts/coordinator": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
+    "@supercuts-seoul/store": "workspace:*",
+    "@supercuts-seoul/evm": "workspace:*",
+    "@supercuts-seoul/transport": "workspace:*",
+    "@supercuts-seoul/coordinator": "workspace:*",
     "hono": "^4.13.21",
     "@hono/node-server": "^2.1.11",
     "zod": "^4.6.7",
     "viem": "^2.58.4",
-    "@supercuts/shielded": "workspace:*"
+    "@supercuts-seoul/shielded": "workspace:*"
   },
   "devDependencies": {
-    "@supercuts/scripts": "workspace:*"
+    "@supercuts-seoul/scripts": "workspace:*"
   }
 }

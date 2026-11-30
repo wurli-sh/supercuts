@@ -8,7 +8,7 @@ All commands from the repo root, Node 24 (`source ~/.nvm/nvm.sh && nvm use 24`).
 |---|---|
 | fast checks before every commit | `pnpm verify` |
 | test infra (Postgres 16 on 54329) | `pnpm test:infra:up` / `pnpm test:infra:down` |
-| one package's tests | `pnpm --filter @supercuts/<pkg> test` (integration suites start their own anvil) |
+| one package's tests | `pnpm --filter @supercuts-seoul/<pkg> test` (integration suites start their own anvil) |
 | full local scenario | `pnpm e2e:local` (Docker Postgres, anvil, HSP emulator, relayer, sellers, MCP agents) |
 | Phase 2 gate | `pnpm gate g2` |
 
@@ -18,8 +18,9 @@ For a fresh checkout, follow the [local quickstart](../README.md#run-it-locally)
 
 ## npm registry access
 
-Workspace packages are marked `"private": true` under plan §0 rule 7. Get explicit authorization
-for the packages and versions in a future release before changing their publish eligibility. Use
+The 10 packages in `scripts/release-check.ts` (`PUBLISHED`) are publishable under the `@supercuts-seoul`
+npm org (D-45); every other workspace package stays `"private": true`. Publish only with explicit
+authorization for the packages and versions in that release. Use
 pnpm for each authorized release and always authenticate to `https://registry.npmjs.org/` with
 `NPM_ACCESS_TOKEN` from the environment. Load it from the ignored root `.env` locally or inject it
 as a CI secret. Stop if the token is missing or the registry check fails. Use a user-level npm auth
@@ -50,6 +51,21 @@ NODE
 
 This checks authentication only. An authorized release also requires package or scope write access
 and must meet [npm's publishing authentication requirements](https://docs.npmjs.com/requiring-2fa-for-package-publishing-and-settings-modification/).
+
+### Release procedure
+
+1. Bump `version` in all 10 packages together, then run `pnpm verify` and `pnpm release:check`. Both must pass.
+2. Commit the bump to `main`.
+3. Publish in dependency order. `prepack` rebuilds `dist/`, and pnpm rewrites `workspace:*` to the exact version:
+
+```bash
+set -a; . ./.env; set +a   # NPM_ACCESS_TOKEN
+for d in sdk/core sdk/store sdk/shielded sdk/transport sdk/evm sdk/hsp sdk/prover sdk/coordinator mcp-server packaging/supercuts-cli; do
+  (cd "$d" && pnpm publish --access public --no-git-checks) || break
+done
+```
+
+4. Smoke-test from the registry: `npx -y @supercuts-seoul/cli --version` and `npx -y @supercuts-seoul/cli doctor --home <home>`.
 
 ## Owner steps and readiness (plan §0 rule 4)
 
@@ -186,10 +202,10 @@ The project operator runs `node scripts/demo-setup.ts` to prepare the agent home
 
 | what | command |
 |---|---|
-| dev server (port 3300) | `pnpm --filter @supercuts/web dev` |
-| unit tests, typecheck, lint, build | `pnpm --filter @supercuts/web test` / `typecheck` / `lint` / `build` |
-| e2e, fixture explorer data (needs a build; starts its own server on 3311) | `pnpm --filter @supercuts/web e2e` |
-| e2e against a running site, live chain data; rewrites `web/e2e/screenshots/` | `pnpm --filter @supercuts/web e2e --url <base>` |
+| dev server (port 3300) | `pnpm --filter @supercuts-seoul/web dev` |
+| unit tests, typecheck, lint, build | `pnpm --filter @supercuts-seoul/web test` / `typecheck` / `lint` / `build` |
+| e2e, fixture explorer data (needs a build; starts its own server on 3311) | `pnpm --filter @supercuts-seoul/web e2e` |
+| e2e against a running site, live chain data; rewrites `web/e2e/screenshots/` | `pnpm --filter @supercuts-seoul/web e2e --url <base>` |
 | OG image | generated at build by `web/app/opengraph-image.tsx` (fonts in `web/assets/og/`) |
 | gate | `pnpm gate g3` (the deployed-URL check needs `SC_WEB_URL` or `docs/evidence/web-deploy-<date>.json`) |
 

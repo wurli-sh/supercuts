@@ -9,10 +9,10 @@ import { join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { erc20Abi as stdErc20Abi, type Address, type Hex, type LocalAccount } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { initCrypto, parseUnits } from "@supercuts/core";
-import { erc20Abi, loadDeployment, supercutsShieldedPoolAbi, network, publicClient, supercutsPassportAbi, waitFor, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts/evm";
-import { createProver, installArtifacts } from "@supercuts/prover";
-import { HttpRelayer, notePublicKey, signRequest, type AgentKeys, type Policy } from "@supercuts/coordinator";
+import { initCrypto, parseUnits } from "@supercuts-seoul/core";
+import { erc20Abi, loadDeployment, supercutsShieldedPoolAbi, network, publicClient, supercutsPassportAbi, waitFor, walletClient, type Deployment, type NetworkConfig, type Public } from "@supercuts-seoul/evm";
+import { createProver, installArtifacts } from "@supercuts-seoul/prover";
+import { HttpRelayer, notePublicKey, signRequest, type AgentKeys, type Policy } from "@supercuts-seoul/coordinator";
 import { serveDir } from "../../sdk/prover/test/fixture-server.ts";
 
 const root = resolve(import.meta.dirname, "../..");

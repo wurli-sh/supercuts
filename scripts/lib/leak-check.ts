@@ -5,8 +5,8 @@
 // LIMITS: this catches plaintext leaks only. Timing and amount-pattern correlation are out of its scope
 // (docs/privacy-model.md).
 import { decodeEventLog, isAddressEqual, type Address, type Hex, type Transaction, type TransactionReceipt } from "viem";
-import { erc20Abi, supercutsShieldedPoolAbi } from "@supercuts/evm";
-import { FIXED_AMOUNTS, MAX_HSP_FEE } from "@supercuts/core";
+import { erc20Abi, supercutsShieldedPoolAbi } from "@supercuts-seoul/evm";
+import { FIXED_AMOUNTS, MAX_HSP_FEE } from "@supercuts-seoul/core";
 
 export interface TxRecord { role: "funding" | "claim" | "transfer" | "withdraw"; tx: Pick<Transaction, "hash" | "from" | "to" | "input">; receipt: Pick<TransactionReceipt, "logs"> }
 export interface LeakInput { txs: TxRecord[]; sellerWallet: Address; buyerWallet: Address; dealAmount: bigint; changeAmount: bigint; relayer: Address; pool: Address; asset: Address }

@@ -1,25 +1,63 @@
 {
-  "name": "@supercuts/hsp",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@supercuts-seoul/hsp",
+  "version": "0.1.0",
+  "description": "Supercuts HSP client: HashKey Settlement Protocol agentic payments over MCP, plus a local emulator for tests.",
+  "keywords": [
+    "supercuts",
+    "hsp",
+    "hashkey",
+    "mcp",
+    "payments",
+    "usdc",
+    "hashkey"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://suupercuts.vercel.app",
+  "bugs": {
+    "url": "https://github.com/wurli-sh/supercuts-seoul/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wurli-sh/supercuts-seoul.git",
+    "directory": "sdk/hsp"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc -p tsconfig.json",
-    "check:live": "node src/check-live.ts"
+    "build": "node ../../scripts/build-package.ts",
+    "check:live": "node src/check-live.ts",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@supercuts/core": "workspace:*",
+    "@supercuts-seoul/core": "workspace:*",
     "undici": "^8.13.1",
     "viem": "^2.58.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@supercuts/evm": "workspace:*"
+    "@supercuts-seoul/evm": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
   }
 }

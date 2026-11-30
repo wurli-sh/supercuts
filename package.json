@@ -8,7 +8,7 @@
   "scripts": {
     "contracts:test": "cd contracts/evm && forge test -vvv --no-match-path 'test/fork/*'",
     "contracts:test:fork": "cd contracts/evm && forge test -vvv --match-path 'test/fork/*'",
-    "circuits:test": "pnpm --filter @supercuts/circuits test",
+    "circuits:test": "pnpm --filter @supercuts-seoul/circuits test",
     "typecheck": "pnpm -r --filter './sdk/**' --filter './services/**' --filter ./mcp-server --filter './packaging/**' --filter ./agents typecheck",
     "test": "pnpm -r --filter './sdk/**' --filter './services/**' --filter ./mcp-server --filter './packaging/**' --filter ./agents test",
     "build": "pnpm -r --filter './sdk/**' --filter './services/**' --filter ./mcp-server --filter './packaging/**' --filter ./agents build",
@@ -34,7 +34,8 @@
     "submission:pack": "node scripts/submission-pack.ts",
     "demo:record": "node scripts/demo-record.mjs",
     "hsp:test-order": "node scripts/hsp-test-order.ts",
-    "mainnet:preflight": "node scripts/mainnet-preflight.ts"
+    "mainnet:preflight": "node scripts/mainnet-preflight.ts",
+    "release:check": "node scripts/release-check.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

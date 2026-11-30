@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { createServer, connect } from "node:net";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import { hspFetch } from "@supercuts/hsp";
+import { hspFetch } from "@supercuts-seoul/hsp";
 
 export type Tunnel = { proxyUrl: string; close(): void };
 

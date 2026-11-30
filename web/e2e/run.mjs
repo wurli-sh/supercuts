@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Landing and explorer e2e, driven by agent-browser (D-33). Plan P3.3 + P3.4; layout checks follow D-37.
 //
-//   pnpm --filter @supercuts/web e2e                 starts `next start` on :3311 with SC_EXPLORER_FIXTURE=1 (needs a build)
-//   pnpm --filter @supercuts/web e2e --url <base>    checks a running site (local or the Vercel URL); live chain data
+//   pnpm --filter @supercuts-seoul/web e2e                 starts `next start` on :3311 with SC_EXPLORER_FIXTURE=1 (needs a build)
+//   pnpm --filter @supercuts-seoul/web e2e --url <base>    checks a running site (local or the Vercel URL); live chain data
 //   --no-screenshots                                 skip writing web/e2e/screenshots/
 //
 // Each check prints PASS/FAIL; the exit code is 1 if any check fails. Uses its own agent-browser session.
