@@ -1,6 +1,6 @@
 # Architecture
 
-## Contract interfaces (frozen at P1.4; Phase 2 builds against these)
+## Contract interfaces (frozen at P1.4)
 
 Solidity `0.8.24`, optimizer 200 runs, EVM `paris`. ABIs: `sdk/evm/src/abi/*.ts` (generated; `node scripts/export-abis.mjs --check`).
 
@@ -64,7 +64,7 @@ Revert strings: `not attester`, `not owner`, `not admin`, `zero admin`, `zero ow
 ### Verifiers (generated, committed)
 `DepositVerifier`, `TransferVerifier`, `WithdrawVerifier`: snarkjs 0.7.6 Groth16 BN254, `verifyProof(a, b, c, input) view returns (bool)`.
 
-## Phase 1 build and test commands
+## Build and test commands
 
 | what | command |
 |---|---|

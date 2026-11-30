@@ -68,7 +68,8 @@ constraints listed in P1.1. `deposit.circom` and `transfer.circom` are unchanged
 
 ## Not resolved here (need H-1 / H-2 / H-3 / H-0)
 U-1, U-2, U-3, U-4, U-6, U-9, U-10 (all need HSP access and a funded payer), the `hsk-testnet` and `hsp-testnet`
-deployments, and the HSK mainnet deploy. See the status section in `docs/architecture.md` and the final report.
+deployments, and the HSK mainnet deploy. **Resolved later:** see the 2026-11-23 to 2026-11-27 entries below, ending with
+the HSK mainnet launch results.
 
 ## Addendum: ptau verification (2026-11-23)
 `node circuits/node_modules/snarkjs/build/cli.cjs powersoftau verify circuits/build/ppot_0080_17.ptau` was started on Node 24 and had
