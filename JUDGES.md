@@ -4,9 +4,9 @@
 
 # Judging Supercuts
 
-Supercuts demonstrates encrypted negotiation, shielded settlement, and deal-specific audit on HashKey Chain. The live evidence covers HSP on HSK testnet and EIP-3009 on HSK mainnet.
+On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. When an audit is needed, either side discloses one deal and the auditor checks the signed terms against the chain. The live evidence covers HSP on HSK testnet and EIP-3009 on HSK mainnet.
 
-**한국어** · Supercuts는 HashKey Chain에서 암호화 협상, 차폐 정산, 거래 단위 감사를 시연합니다. 실제 실행 증거는 HSK 테스트넷의 HSP 결제와 HSK 메인넷의 EIP-3009 결제를 포함합니다.
+**한국어** · 퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제로 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다. 감사가 필요하면 어느 쪽이든 거래 한 건을 공개하고, 감사인은 서명된 조건을 체인 기록과 대조해 검증합니다. 실제 실행 증거는 HSK 테스트넷의 HSP 결제와 HSK 메인넷의 EIP-3009 결제를 포함합니다.
 
 ## Submission
 

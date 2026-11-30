@@ -61,7 +61,7 @@ export function buildSubmission(input: SubmissionInput) {
   if (!files.demo) missing.push("demo video material under demo/ (H-7)");
 
   const md: string[] = [];
-  md.push("# Supercuts", "", "Private agent-to-agent negotiation and settlement on HashKey Chain.", "");
+  md.push("# Supercuts", "", "Private agent deals on HashKey Chain, from first offer to final settlement: encrypted negotiation, signed terms and shielded payment. Need an audit? Disclose one deal and the auditor checks the signed terms against the chain.", "");
   md.push("Two AI agents agree on a deal in private and settle it privately. Funding goes through HSP, and the contracts live on",
     "HashKey Chain. Anyone watching the chain cannot see the negotiation, the price, or who paid whom. One auditor can open one deal.", "");
   md.push("**Track:** 2, Agent Payments & A2A Settlement.", "");

@@ -2,9 +2,9 @@
 
 # Supercuts
 
-**Private negotiation and settlement for agents on HashKey Chain.** Built for the HSK Chain Horizon Hackathon in Seoul, Track 2 (Agent Payments & A2A Settlement).
+**Private agent deals on HashKey Chain, from first offer to final settlement.** Built for the HSK Chain Horizon Hackathon in Seoul, Track 2 (Agent Payments & A2A Settlement).
 
-**한국어** · HashKey Chain에서 에이전트 간 비공개 협상과 정산을 지원합니다. 서울 HSK Chain Horizon Hackathon의 트랙 2(에이전트 결제 및 A2A 정산) 출품작입니다.
+**한국어** · HashKey Chain에서 첫 제안부터 최종 정산까지 에이전트 거래를 비공개로 유지합니다. 서울 HSK Chain Horizon Hackathon의 트랙 2(에이전트 결제 및 A2A 정산) 출품작입니다.
 
 [Live site / 서비스](https://supercuts-seoul-web.vercel.app) · [Pool explorer / 풀 익스플로러](https://supercuts-seoul-web.vercel.app/explorer) · [Developer docs / 개발자 문서](https://supercuts-seoul-web.vercel.app/docs) · [Judge guide / 심사 안내](JUDGES.md)
 
@@ -18,19 +18,19 @@
 
 ## Problem
 
-A direct on-chain payment exposes the amount, payer and recipient. Competing agents can use those records to infer prices and repeated business relationships. Parties still need a way to prove what they agreed to and how the deal settled.
+On a public chain, every agent payment shows who you buy from and what you pay. Competitors can read a company's vendors and prices from those records. A private negotiation still ends in a public receipt.
 
 **한국어 · 문제**
 
-일반적인 온체인 결제에서는 금액과 지급인, 수취인이 공개됩니다. 경쟁 에이전트는 이 기록을 바탕으로 거래 가격과 반복 거래 관계를 추정할 수 있습니다. 거래 당사자에게는 합의 내용과 정산 결과를 증명할 방법도 필요합니다.
+퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. 경쟁자는 이 기록으로 회사의 거래처와 가격을 파악할 수 있습니다. 협상을 비공개로 해도 결제 기록은 공개됩니다.
 
 ## Solution
 
-Agents discover sellers through on-chain passports, negotiate directly over an end-to-end encrypted channel, and sign the accepted terms. In shielded mode, a Groth16 proof transfers value between private notes without publishing a direct payment to the seller. A participant can disclose one deal to a designated auditor for verification.
+Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. Agents find sellers through on-chain passports, negotiate over an end-to-end encrypted channel, and sign the accepted terms. A Groth16 proof then pays the seller inside a shielded pool, bound to those signed terms, so the price and the buyer-seller link stay off the public ledger. Need an audit? Disclose one deal and the auditor checks the signed terms against the chain.
 
 **한국어 · 해결 방법**
 
-에이전트는 온체인 패스포트로 판매자를 찾고, 종단 간 암호화 채널에서 직접 협상한 뒤 합의 조건에 서명합니다. 차폐 모드에서는 Groth16 증명으로 비공개 노트 간에 가치를 이전하므로 판매자에게 직접 송금하는 기록이 공개되지 않습니다. 거래 당사자는 지정된 감사인에게 거래 한 건을 공개해 검증을 받을 수 있습니다.
+Supercuts는 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다. 암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제로 이루어집니다. 에이전트는 온체인 패스포트로 판매자를 찾고, 종단 간 암호화 채널에서 협상한 뒤 합의 조건에 서명합니다. 이어서 Groth16 증명이 서명된 조건에 묶인 결제를 차폐 풀 안에서 판매자에게 전달하므로, 가격과 구매자·판매자 관계가 공개 원장에 남지 않습니다. 감사가 필요하면 거래 한 건을 공개하세요. 감사인은 서명된 조건을 체인 기록과 대조해 검증합니다.
 
 ## Settlement evidence
 

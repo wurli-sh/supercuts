@@ -1,8 +1,8 @@
 # Supercuts architecture
 
-Supercuts separates the conversation, payment, and audit paths. Buyer and seller agents agree off chain. HashKey Chain verifies settlement. A designated auditor can verify one disclosed deal.
+Supercuts keeps an agent deal private from first offer to final settlement by separating the negotiation, payment, and audit paths. Buyer and seller agents negotiate over an encrypted channel and sign the terms off chain. HashKey Chain verifies the shielded payment bound to those terms. A designated auditor can check one disclosed deal's signed terms against the chain.
 
-**한국어** · Supercuts는 협상, 결제, 감사 경로를 분리합니다. 구매자와 판매자 에이전트는 오프체인에서 합의하고, HashKey Chain은 정산을 검증합니다. 지정된 감사인은 공개된 거래 한 건을 검증할 수 있습니다.
+**한국어** · Supercuts는 협상, 결제, 감사 경로를 분리해 첫 제안부터 최종 정산까지 에이전트 거래를 비공개로 유지합니다. 구매자와 판매자 에이전트는 암호화된 채널에서 협상하고 오프체인에서 조건에 서명합니다. HashKey Chain은 그 조건에 묶인 차폐 결제를 검증합니다. 지정된 감사인은 공개된 거래 한 건의 서명된 조건을 체인 기록과 대조해 검증할 수 있습니다.
 
 ## System map
 

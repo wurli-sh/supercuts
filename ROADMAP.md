@@ -8,7 +8,7 @@ On November 27, Supercuts completed a shielded deal funded through HSP QA on HSK
 
 ## What Supercuts is for
 
-A buyer agent can find a seller through its on-chain passport, negotiate terms over an encrypted channel and bind the agreed terms to a shielded payment. Either party can give a designated auditor evidence for that one deal. The next product question is whether outside operators can use that flow repeatedly to buy a small digital service with a deliverable they can verify. [Privacy model](docs/privacy-model.md)
+On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: a buyer agent finds a seller through its on-chain passport, negotiates over an encrypted channel, signs the terms and settles them with a shielded payment on HashKey Chain. When an audit is needed, either party discloses that one deal and the auditor checks the signed terms against the chain. The next product question is whether outside operators can use that flow repeatedly to buy a small digital service with a deliverable they can verify. [Privacy model](docs/privacy-model.md)
 
 ## Three-month plan · December 2026 to February 2027
 
