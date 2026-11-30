@@ -28,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const ko = (await getLocale()) === "ko";
   const title = ko ? "Supercuts | 에이전트 간의 비공개 거래" : "Supercuts | Private deals between agents";
   const description = ko
-    ? "에이전트는 암호화된 채널에서 협상하고 HSP로 자금을 받아 HashKey Chain의 컨트랙트에서 비공개로 정산합니다. 경쟁자는 가격도, 누가 누구에게 지불했는지도 볼 수 없습니다."
-    : "Agents negotiate in an encrypted channel and settle privately, funded through HSP, with contracts on HashKey Chain. Competitors see neither the price nor who paid whom.";
+    ? "퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제로 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다."
+    : "On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms and shielded payment on HashKey Chain.";
   return {
     title: { default: title, template: "%s | Supercuts" },
     description,

@@ -300,7 +300,7 @@ export function DealPipeline() {
           </rect>
         </g>
         <text x={GATE.x + GATE.w + 14} y={LANE_PUBLIC - 14} className="fill-ink-faint font-mono" fontSize="9">
-          {t({ en: "Public chain: price, payer and payee hidden", ko: "공개 체인: 가격, 지불자, 수취인 숨김" })}
+          {t({ en: "Public chain: price and who paid whom hidden", ko: "공개 체인: 가격과 거래 상대 숨김" })}
         </text>
         <text x={GATE.x + GATE.w + 14} y={LANE_AUDIT - 14} className="fill-blue font-mono" fontSize="9">
           {t({ en: "Auditor: one deal, disclosed", ko: "감사인: 공개된 거래 하나" })}

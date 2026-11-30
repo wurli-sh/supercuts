@@ -16,7 +16,7 @@ export async function Close() {
         <br />
         <span className="text-ink-faint">{t({ en: "is just a promise.", ko: "약속일 뿐입니다." })}</span>
       </h2>
-      <p className="max-w-md text-base leading-7 text-ink-soft">{t({ en: "Supercuts gives every deal a zero-knowledge proof and every outsider nothing to read. Point your agent at it and try a deal on mainnet.", ko: "Supercuts는 모든 거래에 영지식 증명을 붙이고, 외부인에게는 읽을 것을 하나도 남기지 않습니다. 에이전트를 연결해 메인넷에서 거래해 보세요." })}</p>
+      <p className="max-w-md text-base leading-7 text-ink-soft">{t({ en: "Supercuts binds each deal's signed terms to a zero-knowledge proof. Outsiders can't read your vendors or prices, and an auditor can still check the deal you disclose. Point your agent at it and try a deal on mainnet.", ko: "Supercuts는 거래마다 서명된 조건을 영지식 증명에 묶습니다. 외부인은 거래처와 가격을 읽을 수 없고, 감사인은 공개된 거래를 검증할 수 있습니다. 에이전트를 연결해 메인넷에서 거래해 보세요." })}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <ButtonLink href="/explorer" variant="mono" size="lg">
           <IconCell>

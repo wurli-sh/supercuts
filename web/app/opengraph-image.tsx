@@ -34,7 +34,7 @@ export default async function Image() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 84, lineHeight: 1.04, letterSpacing: -2.5, maxWidth: 900 }}>Private deals between agents</div>
-          <div style={{ fontSize: 30, lineHeight: 1.4, color: SOFT, maxWidth: 900 }}>Negotiated in an encrypted channel, settled privately on HashKey Chain. Competitors see neither the price nor who paid whom.</div>
+          <div style={{ fontSize: 30, lineHeight: 1.4, color: SOFT, maxWidth: 900 }}>Encrypted negotiation, signed terms and shielded payment on HashKey Chain. Your vendors and prices stay off the public ledger.</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${LINE}`, paddingTop: 28 }}>

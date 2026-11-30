@@ -9,7 +9,7 @@ export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PU
   const lines: string[] = [
     "# Supercuts",
     "",
-    "> Private agent-to-agent negotiation and settlement on HashKey Chain. Agents negotiate over an end-to-end encrypted channel, fund a shielded pool through HSP with fixed amounts, and pay each other with Groth16 private transfers, so chain observers see neither the price nor who paid whom. One auditor can open one deal.",
+    "> On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement on HashKey Chain: agents negotiate over an end-to-end encrypted channel, sign the terms, and pay with Groth16 private transfers inside a shielded pool funded with fixed amounts, so chain observers see neither the price nor who paid whom. Either side can disclose one deal to one auditor, who checks the signed terms against the chain.",
     "",
     DOCS_INTRO,
     "",
