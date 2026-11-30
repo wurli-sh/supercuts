@@ -1,4 +1,4 @@
-// Remote network for e2e:hsk-testnet, e2e:testnet (hsp-testnet) and e2e:mainnet (P2.8): the real chain and deployment,
+// Remote network for e2e.ts hsk-testnet (mock token, D-40), e2e:testnet (hsp-testnet) and e2e:mainnet (P2.8): the real chain and deployment,
 // the hosted relayer and sellers on Render (RELAYER_URL / SELLERS_URL, defaults from render.yaml; the passport only
 // accepts https seller endpoints off 31337), and a funder that gives fresh buyer wallets their tokens: the mock token
 // is minted on hsk-testnet, real tokens are transferred from the owner's funded wallet (hsp-testnet: the HSP payer; mainnet: the mainnet buyer wallet). Keys are read from
