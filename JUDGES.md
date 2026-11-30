@@ -24,14 +24,14 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Fast review
 
-1. Open the [read-only pool explorer](https://supercuts-seoul-web.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity.
+1. Open the [read-only pool explorer](https://suupercuts.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity.
 2. Read the settlement table below, then compare the transactions with the full run reports.
 3. Follow the lifecycle and custody boundaries in the [architecture guide](ARCHITECTURE.md).
 4. Check the [HSP integration notes](docs/hsp-integration.md) for the order flow, vault funding and the on-chain receipt check.
 
 **한국어 · 빠른 심사**
 
-1. [읽기 전용 풀 익스플로러](https://supercuts-seoul-web.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다.
+1. [읽기 전용 풀 익스플로러](https://suupercuts.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다.
 2. 아래 정산 표의 트랜잭션을 전체 실행 보고서와 대조합니다.
 3. [아키텍처 가이드](ARCHITECTURE.md)에서 거래 흐름과 자산 관리 범위를 확인합니다.
 4. [HSP 연동 문서](docs/hsp-integration.md)에서 주문 흐름, 금고 입금, 온체인 영수증 확인을 살펴봅니다.

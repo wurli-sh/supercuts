@@ -15,8 +15,8 @@ export type GateRow = { gate: string; date: string; pass: boolean; passed: numbe
 export const THIRD_PARTY_NOTICES_HEADING = "THIRD-PARTY NOTICES";
 
 const LINKS = {
-  site: "https://supercuts-seoul-web.vercel.app",
-  explorer: "https://supercuts-seoul-web.vercel.app/explorer",
+  site: "https://suupercuts.vercel.app",
+  explorer: "https://suupercuts.vercel.app/explorer",
   relayer: "https://supercuts-seoul-relayer.onrender.com",
   sellers: "https://supercuts-seoul-sellers.onrender.com",
 };

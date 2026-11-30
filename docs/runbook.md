@@ -193,7 +193,7 @@ The project operator runs `node scripts/demo-setup.ts` to prepare the agent home
 | OG image | generated at build by `web/app/opengraph-image.tsx` (fonts in `web/assets/og/`) |
 | gate | `pnpm gate g3` (the deployed-URL check needs `SC_WEB_URL` or `docs/evidence/web-deploy-<date>.json`) |
 
-- **Deployed:** https://supercuts-seoul-web.vercel.app (Vercel project `wurli-shs-projects/supercuts-seoul-web`, root
+- **Deployed:** https://suupercuts.vercel.app (Vercel project `wurli-shs-projects/supercuts-seoul-web`, root
   directory `web`, Node 24). Deploy from the repo root, where `.vercel/` links the project (git-ignored):
   `vercel pull --yes --environment=production && vercel build --prod && vercel deploy --prebuilt --prod`.
   Building locally keeps the git-ignored reference folders and the monorepo install off Vercel; only `.vercel/output`

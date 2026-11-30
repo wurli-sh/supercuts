@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
-const base = (argv.includes("--url") ? argv[argv.indexOf("--url") + 1] : "https://supercuts-seoul-web.vercel.app").replace(/\/$/, "");
+const base = (argv.includes("--url") ? argv[argv.indexOf("--url") + 1] : "https://suupercuts.vercel.app").replace(/\/$/, "");
 const out = resolve(root, "demo");
 mkdirSync(out, { recursive: true });
 const SESSION = `sc-demo-${process.pid}`;
