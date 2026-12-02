@@ -1,0 +1,9 @@
+{
+  "network": "hsk-mainnet",
+  "date": "2026-12-02",
+  "script": "scripts/mainnet-public-deal.ts",
+  "deal": { "buyer": "0xF32f74802D056e3a723370AeD7F24BE391959588", "seller": "pixel", "serviceId": "sticker", "mode": "public", "amount": "1", "state": "delivered" },
+  "settlement": { "kind": "eip3009", "transferTx": "0x9d7fd62122eed9265dd209fbc317981477a61e34776da2d3dcf692849a8d9fe7", "publicSettlementRecordTx": "0x74798ffddf9d7bc61091eabfb980fcc74df09cf52f6cae8e8c4b614f2b1f85d7" },
+  "buyerBalance": { "before": "2", "after": "1" },
+  "pass": true
+}
