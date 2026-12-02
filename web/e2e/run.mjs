@@ -182,6 +182,33 @@ async function main() {
       assert(bad.length === 0, bad.join(", "));
       return `${internal.length} internal, ${links.length - internal.length} external not fetched`;
     });
+    check("landing: the rail, mobile menu and footer link to Supercuts profiles and email", () => {
+      const expected = [
+        { href: "https://github.com/wurli-sh/supercuts-seoul", target: "_blank" },
+        { href: "https://www.youtube.com/@supercutslab", target: "_blank" },
+        { href: "https://x.com/supercutslab", target: "_blank" },
+        { href: "mailto:supercuts.seoul@gmail.com", target: "" },
+      ];
+      function checkLinks(selector) {
+        const links = evalJs(`(() => {
+          const region = document.querySelector(${JSON.stringify(selector)});
+          const github = [...region.querySelectorAll("a")].find(a => a.textContent.trim() === "GitHub");
+          return [...github.closest("ul").querySelectorAll("a")].slice(0, 4)
+            .map(a => ({ href: a.href, target: a.target }));
+        })()`);
+        assert(JSON.stringify(links) === JSON.stringify(expected), `wrong contact links in ${selector}`);
+      }
+      checkLinks('[data-testid="rail-nav"]');
+      checkLinks("footer");
+      ab("set", "viewport", "390", "900");
+      try {
+        ab("find", "role", "button", "click", "--name", "Menu");
+        checkLinks("#mobile-nav");
+        ab("press", "Escape");
+      } finally {
+        ab("set", "viewport", "1440", "900");
+      }
+    });
     check("landing: mobile menu Escape restores focus to its trigger", () => {
       ab("set", "viewport", "390", "900");
       try {

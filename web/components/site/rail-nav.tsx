@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { localizedPath, unlocalizedPath } from "@/lib/i18n";
-import { GITHUB_URL, NAV_LINKS } from "@/lib/site";
+import { CONNECT_LINKS, NAV_LINKS } from "@/lib/site";
 import { Wordmark } from "./mark";
 import { LangSwitch } from "./lang-switch";
 import { useLocale, useT } from "@/components/locale-provider";
@@ -32,8 +32,6 @@ function useActiveSection(enabled: boolean): LinkId | null {
   return enabled ? (active ?? "top") : null;
 }
 
-const EXTERNAL = [{ href: GITHUB_URL, label: "GitHub" }] as const;
-
 function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
   const t = useT();
   const locale = useLocale();
@@ -55,14 +53,17 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
         ))}
       </ul>
       <ul role="list" className="grid gap-0.5">
-        {EXTERNAL.map((l) => (
-          <li key={l.href}>
-            <a href={l.href} target="_blank" rel="noreferrer" onClick={onNavigate} className="flex items-center gap-2 py-1 text-sm text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
-              <span className="size-1" aria-hidden />
-              {l.label} <ArrowUpRight aria-hidden className="inline-block size-4 shrink-0 align-middle" />
-            </a>
-          </li>
-        ))}
+        {CONNECT_LINKS.map((link) => {
+          const external = link.href.startsWith("https:");
+          return (
+            <li key={link.href}>
+              <a href={link.href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} onClick={onNavigate} className="flex items-center gap-2 py-1 text-sm text-ink-faint transition-colors duration-200 ease-out hover:text-ink">
+                <span className="size-1" aria-hidden />
+                {t(link.label)} {external && <ArrowUpRight aria-hidden className="size-4 shrink-0" />}
+              </a>
+            </li>
+          );
+        })}
       </ul>
       <LangSwitch />
     </>
@@ -97,7 +98,7 @@ export function RailNav() {
 
   return (
     <>
-      <nav aria-label={t({ en: "Site", ko: "사이트" })} data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col px-10 py-14 lg:flex">
+      <nav aria-label={t({ en: "Site", ko: "사이트" })} data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col overflow-y-auto px-10 py-14 lg:flex">
         <div className="grid gap-8">
           <Link href={home} aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
             <Wordmark />

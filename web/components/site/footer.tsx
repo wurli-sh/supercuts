@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { ButtonLink, Arrow } from "@/components/ui/button";
-import { DOCS_URL, GITHUB_URL, LICENSE_URL, PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
+import { CONNECT_LINKS, DOCS_URL, GITHUB_URL, LICENSE_URL, PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
 import { Wordmark } from "./mark";
 import { localizedPath, tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -11,20 +11,21 @@ const COLUMNS: readonly { title: Text; links: readonly { href: string; label: Te
   { title: { en: "Product", ko: "제품" }, links: [{ href: "/#how", label: { en: "How it works", ko: "작동 방식" } }, { href: "/#privacy", label: { en: "Privacy", ko: "프라이버시" } }, { href: "/explorer", label: { en: "Explorer", ko: "익스플로러" } }] },
   { title: { en: "Build", ko: "개발" }, links: [{ href: `${DOCS_URL}#mcp`, label: { en: "MCP, CLI, SDK", ko: "MCP, CLI, SDK" } }, { href: DOCS_URL, label: { en: "Docs", ko: "문서" } }, { href: "/llms.txt", label: { en: "llms.txt", ko: "llms.txt" } }, { href: GITHUB_URL, label: { en: "Source", ko: "소스 코드" } }] },
   { title: { en: "Verify", ko: "검증" }, links: [{ href: "/#verify", label: { en: "Addresses", ko: "컨트랙트 주소" } }, { href: PRIVACY_MODEL_URL, label: { en: "Privacy model", ko: "프라이버시 모델" } }, { href: SECURITY_URL, label: { en: "Security notes", ko: "보안 노트" } }] },
-  { title: { en: "Connect", ko: "연결" }, links: [{ href: GITHUB_URL, label: { en: "GitHub", ko: "GitHub" } }, { href: LICENSE_URL, label: { en: "License (Apache-2.0)", ko: "라이선스 (Apache-2.0)" } }] },
+  { title: { en: "Connect", ko: "연결" }, links: [...CONNECT_LINKS, { href: LICENSE_URL, label: { en: "License (Apache-2.0)", ko: "라이선스 (Apache-2.0)" } }] },
 ];
 
 function FooterLink({ href, label }: { href: string; label: string }) {
   const external = /^https?:/.test(href);
   const cls = "text-sm text-ink-soft transition-colors duration-200 ease-out hover:text-ink";
-  return external ? (
-    <a href={href} target="_blank" rel="noreferrer" className={cls}>
-      {label} <ArrowUpRight aria-hidden className="inline-block size-4 shrink-0 align-middle" />
-    </a>
-  ) : (
+  return href.startsWith("/") ? (
     <Link href={href as Route} className={cls}>
       {label}
     </Link>
+  ) : (
+    <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className={`inline-flex items-start gap-1 ${cls}`}>
+      {label}
+      {external && <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0" />}
+    </a>
   );
 }
 

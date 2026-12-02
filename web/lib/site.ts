@@ -4,6 +4,14 @@ export const DOCS_URL = "/docs";
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const PRIVACY_MODEL_URL = `${GITHUB_URL}/blob/main/docs/privacy-model.md`;
 export const SECURITY_URL = `${GITHUB_URL}/blob/main/docs/security.md`;
+
+export const CONNECT_LINKS = [
+  { href: GITHUB_URL, label: { en: "GitHub", ko: "GitHub" } },
+  { href: "https://www.youtube.com/@supercutslab", label: { en: "YouTube", ko: "YouTube" } },
+  { href: "https://x.com/supercutslab", label: { en: "X", ko: "X" } },
+  { href: "mailto:supercuts.seoul@gmail.com", label: { en: "Contact", ko: "문의" } },
+] as const;
+
 /** The production site; absolute links in /llms.txt use it whenever SITE_URL is not a public https URL. */
 export const PUBLIC_SITE_URL = "https://suupercuts.vercel.app";
 /** An empty NEXT_PUBLIC_SITE_URL (as `vercel pull` writes it) counts as unset; Vercel builds then use the public URL. */
