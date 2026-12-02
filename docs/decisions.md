@@ -214,9 +214,10 @@ first payment.
   events with `getLogs` (no DB, no indexer, 30 s cache) and shows the counts, a shielded-vs-public contrast and recent
   activity. No wallet connect and no writes; an RPC failure shows an error, never placeholder numbers. Plan §7 is narrowed
   to match (the plan file is local-only, git-ignored).
-- **Explorer hosts:** `hashkey.blockscout.com` 301-redirects to `hsk.blockscout.com`, so `config/networks.json` now uses the
-  canonical host. The HSK testnet explorer named in the HashKey docs (`testnet-explorer.hsk.xyz`) did not resolve in DNS on
-  2026-11-24, so testnet `explorer` stays `null` and the pages show testnet hashes without links.
+- **Explorer hosts:** `hashkey.blockscout.com` redirects to `hsk.blockscout.com` for mainnet. Both chain 133 deployments use
+  the official testnet host, verified on 2026-12-02 against the top-up transaction from the testnet M1 run.
+  [HashKey network reference](https://docs.hskchain.net/docs/Build-on-HashKey-Chain/network-info)
+  [Testnet transaction](https://testnet-explorer.hskchain.net/tx/0x82a17dc228627542991f558084753352fb4c3c558d850aadcfb3e26e37b31f28)
 
 ## Landing and explorer deployed (G3), 2026-11-24
 - **Vercel project `supercuts-seoul-web`** (new; no existing project matched), root directory `web`, framework Next.js,
