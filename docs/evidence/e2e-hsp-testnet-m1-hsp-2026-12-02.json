@@ -1,0 +1,197 @@
+{
+  "network": "hsp-testnet",
+  "scenario": "m1",
+  "rail": "hsp",
+  "date": "2026-12-02T16:13:03.527Z",
+  "amounts": {
+    "prefund": "1",
+    "seller": "pixel",
+    "serviceId": "sticker",
+    "offer": "0.8",
+    "price": "1",
+    "minPiece": "1",
+    "payback": "1"
+  },
+  "txs": {
+    "passportRegister": "0x81f3a0c7bab86e23258e5f6b32007e886fd8b272f47b51e0b2a1538dff0e8923",
+    "topUp": {
+      "tx": "0x64a7fe15c4f9f09a693482ce0f757eec9bda5c92e5afdd6c3baecfbdda2b52cd",
+      "amount": "1.05"
+    }
+  },
+  "deployment": {
+    "pool": "0x6BB40C8486C03BF62F218235f9DFcE333A28886b",
+    "passport": "0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A",
+    "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+    "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+    "chainId": 133
+  },
+  "endpoints": {
+    "relayer": "https://supercuts-seoul-relayer.onrender.com",
+    "sellers": "https://supercuts-seoul-sellers.onrender.com"
+  },
+  "buyer": {
+    "wallet": "0x21Be05CcB2F9AAd3884AD3e32b3E405503E723E4",
+    "newHome": true,
+    "handle": "m1-21be05"
+  },
+  "buyerStart": {
+    "public": "1.05",
+    "private": "0"
+  },
+  "preRunSweep": {
+    "rounds": [
+      {
+        "amount": "1",
+        "txHash": "0x498cc235faf2a9116f5770f02ca40e7ed2295ae3ccd82b9816b08043fea177d1",
+        "ms": 6895
+      },
+      {
+        "amount": "1",
+        "txHash": "0x06c6cccbdd8121fe993fc9318c4c33e90af0b76c6d16e9f9aac2c8b55b6a8dae",
+        "ms": 8980
+      },
+      {
+        "amount": "1",
+        "txHash": "0x17789497df83b0bf59996cfe8d222456791428b70a9fa2bd92a1e6477dd5a657",
+        "ms": 7130
+      }
+    ],
+    "remainderPrivate": "15.4"
+  },
+  "prefund": {
+    "commitmentPrefix": "1709557076",
+    "amount": "1",
+    "vault": "0x61a6C2a6E855A6D6334A68eC3351249912EC26f6",
+    "fundingTx": "0x994a39586977b6e3abdfc89758203d42d65f18b9b79eb1f6cd1c667ac8f2c0e0",
+    "claimTx": "0xb16ed618bd566e39f9c2de4a5619ad11170ab73dc362cddd76b47b3f4cb122e4",
+    "flowId": "dacbbcaf-bef3-4dcf-9ae0-ea4dbb40835e",
+    "rail": "hsp"
+  },
+  "deal": {
+    "dealId": "156113706422071150466518422158493511527",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "negotiating",
+        "ms": 1759
+      },
+      {
+        "tool": "accept_offer",
+        "state": "agreed",
+        "ms": 4356
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 14263
+      }
+    ],
+    "settlement": {
+      "kind": "shielded",
+      "txHash": "0x864d283e61bfcb92dac7688db1322a5154926e03311e5c2d2eb05316db282543",
+      "blockNumber": 36520721,
+      "inlineFunding": false
+    }
+  },
+  "withdraw": {
+    "rounds": [
+      {
+        "amount": "1",
+        "txHash": "0xa253d2ca63630aeabfb7fe9ac178249c4976dc1e4eed36a6b76bcfefab1849ee",
+        "ms": 8307
+      }
+    ],
+    "remainderPrivate": "15.4"
+  },
+  "buyerEnd": {
+    "public": "1.049689",
+    "private": "0"
+  },
+  "finality": {
+    "status": "pending",
+    "deferred": "hsp-testnet-m1-hsp-2026-12-02-d7704b",
+    "recheck": "pnpm e2e:finality"
+  },
+  "relayerGas": {
+    "before": "0.516261787675856926",
+    "after": "0.510121234387508695",
+    "spent": "0.006140553288348231",
+    "note": "includes the pre-run sweep and any first-run passport txs"
+  },
+  "explorer": "https://testnet-explorer.hskchain.net",
+  "pass": true,
+  "checks": [
+    {
+      "check": "relayer health (serves hsp-testnet)",
+      "pass": true
+    },
+    {
+      "check": "buyer passport is registered at tier 1",
+      "pass": true
+    },
+    {
+      "check": "owner generated spend secrets locally and uploaded only tags",
+      "pass": true
+    },
+    {
+      "check": "prefund 1 via hsp: vault funded and claimed",
+      "pass": true
+    },
+    {
+      "check": "negotiated deal delivered (offer 0.8, counter 1, shielded)",
+      "pass": true
+    },
+    {
+      "check": "buyer has no private balance left",
+      "pass": true
+    },
+    {
+      "check": "owner withdraw 1 to the buyer, nothing left private",
+      "pass": true
+    },
+    {
+      "check": "buyer received 1 back",
+      "pass": true
+    },
+    {
+      "check": "buyer ends with what it started with, less HSP's fee (the 1 recycles)",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the shielded disclosure (latest block)",
+      "pass": true
+    },
+    {
+      "check": "pool token balance = accountedBalance + unaccounted HSP-fee dust",
+      "pass": true
+    },
+    {
+      "check": "every credited deposit is a fixed amount",
+      "pass": true
+    },
+    {
+      "check": "note states: no reserved or pending-insert notes remain",
+      "pass": true
+    },
+    {
+      "check": "no open or duplicate operations in the buyer journal",
+      "pass": true
+    },
+    {
+      "check": "budget: pre-funded deal <= 60 s",
+      "pass": true
+    },
+    {
+      "check": "budget: full seller withdraw <= 60 s",
+      "pass": true
+    }
+  ],
+  "timings": {
+    "boot": 1303,
+    "deposit": 16262,
+    "pre-funded-deal": 21094,
+    "seller-withdraw": 13131
+  }
+}

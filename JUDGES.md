@@ -1,19 +1,19 @@
 # Judging Supercuts
 
-**HSP on HSK testnet (133): 13 payments into the pool, checked on chain.** HSP's gateway sent these USDC payments into the live testnet pool between 2026-11-27 and 2026-12-02. HSP is the payment rail into the shielded pool:
+**HSP on HSK testnet (133): 15 payments into the pool, checked on chain.** HSP's gateway sent these USDC payments into the live testnet pool between 2026-11-27 and 2026-12-02. HSP is the payment rail into the shielded pool:
 
-- **9 shielded-pool fundings.** Each HSP order paid a deposit vault (six 5 USDC, two 10 USDC, one 50 USDC), and the pool then claimed the vault as a private note.
+- **11 shielded-pool fundings.** Each HSP order paid a deposit vault (two 1 USDC, six 5 USDC, two 10 USDC, one 50 USDC), and the pool then claimed the vault as a private note.
 - **4 public deals.** HSP paid the seller's wallet directly, 3 USDC each.
 
 A payment counts only if HSP's gateway relayer (`0x85Afd346143690AFbEc392524A8bae1e9ea8f500`) sent the transaction. [HSP payment list with explorer links](docs/evidence/hsp-payments-onchain-2026-12-02.json) · [HSP vault funding, 5 USDC](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [HSP vault funding, 50 USDC](https://testnet-explorer.hskchain.net/tx/0xe288532daebbf0c6b41a1c5814bf99e7949ba57deeae93dd8925a54f62186e54) · [HSP vault funding, 10 USDC, 2026-12-02](https://testnet-explorer.hskchain.net/tx/0xdcc4d50bd7ec752aab8895bab81c6920355d09c224431aa8bc9481eaae00f34a) · [HSP public payment, 3 USDC](https://testnet-explorer.hskchain.net/tx/0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b)
 
-The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags each of these 13 payments "via HSP", and its **Via HSP** filter lists them. In the JSON file they are the payments marked `inCurrentPool`, each with its claim transaction.
+The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags each of these 15 payments "via HSP", and its **Via HSP** filter lists them. In the JSON file they are the payments marked `inCurrentPool`, each with its claim transaction.
 
 The auditor verified the HSP-funded shielded and public deals at finalized blocks. [Finalized HSP run report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
 
 **HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). On chain, the mainnet pool holds 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal, all in USDC.e over EIP-3009. Three recorded runs each negotiated a deal (offer 0.8, counteroffer 1), settled it in the pool and withdrew 1 USDC.e. A fourth record is a 1 USDC.e public deal. The auditor verified the 2026-11-27 run's disclosure at a finalized block. One 2026-12-02 report is marked failed only on its balance check, because the buyer ended with 1 USDC.e more than it started with. Its settlement checks passed. [2026-11-27 run, finalized](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02-111313821.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02.json) · [Public deal](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) · [Mainnet explorer](https://suupercuts.vercel.app/explorer?network=mainnet)
 
-**한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 현재 풀로 USDC 결제 13건을 보냈습니다. 9건은 차폐 풀 입금 금고를 채웠고(5 USDC 6건, 10 USDC 2건, 50 USDC 1건), 4건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했습니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [HSP 결제 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 **HSP 경유** 필터로 같은 13건을 확인할 수 있습니다.
+**한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 현재 풀로 USDC 결제 15건을 보냈습니다. 11건은 차폐 풀 입금 금고를 채웠고(1 USDC 2건, 5 USDC 6건, 10 USDC 2건, 50 USDC 1건), 4건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했습니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [HSP 결제 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 **HSP 경유** 필터로 같은 15건을 확인할 수 있습니다.
 
 **한국어** · 감사인은 HSP로 결제된 차폐 거래와 공개 거래를 최종 확정 블록에서 검증했습니다. HSK 메인넷(177)은 같은 금고 흐름을 EIP-3009로 실행합니다. 온체인 메인넷 풀에는 USDC.e EIP-3009로 처리된 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건이 있습니다. 기록된 실행 3건은 각각 협상(제안 0.8, 역제안 1), 풀 내 정산, 1 USDC.e 출금을 완료했고, 별도 기록 1건은 1 USDC.e 공개 거래입니다. 감사인은 2026-11-27 실행의 공개 자료를 최종 확정 블록에서 검증했습니다. 2026-12-02 보고서 1건은 잔액 검사에서만 실패로 표시됩니다. 구매자가 시작 때보다 1 USDC.e를 더 보유하고 끝났기 때문이며, 정산 검사는 통과했습니다.
 
@@ -26,7 +26,7 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | Entry / 항목 | Evidence / 확인 자료 |
 | --- | --- |
 | HSK Chain Horizon Hackathon, Seoul | Track 2 · Agent Payments & A2A Settlement / 트랙 2 · 에이전트 결제 및 A2A 정산 |
-| Every HSP payment (count) / 모든 HSP 결제(건수) | [13 HSP payments into the pool: 9 fundings, 4 public deals / 풀로 들어온 HSP 결제 13건: 입금 9건, 공개 거래 4건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
+| Every HSP payment (count) / 모든 HSP 결제(건수) | [15 HSP payments into the pool: 11 fundings, 4 public deals / 풀로 들어온 HSP 결제 15건: 입금 11건, 공개 거래 4건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
 | HSK testnet deployment / HSK 테스트넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsp-testnet.json) · [Pool / 풀](https://testnet-explorer.hskchain.net/address/0x6BB40C8486C03BF62F218235f9DFcE333A28886b) · [Finalized HSP run / 최종 확정 HSP 실행](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Pool / 풀](https://hsk.blockscout.com/address/0x177FDb3db55BEeBb82E57D195DedaE8FD876c123) · [Finalized run / 최종 확정 실행](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 runs and public deal / 2026-12-02 실행 및 공개 거래](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
@@ -54,11 +54,11 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Settlement evidence
 
-Testnet: 13 HSP payments into the pool (9 shielded-pool fundings, 4 public deals), with HSP-funded deals verified at finalized blocks. Mainnet: 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal in USDC.e over EIP-3009. The receipts below are examples. The JSON reports hold every transaction.
+Testnet: 15 HSP payments into the pool (11 shielded-pool fundings, 4 public deals), with HSP-funded deals verified at finalized blocks. Mainnet: 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal in USDC.e over EIP-3009. The receipts below are examples. The JSON reports hold every transaction.
 
 **한국어 · 정산 증거**
 
-테스트넷: 풀로 들어온 HSP 결제 13건(차폐 풀 입금 9건, 공개 거래 4건). HSP로 결제된 거래는 최종 확정 블록에서 검증했습니다. 메인넷: USDC.e EIP-3009로 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건. 아래 영수증은 예시이며 전체 트랜잭션은 JSON 보고서에 있습니다.
+테스트넷: 풀로 들어온 HSP 결제 15건(차폐 풀 입금 11건, 공개 거래 4건). HSP로 결제된 거래는 최종 확정 블록에서 검증했습니다. 메인넷: USDC.e EIP-3009로 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건. 아래 영수증은 예시이며 전체 트랜잭션은 JSON 보고서에 있습니다.
 
 | Network / 네트워크 | Step / 단계 | Transaction / 트랜잭션 |
 | --- | --- | --- |

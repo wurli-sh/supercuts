@@ -27,7 +27,7 @@ export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PU
   lines.push(
     "## HSP payments, checked on chain",
     "",
-    "HSP (HashKey's payment rail) funds the shielded pool on HSK testnet (chain 133). An HSP order pays the pool's deposit vault, and the pool claims it as a private note. Public deals pay the seller through HSP directly. Checked on chain: HSP's gateway sent 13 payments into the pool: 9 funded shielded-pool vaults and 4 paid sellers in public deals.",
+    "HSP (HashKey's payment rail) funds the shielded pool on HSK testnet (chain 133). An HSP order pays the pool's deposit vault, and the pool claims it as a private note. Public deals pay the seller through HSP directly. Checked on chain: HSP's gateway sent 15 payments into the pool: 11 funded shielded-pool vaults and 4 paid sellers in public deals.",
     "",
     `- [On-chain HSP payment list](${GITHUB_URL}/blob/main/docs/evidence/hsp-payments-onchain-2026-12-02.json)`,
     `- [HSP integration](${GITHUB_URL}/blob/main/docs/hsp-integration.md)`,
