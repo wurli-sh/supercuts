@@ -113,12 +113,9 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
           ) : s ? (
             <>
               <HighlightedText>{words(s.counts.notes, "note", "notes")}</HighlightedText> {s.counts.notes === 1 ? "hides" : "hide"}{" "}
-              <span>
-                <HighlightedText variant="soft" delay={0.12}>
-                  {words(s.counts.deals, "shielded deal", "shielded deals", false)}
-                </HighlightedText>
-                .
-              </span>{" "}
+              <HighlightedText variant="soft" delay={0.12}>
+                {`${words(s.counts.deals, "shielded deal", "shielded deals", false)}.`}
+              </HighlightedText>{" "}
               <span className="text-ink-faint">
                 {words(s.counts.publicSettlements, "settlement is", "settlements are")} public.
               </span>
