@@ -141,11 +141,11 @@ export function ExplorerContent({ explorers }: { explorers: Record<string, strin
           <p className="text-sm leading-6 text-ink-soft" data-testid="hsp-line">
             {lang === "ko" ? (
               <>
-                이 풀의 입금과 공개 정산 중 <span className="font-medium text-blue">{s.counts.viaHsp}건</span>은 HSP 게이트웨이를 통해 결제되었습니다.
+                이 풀의 입금과 공개 정산 중 <span className="text-blue">{s.counts.viaHsp}건</span>은 HSP 게이트웨이를 통해 결제되었습니다.
               </>
             ) : (
               <>
-                <span className="font-medium text-blue">{words(s.counts.viaHsp, "deposit or settlement", "deposits and settlements")}</span> in this pool {s.counts.viaHsp === 1 ? "was" : "were"} paid through HSP&apos;s gateway.
+                <span className="text-blue">{words(s.counts.viaHsp, "deposit or settlement", "deposits and settlements")}</span> in this pool {s.counts.viaHsp === 1 ? "was" : "were"} paid through HSP&apos;s gateway.
               </>
             )}
           </p>
