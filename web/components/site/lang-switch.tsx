@@ -36,7 +36,7 @@ export function LangSwitch() {
               on ? "border-blue-stroke" : "border-transparent opacity-55 grayscale hover:opacity-100 hover:grayscale-0",
             )}
           >
-            <Flag aria-hidden className="block h-3.5 w-auto shadow-sm ring-1 ring-ink/10" />
+            <Flag aria-hidden style={{ width: 21, height: 14 }} className="block shadow-sm ring-1 ring-ink/10" />
           </a>
         );
       })}
