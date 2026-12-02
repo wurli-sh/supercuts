@@ -3,7 +3,7 @@
 // (the reorg rehearsal). Real-token networks use small amounts (pre-fund 5 -> shielded deal 3.7 -> withdraw 1,1,1 with
 // 0.7 private) and send withdraw payouts back to the funder.
 //
-//   node scripts/e2e.ts <network> [--rail hsp|eip3009] [--with-crash] [--no-finality-wait] [--scenario m1]
+//   node scripts/e2e.ts <network> [--rail hsp|eip3009] [--with-crash] [--no-finality-wait] [--scenario m1] [--prefund 5|10|50]
 //   (--no-finality-wait keeps the auditor home and packages; `pnpm e2e:finality` records the finalized checks later)
 //   (--scenario m1 is the small recycling mainnet scenario in scripts/e2e-m1.ts; it is the only one allowed on hsk-mainnet)
 //   (--rail eip3009 on hsp-testnet rehearses the mainnet deposit path on the hosted deployment, without HSP)
@@ -56,8 +56,20 @@ const finalityWaitMin = flag("--no-finality-wait") ? 0 : Number(process.env.E2E_
 const budgetsEnforced = rail === "eip3009" || name !== "hsp-testnet" || process.env.E2E_ENFORCE_BUDGETS === "1"; // D-28: HSK networks; hsp-testnet is HSK too but HSP latency (U-9) is unknown
 
 // scenario amounts (D-22 guard: deal and change amounts must not be fixed amounts, or the leak check proves nothing)
+// Real tokens: --prefund 5 (default), 10 or 50 sizes the first deposit. 10 keeps the 3.7 pixel deal with 6.3 change; 50 buys
+// nova's 37 market brief (13 change, withdraw 10,10,10,5 with 2 private). aliceFund covers the deposit, the public deal of 3
+// and HSP's token fee.
+const realPrefund = opt("--prefund") ?? "5";
+if (!["5", "10", "50"].includes(realPrefund)) throw new Error("--prefund must be 5, 10 or 50");
+if (opt("--prefund") && !realTokens) throw new Error("--prefund applies to real-token networks only");
+const small = { aliceFund: "8.2", bobFund: "5.1", prefund: "5", deal1: { seller: "pixel", serviceId: "logo-pack", offer: "3.7", maxPrice: "3.7" }, dealAmount: "3.7", change: "1.3", minPiece: "1", pieces: "1,1,1", remainder: "0.7", payout: "3", crashFund: "5.1", crashPrefund: "5", crashDeal: { seller: "pixel" as const, serviceId: "logo-pack", amount: "3.7" } };
+const realScenario = {
+  "5": small,
+  "10": { ...small, aliceFund: "13.2", prefund: "10", change: "6.3" },
+  "50": { ...small, aliceFund: "53.2", prefund: "50", deal1: { seller: "nova", serviceId: "market-brief", offer: "37", maxPrice: "37" }, dealAmount: "37", change: "13", minPiece: "5", pieces: "10,10,10,5", remainder: "2", payout: "35" },
+}[realPrefund]!;
 const S = realTokens
-  ? { aliceFund: "8.2", bobFund: "5.1", prefund: "5", deal1: { seller: "pixel", serviceId: "logo-pack", offer: "3.7", maxPrice: "3.7" }, dealAmount: "3.7", change: "1.3", minPiece: "1", pieces: "1,1,1", remainder: "0.7", payout: "3", crashFund: "5.1", crashPrefund: "5", crashDeal: { seller: "pixel" as const, serviceId: "logo-pack", amount: "3.7" } }
+  ? realScenario
   : { aliceFund: "120", bobFund: "10", prefund: "50", deal1: { seller: "nova", serviceId: "market-brief", offer: "40", maxPrice: "40" }, dealAmount: "37", change: "13", minPiece: "5", pieces: "10,10,10,5", remainder: "2", payout: "35", crashFund: "60", crashPrefund: "50", crashDeal: { seller: "nova" as const, serviceId: "market-brief", amount: "40" } };
 for (const v of [S.dealAmount, S.change]) if (FIXED_AMOUNTS.includes(U(v))) throw new Error(`scenario amount ${v} is a fixed amount (D-22 guard)`);
 
@@ -328,7 +340,9 @@ try {
   hspTunnel?.close();
   for (const c of clients) await c.close().catch(() => {});
   await rn?.stop().catch(() => {});
-  rmSync(homes, { recursive: true, force: true });
+  // Keep the homes when a run fails: they hold the buyers' keys and any pending deposit's secrets (`supercuts recover`).
+  if (checks.length > 0 && checks.every((c) => c.pass)) rmSync(homes, { recursive: true, force: true });
+  else console.error(`INFO  run failed; buyer homes kept at ${homes}`);
 }
 
 const pass = checks.length > 0 && checks.every((c) => c.pass);
