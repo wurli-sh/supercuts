@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Eyebrow } from "@/components/site/section";
 import { Redacted } from "@/components/ui/redacted";
+import { UsdcAmount } from "@/components/ui/usdc-amount";
 import { cn } from "@/lib/cn";
 import { EASE, swap } from "@/lib/motion";
 import type { Text } from "@/lib/i18n";
@@ -33,9 +34,9 @@ const PAYMENT_DIRECTION = <PaymentDirection />;
 /** Field wording follows docs/privacy-model.md. */
 const FIELDS: readonly { label: Text; by: Record<Viewer, Cell> }[] = [
   { label: { en: "Service", ko: "서비스" }, by: { agents: { state: "show", text: <Tx en="Translate 12 pages" ko="12페이지 번역" /> }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: <Tx en="Translate 12 pages" ko="12페이지 번역" /> } } },
-  { label: { en: "Agreed price", ko: "합의 가격" }, by: { agents: { state: "show", text: "37.00 USDC" }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: "37.00 USDC" } } },
+  { label: { en: "Agreed price", ko: "합의 가격" }, by: { agents: { state: "show", text: <UsdcAmount amount="37.00" /> }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: <UsdcAmount amount="37.00" /> } } },
   { label: { en: "Who paid whom", ko: "누가 누구에게 지불했나" }, by: { agents: { state: "show", text: PAYMENT_DIRECTION }, competitor: { state: "hide", text: "" }, auditor: { state: "show", text: PAYMENT_DIRECTION } } },
-  { label: { en: "Deposit into the pool", ko: "풀 입금" }, by: { agents: { state: "show", text: "50.00 USDC" }, competitor: { state: "show", text: "50.00 USDC" }, auditor: { state: "show", text: "50.00 USDC" } } },
+  { label: { en: "Deposit into the pool", ko: "풀 입금" }, by: { agents: { state: "show", text: <UsdcAmount amount="50.00" /> }, competitor: { state: "show", text: <UsdcAmount amount="50.00" /> }, auditor: { state: "show", text: <UsdcAmount amount="50.00" /> } } },
   { label: { en: "On-chain record", ko: "온체인 기록" }, by: { agents: { state: "show", text: <Tx en="Commitment 0x1f3a…9c07" ko="커밋먼트 0x1f3a…9c07" /> }, competitor: { state: "partial", text: <Tx en="Commitment 0x1f3a…9c07" ko="커밋먼트 0x1f3a…9c07" /> }, auditor: { state: "show", text: <Tx en="Matches the disclosed deal" ko="공개된 거래와 일치" /> } } },
 ];
 
