@@ -6,5 +6,6 @@ neighbouring lines intersected, and the three tips clipped flat to the reference
 
 The site mark (`web/components/site/mark.tsx`) and share card (`web/app/opengraph-image.tsx`) use the path in
 `web/lib/brand.ts`. The icons in `web/app/` are built from it: `icon.svg` (blue mark, square box), `favicon.ico`
-(16, 32 and 48 px) and `apple-icon.png` (180 px, on white). The manifest links to `icon.svg` and `apple-icon.png`.
+(16, 32 and 48 px) and `apple-icon.png` (180 px, on white). The manifest uses `icon.svg` and blue app icons at
+192 and 512 px. The 512 px icon also supports platform masking.
 The accent is `#175cd4`.

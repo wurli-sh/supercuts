@@ -56,6 +56,12 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+function assertPng(url, width, height) {
+  const png = execFileSync("curl", ["-fsS", "-m", "15", url.href]);
+  assert(png.subarray(0, 8).toString("hex") === "89504e470d0a1a0a", `${url.pathname} is not a PNG`);
+  assert(png.readUInt32BE(16) === width && png.readUInt32BE(20) === height, `${url.pathname} is not ${width}×${height}`);
+}
+
 async function waitFor(url, ms = 60_000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -131,6 +137,30 @@ async function main() {
   try {
     // ---- landing
     pageChecks(base, "/", "landing");
+    check("landing: the install manifest links to the app icons", () => {
+      const url = new URL(evalJs("document.querySelector('link[rel=manifest]').getAttribute('href')"), base);
+      const manifest = JSON.parse(execFileSync("curl", ["-fsS", "-m", "15", url.href], { encoding: "utf8" }));
+      assert(manifest.id === "/" && manifest.start_url === "/" && manifest.scope === "/", "manifest should launch at the site root");
+      assert(manifest.display === "standalone", "manifest should launch as a standalone app");
+      for (const size of [192, 512]) {
+        const icon = manifest.icons.find((icon) => icon.sizes === `${size}x${size}` && icon.type === "image/png" && (icon.purpose ?? "any") === "any");
+        assert(icon, `missing ${size}px app icon`);
+        assertPng(new URL(icon.src, url), size, size);
+      }
+      assert(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable"), "missing 512px maskable app icon");
+    });
+    check("landing: Open Graph and X link to the same share banner", () => {
+      const meta = evalJs(`({
+        og: document.querySelector('meta[property="og:image"]')?.content,
+        alt: document.querySelector('meta[property="og:image:alt"]')?.content,
+        twitter: document.querySelector('meta[name="twitter:image"]')?.content,
+        card: document.querySelector('meta[name="twitter:card"]')?.content,
+      })`);
+      assert(meta.og && meta.og === meta.twitter && meta.card === "summary_large_image", "missing or mismatched share banner metadata");
+      assert(meta.alt?.includes("end-to-end encrypted"), "missing share banner description");
+      const { pathname, search } = new URL(meta.og);
+      assertPng(new URL(pathname + search, base), 1200, 630);
+    });
     check("landing: every section heading is present", () => {
       const hs = evalJs("[...document.querySelectorAll('h1,h2')].map(h => h.textContent.replace(/\\s+/g, ' ').trim())");
       const missing = LANDING_HEADINGS.filter((h) => !hs.includes(h));
