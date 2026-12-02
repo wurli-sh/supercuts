@@ -432,7 +432,8 @@ async function main() {
       const current = evalJs("document.querySelector('[data-testid=rail-nav] [hreflang=ko]').getAttribute('aria-current')");
       assert(current === "page", "Korean link should be current");
       ab("click", '[data-testid="hero-explorer"]');
-      ab("wait", "--fn", "location.pathname === '/ko/explorer' && document.documentElement.lang === 'ko'");
+      // the URL changes before the server-rendered explorer (a fresh chain read) arrives: wait for its network switch
+      ab("wait", "--fn", "location.pathname === '/ko/explorer' && document.documentElement.lang === 'ko' && [...document.querySelectorAll('button')].some((b) => b.textContent.includes('체인 133'))");
       ab("find", "role", "button", "click", "--name", "테스트넷 · 체인 133");
       ab("wait", "--fn", "location.pathname === '/ko/explorer' && location.search.includes('network=testnet')");
       ab("find", "role", "link", "click", "--name", "English");
