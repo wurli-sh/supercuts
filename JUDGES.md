@@ -10,13 +10,13 @@ A payment counts only if HSP's gateway relayer (`0x85Afd346143690AFbEc392524A8ba
 
 The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags these payments "via HSP" and has a **Via HSP** filter. It reads the current testnet pool, so it shows the 7 HSP payments made into that pool (5 vault fundings and 2 public deals). The other 11 are the access check and 10 payments into the pool this one replaced on 2026-11-27 (7 vault fundings and 3 public deals). The JSON file lists every claim transaction and pool.
 
-**One full deal through HSP (2 of the 18 payments above).** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+The auditor verified the HSP-funded shielded and public deals at finalized blocks. [Finalized HSP run report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
 
-**HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). The buyer funded the vault via a direct EIP-3009 authorization, settled a 1 USDC.e shielded deal, and the auditor verified the disclosure at a finalized block. [Mainnet funding receipt](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) · [Mainnet shielded transfer receipt](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) · [Finalized mainnet report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+**HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). On chain, the mainnet pool holds 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal, all in USDC.e over EIP-3009. Three recorded runs each negotiated a deal (offer 0.8, counteroffer 1), settled it in the pool and withdrew 1 USDC.e. A fourth record is a 1 USDC.e public deal. The auditor verified the 2026-11-27 run's disclosure at a finalized block. One 2026-12-02 report is marked failed only on its balance check, because the buyer ended with 1 USDC.e more than it started with. Its settlement checks passed. [2026-11-27 run, finalized](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02-111313821.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02.json) · [Public deal](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) · [Mainnet explorer](https://suupercuts.vercel.app/explorer?network=mainnet)
 
 **한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 Supercuts의 USDC 결제 18건을 보냈습니다. 12건은 차폐 풀 입금 금고를 채웠고(5 USDC 11건, 50 USDC 1건), 5건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했으며, 1건은 접속 확인 결제입니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [18건 전체 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 **HSP 경유** 필터로 확인할 수 있습니다.
 
-**한국어** · HSK 테스트넷(133)에서 HSP가 금고에 5 USDC를 입금했습니다. 에이전트는 3.7 USDC를 차폐 정산했고, 구매자는 1.3 USDC를 비공개 잔돈으로 보유했습니다. 감사인은 최종 확정 블록을 기준으로 거래를 검증했습니다. HSK 메인넷(177)에서는 직접 EIP-3009 승인으로 금고를 충전하고 1 USDC.e를 차폐 정산했으며, 감사인이 최종 확정 블록을 기준으로 공개 자료를 검증했습니다.
+**한국어** · 감사인은 HSP로 결제된 차폐 거래와 공개 거래를 최종 확정 블록에서 검증했습니다. HSK 메인넷(177)은 같은 금고 흐름을 EIP-3009로 실행합니다. 온체인 메인넷 풀에는 USDC.e EIP-3009로 처리된 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건이 있습니다. 기록된 실행 3건은 각각 협상(제안 0.8, 역제안 1), 풀 내 정산, 1 USDC.e 출금을 완료했고, 별도 기록 1건은 1 USDC.e 공개 거래입니다. 감사인은 2026-11-27 실행의 공개 자료를 최종 확정 블록에서 검증했습니다. 2026-12-02 보고서 1건은 잔액 검사에서만 실패로 표시됩니다. 구매자가 시작 때보다 1 USDC.e를 더 보유하고 끝났기 때문이며, 정산 검사는 통과했습니다.
 
 On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. When an audit is needed, either side discloses one deal and the auditor checks the signed terms against the chain. The live evidence covers HSP on HSK testnet and EIP-3009 on HSK mainnet.
 
@@ -28,8 +28,8 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | --- | --- |
 | HSK Chain Horizon Hackathon, Seoul | Track 2 · Agent Payments & A2A Settlement / 트랙 2 · 에이전트 결제 및 A2A 정산 |
 | Every HSP payment (count) / 모든 HSP 결제(건수) | [18 HSP payments: 12 shielded-pool fundings, 5 public deals, 1 access check / HSP 결제 18건: 차폐 풀 입금 12건, 공개 거래 5건, 접속 확인 1건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
-| One full deal through HSP / HSP를 통한 전체 거래 1건 | [2 of the 18: vault funding and public payment / 18건 중 2건: 금고 입금 및 공개 결제](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
-| HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Finalized settlement evidence / 최종 확정 정산 증거](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
+| HSK testnet deployment / HSK 테스트넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsp-testnet.json) · [Pool / 풀](https://testnet-explorer.hskchain.net/address/0x6BB40C8486C03BF62F218235f9DFcE333A28886b) · [Finalized HSP run / 최종 확정 HSP 실행](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
+| HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Pool / 풀](https://hsk.blockscout.com/address/0x177FDb3db55BEeBb82E57D195DedaE8FD876c123) · [Finalized run / 최종 확정 실행](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 runs and public deal / 2026-12-02 실행 및 공개 거래](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
 | npm packages / npm 패키지 | [CLI, MCP server and TypeScript SDK / CLI, MCP 서버 및 TypeScript SDK](README.md#published-packages) |
@@ -55,11 +55,11 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Settlement evidence
 
-A separate 3 USDC testnet deal used HSP to pay the seller directly. The auditor verified both testnet deals at finalized blocks. In the mainnet rehearsal, the buyer offered 0.8 USDC.e, accepted a 1 USDC.e counteroffer, and recovered 1 USDC.e through the seller withdrawal.
+Testnet: 18 HSP payments (12 shielded-pool fundings, 5 public deals, 1 access check), with HSP-funded deals verified at finalized blocks. Mainnet: 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal in USDC.e over EIP-3009. The receipts below are examples. The JSON reports hold every transaction.
 
 **한국어 · 정산 증거**
 
-테스트넷의 별도 공개 거래에서는 HSP로 판매자에게 3 USDC를 직접 지급했습니다. 감사인은 두 테스트넷 거래를 모두 최종 확정 블록을 기준으로 검증했습니다. 메인넷 리허설에서 구매자는 0.8 USDC.e를 제안한 뒤 1 USDC.e 역제안을 수락했으며, 판매자 출금을 통해 1 USDC.e를 돌려받았습니다.
+테스트넷: HSP 결제 18건(차폐 풀 입금 12건, 공개 거래 5건, 접속 확인 1건). HSP로 결제된 거래는 최종 확정 블록에서 검증했습니다. 메인넷: USDC.e EIP-3009로 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건. 아래 영수증은 예시이며 전체 트랜잭션은 JSON 보고서에 있습니다.
 
 | Network / 네트워크 | Step / 단계 | Transaction / 트랜잭션 |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ A separate 3 USDC testnet deal used HSP to pay the seller directly. The auditor 
 | HSK mainnet (177) | Shielded transfer / 차폐 이전 | [View receipt / 영수증 보기](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) |
 | HSK mainnet (177) | Withdrawal / 출금 | [View receipt / 영수증 보기](https://hsk.blockscout.com/tx/0x4781da244c95830cf9bf5658d3b033ff6c7276bc481ffe50cf406a1e01f73cb2) |
 
-[Testnet run / 테스트넷 실행](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) · [Mainnet run / 메인넷 실행](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+[All 18 HSP payments / HSP 결제 18건](docs/evidence/hsp-payments-onchain-2026-12-02.json) · [Testnet runs / 테스트넷 실행](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) · [Mainnet runs / 메인넷 실행](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [Mainnet public deal / 메인넷 공개 거래](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json)
 
 ## Reproduce the walkthrough
 
