@@ -1,6 +1,6 @@
 {
   "name": "@supercuts-seoul/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Supercuts CLI: set up agent homes, register passports, fund the private pool, run deals and verify disclosures.",
   "keywords": [
     "supercuts",
