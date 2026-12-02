@@ -137,7 +137,7 @@ export function ExplorerContent({ explorers }: { explorers: Record<string, strin
           </h1>
         )}
 
-        {!loading && s && s.counts.viaHsp > 0 ? (
+        {network.key !== "testnet" && s && s.counts.viaHsp > 0 ? (
           <p className="text-sm leading-6 text-ink-soft" data-testid="hsp-line">
             {lang === "ko" ? (
               <>
