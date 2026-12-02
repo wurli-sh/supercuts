@@ -82,7 +82,7 @@ describe("decodeActivity", () => {
 describe("summarize", () => {
   const s = summarize(decodeActivity(LOGS), { feedSize: 4 });
   it("counts each kind", () => {
-    expect(s.counts).toEqual({ notes: 3, deals: 1, withdrawals: 1, deposits: 1, agents: 1, publicSettlements: 1 });
+    expect(s.counts).toEqual({ notes: 3, deals: 1, withdrawals: 1, deposits: 1, agents: 1, publicSettlements: 1, viaHsp: 0 });
   });
   it("sums public value only", () => {
     expect(s.publicVolume).toBe(3_000_000n);

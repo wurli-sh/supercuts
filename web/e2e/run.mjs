@@ -281,7 +281,45 @@ async function main() {
     ab("set", "media", "no-preference");
 
     // ---- explorer
+    if (fixture) {
+      check("explorer: first navigation and network switches work while activity requests are pending", () => {
+        open(new URL("/", base).href);
+        evalJs(`(async () => {
+          const fetchActual = window.fetch;
+          const data = await (await fetchActual("/api/pool-activity")).json();
+          const requests = window.activityRequests = {};
+          window.fetch = (url, ...args) => {
+            if (!String(url).startsWith("/api/pool-activity?")) return fetchActual(url, ...args);
+            return new Promise(resolve => {
+              requests[url] = (head, age = 0) => {
+                const network = new URL(url, location.origin).searchParams.get("net");
+                resolve(Response.json({ ...data, network, head, fetchedAt: new Date(Date.now() - age).toISOString() }));
+              };
+            });
+          };
+        })()`);
+        const mainnet = "/api/pool-activity?net=hsk-mainnet";
+        const testnet = "/api/pool-activity?net=hsp-testnet";
+        const headIs = (head) => `document.querySelector('[data-testid=ledger-head]')?.textContent.startsWith('Head ${head} ·')`;
+        ab("find", "testid", "hero-explorer", "click");
+        ab("wait", "--fn", `!!window.activityRequests["${mainnet}"] && !!window.activityRequests["${testnet}"]`);
+        assert(evalJs("document.getElementById('explorer-network-mainnet').getAttribute('aria-pressed') === 'true'"), "network tabs missing during first load");
+        assert(!evalJs("!!document.querySelector('[data-testid=ledger]')"), "mainnet activity resolved before release");
+        evalJs(`window.activityRequests["${testnet}"]("212", 60_000)`);
+        ab("wait", "--fn", `!!window.activityRequests["${testnet}&fresh=1"]`);
+        ab("find", "role", "button", "click", "--name", "Testnet · chain 133");
+        ab("wait", "--fn", `location.search.includes('network=testnet') && ${headIs(212)}`);
+        evalJs(`window.activityRequests["${mainnet}"]("140")`);
+        ab("back");
+        ab("wait", "--fn", `!location.search && ${headIs(140)}`);
+        ab("forward");
+        ab("wait", "--fn", `location.search.includes('network=testnet') && ${headIs(212)}`);
+        evalJs(`window.activityRequests["${testnet}&fresh=1"]("213")`);
+        ab("wait", "--fn", headIs(213));
+      });
+    }
     pageChecks(base, "/explorer", "explorer");
+    ab("wait", "[data-testid=ledger]");
     check("explorer: the totals read as one sentence", () => {
       const t = evalJs("document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? ''");
       assert(/^[A-Z][a-z-]*( [a-z-]+)* notes? hides? [a-z][a-z-]*( [a-z-]+)* shielded deals?\./.test(t.replace(/\s+/g, " ").trim()), `sentence: ${t}`);
@@ -371,19 +409,38 @@ async function main() {
     check("explorer: the network switcher moves between mainnet and testnet", () => {
       // mainnet is the default view once deployed, so go to testnet first and back
       ab("find", "role", "button", "click", "--name", "Testnet · chain 133");
-      ab("wait", "--fn", "location.search.includes('network=testnet') && /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
+      ab("wait", "--fn", "location.search.includes('network=testnet') && document.getElementById('explorer-network-testnet')?.getAttribute('aria-pressed') === 'true' && !!document.querySelector('[data-testid=ledger]')");
       ab("find", "role", "button", "click", "--name", "Mainnet · chain 177");
-      ab("wait", "--fn", "location.search.includes('network=mainnet')");
-      ab("wait", "--fn", "!!document.querySelector('[data-testid=network-not-deployed]') || /notes? hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
-      const mainnet = evalJs("document.querySelector('[data-testid=network-not-deployed]') ? 'not deployed' : 'live'");
-      assert(mainnet === "live", "mainnet view says not deployed");
+      ab("wait", "--fn", "location.search.includes('network=mainnet') && document.getElementById('explorer-network-mainnet')?.getAttribute('aria-pressed') === 'true' && !!document.querySelector('[data-testid=ledger]')");
       return "testnet live, mainnet live";
     });
+
+    if (!fixture) {
+      check("explorer: testnet tags HSP-funded payments and the HSP filter shows only them", () => {
+        open(new URL("/explorer?network=testnet", base).href);
+        ab("wait", "--fn", "!!document.querySelector('[data-testid=ledger] [data-kind]')");
+        const line = evalJs("document.querySelector('[data-testid=hsp-line]')?.textContent ?? ''");
+        assert(/paid through HSP/.test(line), `no HSP line: ${line}`);
+        const tagged = evalJs("document.querySelectorAll('[data-testid=ledger] [data-testid=via-hsp]').length");
+        assert(tagged > 0, "no row tagged via HSP");
+        ab("find", "role", "button", "click", "--name", "Via HSP");
+        const rows = evalJs("[...document.querySelectorAll('[data-testid=ledger] [data-kind]')].map(r => ({ kind: r.dataset.kind, hsp: !!r.querySelector('[data-testid=via-hsp]') }))");
+        assert(rows.length === tagged && rows.every((r) => r.hsp && (r.kind === "depositClaimed" || r.kind === "publicSettlement")), JSON.stringify(rows.slice(0, 3)));
+        evalJs("document.querySelector('[data-testid=ledger] [data-kind] button')?.click()");
+        ab("wait", "500");
+        const href = evalJs("document.querySelector('[data-testid=hsp-funding] a')?.href ?? ''");
+        assert(/\/tx\/0x[0-9a-f]{64}$/.test(href), `funding link: ${href}`);
+        ab("find", "role", "button", "click", "--name", "All");
+        return `${tagged} rows via HSP`;
+      });
+    }
 
     if (fixture) {
       check("explorer: long activity counts wrap on a phone", () => {
         ab("set", "viewport", "390", "900");
         try {
+          open(new URL("/explorer?network=mainnet", base).href);
+          ab("wait", "[data-testid=ledger]");
           evalJs(`(async () => {
             const fetchActual = window.fetch;
             const data = await (await fetchActual("/api/pool-activity")).json();

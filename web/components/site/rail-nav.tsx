@@ -43,6 +43,7 @@ function Links({ active, connectLinks, onNavigate }: { active: LinkId | null; co
           <li key={l.id}>
             <Link
               href={localizedPath(l.href, locale) as Route}
+              prefetch={l.id === "explorer" ? active !== "explorer" : undefined}
               onClick={onNavigate}
               aria-current={active === l.id ? (l.id === "explorer" || l.id === "docs" ? "page" : "location") : undefined}
               className={cn("group flex items-center gap-2 py-1 text-sm transition-colors duration-200 ease-out", active === l.id ? "text-ink" : "text-ink-faint hover:text-ink")}

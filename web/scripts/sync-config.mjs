@@ -58,6 +58,7 @@ for (const name of SHOWN) {
     pool: d.pool,
     passport: d.passport,
     asset: d.asset ?? null,
+    hspGateway: n.hspGateway ?? null,
     decimals: Number(n.decimals ?? 6),
     fromBlock: Number(d.deployedAtOrBeforeBlock ?? 0),
     deployedAt: d.date ?? null,
@@ -75,6 +76,8 @@ export type Deployment = {
   pool: \`0x\${string}\`;
   passport: \`0x\${string}\`;
   asset: string | null;
+  /** Sender of HSP's gateway transactions on this chain; payments it sent are tagged "via HSP" in the explorer. */
+  hspGateway: string | null;
   decimals: number;
   fromBlock: number;
   deployedAt: string | null;

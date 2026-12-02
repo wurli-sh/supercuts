@@ -6,18 +6,24 @@ import { ACTIVITY_ABI } from "./abi";
 /** `time`: block time in unix seconds, from the log's `blockTimestamp` (HSK RPCs send it; viem passes it through raw). Null when the RPC omits it. */
 type Base = { block: bigint; logIndex: number; tx: Hex; time: number | null };
 
+/**
+ * How the money for a deposit or public settlement reached the chain. `hsp`: HSP's gateway sent the funding transfer;
+ * `direct`: anyone else did (a direct EIP-3009 run). `fundingTx` is that transfer. Absent until resolved (lib/rails.ts).
+ */
+export type Funding = { via?: "hsp" | "direct"; fundingTx?: Hex };
+
 export type ActivityEvent =
   | (Base & { kind: "noteInserted"; index: bigint; commitment: bigint })
   | (Base & { kind: "dealTransferred"; dealCommitment: bigint; dealNullifier: bigint; inputNullifier: bigint })
   | (Base & { kind: "noteWithdrawn"; nullifier: bigint; recipient: Hex; amount: bigint })
-  | (Base & { kind: "depositClaimed"; commitment: bigint; amount: bigint; vault: Hex })
+  | (Base & Funding & { kind: "depositClaimed"; commitment: bigint; amount: bigint; vault: Hex })
   | (Base & { kind: "registered"; wallet: Hex; handle: string })
-  | (Base & { kind: "publicSettlement"; from: Hex; to: Hex; amount: bigint; dealCommitment: bigint });
+  | (Base & Funding & { kind: "publicSettlement"; from: Hex; to: Hex; amount: bigint; dealCommitment: bigint });
 
 export type ActivityKind = ActivityEvent["kind"];
 
 export type Summary = {
-  counts: { notes: number; deals: number; withdrawals: number; deposits: number; agents: number; publicSettlements: number };
+  counts: { notes: number; deals: number; withdrawals: number; deposits: number; agents: number; publicSettlements: number; viaHsp: number };
   depositVolume: bigint;
   publicVolume: bigint;
   shielded: Extract<ActivityEvent, { kind: "dealTransferred" }>[];
@@ -88,6 +94,7 @@ export function summarize(events: readonly ActivityEvent[], { feedSize = 25, tab
       deposits: deposits.length,
       agents: of("registered").length,
       publicSettlements: pub.length,
+      viaHsp: sorted.filter((e) => "via" in e && e.via === "hsp").length,
     },
     depositVolume: deposits.reduce((s, e) => s + e.amount, 0n),
     publicVolume: pub.reduce((s, e) => s + e.amount, 0n),

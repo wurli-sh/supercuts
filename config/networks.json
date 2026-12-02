@@ -20,20 +20,21 @@
     "hsk-testnet": {
       "chainId": 133,
       "rpc": "https://testnet.hsk.xyz",
-      "explorer": null,
+      "explorer": "https://testnet-explorer.hskchain.net",
       "asset": "mock",
       "decimals": 6,
       "fundingRail": "eip3009",
       "SELLER_CONFIRMATIONS": 3,
-      "note": "explorer URL unverified (testnet-explorer.hsk.xyz did not resolve on 2026-11-23); mock EIP-3009 token"
+      "note": "Mock EIP-3009 token"
     },
     "hsp-testnet": {
       "chainId": 133,
       "rpc": "https://testnet.hsk.xyz",
-      "explorer": null,
+      "explorer": "https://testnet-explorer.hskchain.net",
       "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
       "decimals": 6,
       "fundingRail": "hsp",
+      "hspGateway": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500",
       "SELLER_CONFIRMATIONS": 3,
       "note": "HSK testnet 133 with organizer-provided USDC, confirmed by live HSP QA get_chain_config on 2026-11-27. Shares chain 133 with hsk-testnet and uses a separate pool bound to this asset. The HSP client checks the configured token against the deployed pool before funding."
     },
