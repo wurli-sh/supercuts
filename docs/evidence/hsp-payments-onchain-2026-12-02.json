@@ -1,7 +1,7 @@
 {
   "network": "hsp-testnet",
   "chainId": 133,
-  "generatedAt": "2026-12-02T14:54:15.075Z",
+  "generatedAt": "2026-12-02T16:04:16.084Z",
   "method": "Read from the chain via the HSK testnet Blockscout API. A payment is an HSP payment when its transaction sender is HSP's gateway relayer. Recipients are classified as a shielded-pool deposit vault (it released its balance to the current or an earlier hsp-testnet pool; poolClaimTx), the demo seller (public deal) or the deployer (access probe).",
   "hspGateway": "0x85afd346143690afbec392524a8bae1e9ea8f500",
   "payerWallet": "0xb3ae212fc18a0551e64981a873a6af3ee996e979",
@@ -11,11 +11,11 @@
   ],
   "asset": "0x8fe3cb719ee4410e236cd6b72ab1fcdc06ef53c6",
   "totals": {
-    "hspPayments": 18,
-    "shieldedPoolFundings": 12,
-    "publicPayments": 5,
+    "hspPayments": 24,
+    "shieldedPoolFundings": 16,
+    "publicPayments": 7,
     "accessProbes": 1,
-    "directEip3009Payments": 31
+    "directEip3009Payments": 34
   },
   "payments": [
     {
@@ -261,6 +261,94 @@
       "poolClaimTx": "0xc899cdc73ca817a5b9078cfd1b50d7143e851e3458fc089a482113b5f6b6fe05",
       "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
       "link": "https://testnet-explorer.hskchain.net/tx/0xe288532daebbf0c6b41a1c5814bf99e7949ba57deeae93dd8925a54f62186e54"
+    },
+    {
+      "type": "shielded-pool-funding",
+      "tx": "0xdcc4d50bd7ec752aab8895bab81c6920355d09c224431aa8bc9481eaae00f34a",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0x6f35c0d486b16c25289d4941a6f7322c8a43f10c",
+      "payee": "0x7d3672302bcccbf26165ef2ae159f2c3c433c731",
+      "amountRaw": "10003011",
+      "amountUsdc": "10.003011",
+      "block": 36520065,
+      "time": "2026-12-02T15:53:06.000000Z",
+      "poolClaimTx": "0x9a82a1d5b34aef679e402e1501b5b4d007241db1f965e8713c57df99e2346322",
+      "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "flowId": "fa11401a-fd6b-4534-a3fa-e6373aa76215",
+      "runReport": "docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-155737521.json",
+      "link": "https://testnet-explorer.hskchain.net/tx/0xdcc4d50bd7ec752aab8895bab81c6920355d09c224431aa8bc9481eaae00f34a"
+    },
+    {
+      "type": "shielded-pool-funding",
+      "tx": "0xe2048923de689bb99a442f2fa0a0208e60c47d49db50a98cf6ca6e52046e9b6e",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0x57a698749a333bbfe7822fbf3ba7422e2df181da",
+      "payee": "0xf162e116fc766bf4620a4258920c7d1e800a9fb4",
+      "amountRaw": "5001511",
+      "amountUsdc": "5.001511",
+      "block": 36520136,
+      "time": "2026-12-02T15:55:28.000000Z",
+      "poolClaimTx": "0x8e0184ba22345a1f7ca08c2bea740f546f109e411160677dbfaff6228fb848d8",
+      "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "link": "https://testnet-explorer.hskchain.net/tx/0xe2048923de689bb99a442f2fa0a0208e60c47d49db50a98cf6ca6e52046e9b6e"
+    },
+    {
+      "type": "public-payment",
+      "tx": "0x313262b521e34e4c9800328c7fbf30508b41410d192f3610d66cbbe8d734850d",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0x6f35c0d486b16c25289d4941a6f7322c8a43f10c",
+      "payee": "0x5f7a6fa1eab2426eacabad3e8c260a31a88753cd",
+      "amountRaw": "3000911",
+      "amountUsdc": "3.000911",
+      "block": 36520153,
+      "time": "2026-12-02T15:56:02.000000Z",
+      "flowId": "ec9bf629-8f15-4212-8f83-50feea0255e8",
+      "runReport": "docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-155737521.json",
+      "link": "https://testnet-explorer.hskchain.net/tx/0x313262b521e34e4c9800328c7fbf30508b41410d192f3610d66cbbe8d734850d"
+    },
+    {
+      "type": "shielded-pool-funding",
+      "tx": "0x1b11280f5c3dc1675405c87573c06780bd1da43588b21b4852825dbdec314000",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0xb223b3b84e1830c0d19e5297aa4f2bf4455946fe",
+      "payee": "0x8e1908c74f38f0ce68ba89a495dbc6b6a04f24ed",
+      "amountRaw": "10003011",
+      "amountUsdc": "10.003011",
+      "block": 36520260,
+      "time": "2026-12-02T15:59:36.000000Z",
+      "poolClaimTx": "0x6b1c117cbd4567cf3dd7993fa91ff2eb85ee0efd73abef825444ff013d34fbdf",
+      "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "flowId": "aee659c7-1e1e-4206-a70a-07d441b8bd73",
+      "runReport": "docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-160339982.json",
+      "link": "https://testnet-explorer.hskchain.net/tx/0x1b11280f5c3dc1675405c87573c06780bd1da43588b21b4852825dbdec314000"
+    },
+    {
+      "type": "shielded-pool-funding",
+      "tx": "0xa9fe2a64a2b21951cf0478192073c19fa6c659f623f014a1d13eb135748c9641",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0xe0bf9eac341ff2c11f6556cf5becf713b0823811",
+      "payee": "0x847a0cf79ceb852c7e75ba4b40bcf2ff60df0bb1",
+      "amountRaw": "5001511",
+      "amountUsdc": "5.001511",
+      "block": 36520324,
+      "time": "2026-12-02T16:01:44.000000Z",
+      "poolClaimTx": "0xc0070cfc5d0ca4f547d68a4d912ae4352bac3c28e5c52857b6eca9766562c57e",
+      "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "link": "https://testnet-explorer.hskchain.net/tx/0xa9fe2a64a2b21951cf0478192073c19fa6c659f623f014a1d13eb135748c9641"
+    },
+    {
+      "type": "public-payment",
+      "tx": "0x323e5a9dac6865f0e85843db5c6af5e21c98e528d55407fd3f3d36d7b2906425",
+      "from": "0x85afd346143690afbec392524a8bae1e9ea8f500",
+      "payer": "0xb223b3b84e1830c0d19e5297aa4f2bf4455946fe",
+      "payee": "0x5f7a6fa1eab2426eacabad3e8c260a31a88753cd",
+      "amountRaw": "3000911",
+      "amountUsdc": "3.000911",
+      "block": 36520339,
+      "time": "2026-12-02T16:02:14.000000Z",
+      "flowId": "8a1edbd2-9ff4-47e6-8dcd-44641d978c6c",
+      "runReport": "docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-160339982.json",
+      "link": "https://testnet-explorer.hskchain.net/tx/0x323e5a9dac6865f0e85843db5c6af5e21c98e528d55407fd3f3d36d7b2906425"
     }
   ]
 }

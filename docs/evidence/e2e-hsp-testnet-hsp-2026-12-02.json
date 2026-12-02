@@ -1,0 +1,81 @@
+{
+  "network": "hsp-testnet",
+  "date": "2026-12-02T15:21:45.305Z",
+  "withCrash": false,
+  "scenario": {
+    "aliceFund": "53.2",
+    "bobFund": "5.1",
+    "prefund": "50",
+    "deal1": {
+      "seller": "nova",
+      "serviceId": "market-brief",
+      "offer": "37",
+      "maxPrice": "37"
+    },
+    "dealAmount": "37",
+    "change": "13",
+    "minPiece": "5",
+    "pieces": "10,10,10,5",
+    "remainder": "2",
+    "payout": "35",
+    "crashFund": "5.1",
+    "crashPrefund": "5",
+    "crashDeal": {
+      "seller": "pixel",
+      "serviceId": "logo-pack",
+      "amount": "3.7"
+    }
+  },
+  "confirmationsLogged": [],
+  "txs": {
+    "fund-alice": {
+      "tx": "0x09eefdaff4bd1ef2ed8cf981f850f88b8a50c04758a6d38173833c84bb7feff5",
+      "amount": "53.2"
+    },
+    "fund-bob": {
+      "tx": "0x85e89868524de7dc6d784f40dad068aaaa457060372278bb9f3b754b856e22ed",
+      "amount": "5.1"
+    }
+  },
+  "rail": "hsp",
+  "deployment": {
+    "pool": "0x6BB40C8486C03BF62F218235f9DFcE333A28886b",
+    "passport": "0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A",
+    "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+    "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+    "chainId": 133
+  },
+  "endpoints": {
+    "relayer": "https://supercuts-seoul-relayer.onrender.com",
+    "sellers": "https://supercuts-seoul-sellers.onrender.com",
+    "hsp": "https://mcp-qa.hashkeymerchant.com/"
+  },
+  "preRunSweep": {
+    "rounds": [],
+    "remainderPrivate": "2"
+  },
+  "pass": false,
+  "checks": [
+    {
+      "check": "relayer health (serves hsp-testnet)",
+      "pass": true
+    },
+    {
+      "check": "owner generated spend secrets locally and uploaded only tags",
+      "pass": true
+    },
+    {
+      "check": "find_agents lists the hosted sellers",
+      "pass": true
+    },
+    {
+      "check": "scenario ran to completion",
+      "pass": false,
+      "detail": "Error: prefund: vault not funded in time; op stays pending (run recover) |     at Object.call (file:///home/probin-sir/Documents/hackathons/supercuts-seoul/agents/src/mcp.ts:21:28) |     at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |     at async time (file:///home/probin-sir/Documents/hackathons/supercuts-seoul/scripts/e2e-remote.ts:80:98) |     at async file:///home/probin-sir/Documents/hackathons/supercuts-seoul/scripts/e2e-remote.ts:163:15"
+    }
+  ],
+  "timings": {
+    "boot": 1388,
+    "deposit": 366885
+  }
+}
