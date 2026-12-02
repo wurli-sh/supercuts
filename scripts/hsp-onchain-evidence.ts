@@ -112,7 +112,12 @@ if (import.meta.main) {
     }
   }
   hsp.sort((a, b) => Number(a.block) - Number(b.block));
-  const count = (k: string) => hsp.filter((p) => p.type === k).length;
+  // The explorer reads only the current pool: its deposits are vaults released into it, and its public deals are the ones
+  // paid after it was deployed (recordPublicSettlement went to it).
+  const deployedAt = Number(deployment.deployedAtOrBeforeBlock ?? 0);
+  for (const p of hsp) p.inCurrentPool = p.pool === pool || (p.type === "public-payment" && Number(p.block) >= deployedAt);
+  const count = (k: string, list = hsp) => list.filter((p) => p.type === k).length;
+  const current = hsp.filter((p) => p.inCurrentPool);
   const report = {
     network: "hsp-testnet",
     chainId: 133,
@@ -123,10 +128,11 @@ if (import.meta.main) {
     pool,
     previousPools: PREVIOUS_POOLS,
     asset,
+    currentPool: { hspPayments: current.length, shieldedPoolFundings: count("shielded-pool-funding", current), publicPayments: count("public-payment", current) },
     totals: { hspPayments: hsp.length, shieldedPoolFundings: count("shielded-pool-funding"), publicPayments: count("public-payment"), accessProbes: count("access-probe"), directEip3009Payments: direct },
     payments: hsp,
   };
   const outArg = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1]! : `docs/evidence/hsp-payments-onchain-${report.generatedAt.slice(0, 10)}.json`;
   writeFileSync(resolve(root, outArg), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(JSON.stringify(report.totals));
+  console.log(JSON.stringify({ currentPool: report.currentPool, totals: report.totals }));
 }
