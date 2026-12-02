@@ -1,9 +1,9 @@
 import "server-only";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createPublicClient, http, type Log } from "viem";
-import { unstable_cache } from "next/cache";
 import { chunkRanges, decodeActivity, summarize, type Summary } from "./activity";
 import { fixtureLogs } from "./fixture";
+import { freshCache } from "./fresh-cache";
 import { SERVICES, type Deployment } from "./generated/config";
 
 /** HSK testnet answers "block range too large" above ~5k blocks per getLogs (5,001 ok, 10,000 refused on 2026-11-24). */
@@ -49,8 +49,13 @@ export function toJson<T>(v: T): unknown {
   return JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
 }
 
-/** The key carries the network and the mode, so fixture data and chain data never share a cache entry. */
-const cached = unstable_cache(async (_key: string, d: Deployment) => toJson(await load(d)), ["pool-activity-v2"], { revalidate: 30 });
+/**
+ * At most 15 s old. Not `unstable_cache`: its stale-while-revalidate answered the first visitor after a quiet period
+ * with the previous visit's data (48 minutes old on 2026-12-02). The log memo above keeps each reload incremental.
+ * The key carries the network and the mode, so fixture data and chain data never share a cache entry.
+ */
+const fresh = freshCache<unknown>(15_000);
+const cached = (key: string, d: Deployment) => fresh(key, async () => toJson(await load(d)));
 
 /** Never fakes data: an RPC failure is returned as an error for the page to show. */
 export async function getPoolActivity(d: Deployment): Promise<{ ok: true; data: SerializedActivity } | { ok: false; error: string }> {

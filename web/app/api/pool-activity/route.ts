@@ -13,5 +13,5 @@ export async function GET(req: NextRequest) {
   if (!d) return NextResponse.json({ error: `unknown or undeployed network; served: ${served.join(", ") || "none"}` }, { status: 404 });
   const r = await getPoolActivity(d);
   if (!r.ok) return NextResponse.json({ network: d.name, error: "chain unreachable", detail: r.error }, { status: 502 });
-  return NextResponse.json(r.data, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+  return NextResponse.json(r.data, { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=20" } });
 }
