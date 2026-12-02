@@ -10,7 +10,7 @@ A payment counts only if HSP's gateway relayer (`0x85Afd346143690AFbEc392524A8ba
 
 The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags these payments "via HSP" and has a **Via HSP** filter. It reads the current testnet pool, so it shows the 7 HSP payments made into that pool (5 vault fundings and 2 public deals). The other 11 are the access check and 10 payments into the pool this one replaced on 2026-11-27 (7 vault fundings and 3 public deals). The JSON file lists every claim transaction and pool.
 
-**One full HSP run, end to end.** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+**One full deal through HSP (2 of the 18 payments above).** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
 
 **HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). The buyer funded the vault via a direct EIP-3009 authorization, settled a 1 USDC.e shielded deal, and the auditor verified the disclosure at a finalized block. [Mainnet funding receipt](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) · [Mainnet shielded transfer receipt](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) · [Finalized mainnet report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
 
@@ -27,8 +27,8 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | Entry / 항목 | Evidence / 확인 자료 |
 | --- | --- |
 | HSK Chain Horizon Hackathon, Seoul | Track 2 · Agent Payments & A2A Settlement / 트랙 2 · 에이전트 결제 및 A2A 정산 |
-| HSP payments on chain / 온체인 HSP 결제 | [18 HSP payments: 12 shielded-pool fundings, 5 public deals, 1 access check / HSP 결제 18건: 차폐 풀 입금 12건, 공개 거래 5건, 접속 확인 1건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
-| HSP integration / HSP 연동 | [HSP QA funding and public payment / HSP QA 자금 조달 및 공개 결제](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
+| Every HSP payment (count) / 모든 HSP 결제(건수) | [18 HSP payments: 12 shielded-pool fundings, 5 public deals, 1 access check / HSP 결제 18건: 차폐 풀 입금 12건, 공개 거래 5건, 접속 확인 1건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
+| One full deal through HSP / HSP를 통한 전체 거래 1건 | [2 of the 18: vault funding and public payment / 18건 중 2건: 금고 입금 및 공개 결제](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Finalized settlement evidence / 최종 확정 정산 증거](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |

@@ -37,8 +37,8 @@ Supercuts는 첫 제안부터 최종 정산까지 거래를 비공개로 유지�
 
 | Run / 실행 | Verified outcome / 검증 결과 | Record / 기록 |
 | --- | --- | --- |
-| HSK testnet (133), all HSP payments | HSP's gateway sent 18 payments: 12 funded shielded-pool deposit vaults, 5 paid sellers in public deals, and 1 was the access check. Each was checked on chain. / HSP 게이트웨이가 결제 18건을 보냄: 차폐 풀 입금 금고 12건, 공개 거래 판매자 지급 5건, 접속 확인 1건. 모두 온체인에서 확인 | [On-chain HSP payment list / 온체인 HSP 결제 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
-| HSK testnet (133), HSP QA | Funded a 5 USDC vault, settled a 3.7 USDC shielded deal and a separate 3 USDC public deal / 5 USDC 금고 입금, 3.7 USDC 차폐 거래 및 별도 3 USDC 공개 거래 정산 | [Testnet report / 테스트넷 보고서](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
+| HSK testnet (133), every HSP payment (count) / 모든 HSP 결제(건수) | HSP's gateway sent 18 payments: 12 funded shielded-pool deposit vaults, 5 paid sellers in public deals, and 1 was the access check. Each was checked on chain. / HSP 게이트웨이가 결제 18건을 보냄: 차폐 풀 입금 금고 12건, 공개 거래 판매자 지급 5건, 접속 확인 1건. 모두 온체인에서 확인 | [On-chain HSP payment list / 온체인 HSP 결제 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
+| HSK testnet (133), one full deal through HSP (2 of the 18 payments above) / HSP를 통한 전체 거래 1건(위 18건 중 2건) | Funded a 5 USDC vault, settled a 3.7 USDC shielded deal and a separate 3 USDC public deal / 5 USDC 금고 입금, 3.7 USDC 차폐 거래 및 별도 3 USDC 공개 거래 정산 | [Testnet report / 테스트넷 보고서](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet (177), EIP-3009 | Settled a 1 USDC.e shielded deal, returned 1 USDC.e to the buyer through withdrawal, and verified the disclosure at a finalized block / 1 USDC.e 차폐 거래 정산, 구매자에게 1 USDC.e 출금, 최종 확정 블록에서 공개 자료 검증 | [Mainnet report / 메인넷 보고서](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
 
 The runs were recorded on 2026-11-27. The testnet report also records the HSP order ID and the automated plaintext leak check. The HSP payment list was read from the chain on 2026-12-02. On testnet, the explorer's **Via HSP** filter shows the HSP payments made into the current pool. See the [judge guide](JUDGES.md#settlement-evidence) for transaction references.
