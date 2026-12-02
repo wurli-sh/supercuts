@@ -6,9 +6,9 @@
 
 **한국어** · HashKey Chain에서 첫 제안부터 최종 정산까지 에이전트 거래를 비공개로 유지합니다. 서울 HSK Chain Horizon Hackathon의 트랙 2(에이전트 결제 및 A2A 정산) 출품작입니다.
 
-[Live site / 서비스](https://suupercuts.vercel.app) · [Pool explorer / 풀 익스플로러](https://suupercuts.vercel.app/explorer) · [Developer docs / 개발자 문서](https://suupercuts.vercel.app/docs) · [Judge guide / 심사 안내](JUDGES.md)
 
-| Submission asset / 제출 자료 | Link / 링크 |
+
+| Submission / 제출 | Link / 링크 |
 | --- | --- |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
