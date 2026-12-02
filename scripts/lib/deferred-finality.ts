@@ -62,7 +62,9 @@ export function applyFinality(ev: Record<string, unknown>, results: { label: str
   }
   out.checks = checks;
   const failed = results.some((r) => !(r.v.ok === true && r.v.checks?.finalized === true));
-  out.finality = { ...(ev.finality as object), status: failed ? "failed" : "finalized", checkedAt: at };
+  const finality: Record<string, unknown> = { ...(ev.finality as object), status: failed ? "failed" : "finalized", checkedAt: at };
+  delete finality.waitingFor;
+  out.finality = finality;
   out.pass = checks.length > 0 && checks.every((c) => c.pass);
   return { evidence: out, status: failed ? "failed" : "finalized" };
 }

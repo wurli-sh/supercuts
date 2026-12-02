@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyFinality } from "./lib/deferred-finality.ts";
 
-const base = { pass: true, checks: [{ check: "relayer health", pass: true }], finality: { status: "pending", deferred: "x" } };
+const base = { pass: true, checks: [{ check: "relayer health", pass: true }], finality: { status: "pending", deferred: "x", waitingFor: ["shielded"] } };
 const ok = (finalized) => ({ ok: finalized, checks: { buyerSignature: true, transcriptRoot: true, finalized } });
 
 test("not yet finalized: stays pending, evidence checks untouched", () => {
@@ -17,6 +17,7 @@ test("not yet finalized: stays pending, evidence checks untouched", () => {
 test("finalized: adds the check and the disclosure the deploy guard reads", () => {
   const { evidence, status } = applyFinality(base, [{ label: "shielded", v: ok(true) }, { label: "public", v: ok(true) }], "t2");
   assert.equal(status, "finalized");
+  assert.equal("waitingFor" in evidence.finality, false);
   assert.equal(evidence.pass, true);
   assert.equal(evidence["disclosure-public"].checks.finalized, true);
   assert.equal(evidence.checks.filter((c) => /finalized block/.test(c.check)).length, 2);

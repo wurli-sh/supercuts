@@ -208,14 +208,10 @@
     }
   },
   "finality": {
-    "status": "pending",
+    "status": "finalized",
     "deferred": "hsp-testnet-2026-11-27-7343ec",
     "recheck": "pnpm e2e:finality",
-    "checkedAt": "2026-11-27T14:11:40.341Z",
-    "waitingFor": [
-      "shielded",
-      "public"
-    ]
+    "checkedAt": "2026-12-02T13:53:00.378Z"
   },
   "leakCheck": {
     "scope": [
@@ -365,6 +361,14 @@
     {
       "check": "sellers module graph has no snarkjs or @supercuts/prover",
       "pass": true
+    },
+    {
+      "check": "auditor verified the shielded disclosure at a finalized block",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the public disclosure at a finalized block",
+      "pass": true
     }
   ],
   "timings": {
@@ -374,5 +378,40 @@
     "seller-withdraw": 21442,
     "fallback-deal": 35960,
     "public-deal": 46869
+  },
+  "disclosure-shielded": {
+    "ok": true,
+    "dealId": "315327082956153567613187997870629975779",
+    "amount": "3700000",
+    "mode": "shielded",
+    "checks": {
+      "buyerSignature": true,
+      "sellerSignature": true,
+      "passportKeys": true,
+      "transcriptChain": true,
+      "walletSignatures": true,
+      "bothWalletsSignedAgreement": true,
+      "transcriptRoot": true,
+      "finalized": true,
+      "dealTransferred": true
+    }
+  },
+  "disclosure-public": {
+    "ok": true,
+    "dealId": "72384840623686954730396915547581184911",
+    "amount": "3000000",
+    "mode": "public",
+    "checks": {
+      "buyerSignature": true,
+      "sellerSignature": true,
+      "passportKeys": true,
+      "transcriptChain": true,
+      "walletSignatures": true,
+      "bothWalletsSignedAgreement": true,
+      "transcriptRoot": true,
+      "finalized": true,
+      "paymentTransfer": true,
+      "publicSettlementRecorded": true
+    }
   }
 }

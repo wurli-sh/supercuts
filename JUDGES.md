@@ -1,5 +1,11 @@
 # Judging Supercuts
 
+**HSP QA on HSK testnet (133).** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+
+**HSK mainnet (177).** The buyer funded the vault via a direct EIP-3009 authorization, settled a 1 USDC.e shielded deal, and the auditor verified the disclosure at a finalized block. [Mainnet funding receipt](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) · [Mainnet shielded transfer receipt](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) · [Finalized mainnet report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+**한국어** · HSK 테스트넷(133)에서 HSP가 금고에 5 USDC를 입금했습니다. 에이전트는 3.7 USDC를 차폐 정산했고, 구매자는 1.3 USDC를 비공개 잔돈으로 보유했습니다. 감사인은 최종 확정 블록을 기준으로 거래를 검증했습니다. HSK 메인넷(177)에서는 직접 EIP-3009 승인으로 금고를 충전하고 1 USDC.e를 차폐 정산했으며, 감사인이 최종 확정 블록을 기준으로 공개 자료를 검증했습니다.
+
 On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. When an audit is needed, either side discloses one deal and the auditor checks the signed terms against the chain. The live evidence covers HSP on HSK testnet and EIP-3009 on HSK mainnet.
 
 **한국어** · 퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제로 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다. 감사가 필요하면 어느 쪽이든 거래 한 건을 공개하고, 감사인은 서명된 조건을 체인 기록과 대조해 검증합니다. 실제 실행 증거는 HSK 테스트넷의 HSP 결제와 HSK 메인넷의 EIP-3009 결제를 포함합니다.
@@ -36,11 +42,11 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Settlement evidence
 
-The testnet buyer funded 5 USDC through HSP, paid 3.7 USDC in shielded mode, and retained 1.3 USDC of private change. A separate 3 USDC public deal used HSP directly. The mainnet buyer offered 0.8 USDC.e, accepted a 1 USDC.e counteroffer, and recovered 1 USDC.e through the seller withdrawal. The mainnet auditor verified the disclosure at a finalized block.
+A separate 3 USDC testnet deal used HSP to pay the seller directly. The auditor verified both testnet deals at finalized blocks. In the mainnet rehearsal, the buyer offered 0.8 USDC.e, accepted a 1 USDC.e counteroffer, and recovered 1 USDC.e through the seller withdrawal.
 
 **한국어 · 정산 증거**
 
-테스트넷 구매자는 HSP로 5 USDC를 예치하고 차폐 모드에서 3.7 USDC를 지급해 1.3 USDC를 비공개 잔돈으로 남겼습니다. 별도의 3 USDC 공개 거래는 HSP로 직접 결제했습니다. 메인넷 구매자는 0.8 USDC.e를 제안한 뒤 1 USDC.e 역제안을 수락했으며, 판매자 출금을 통해 1 USDC.e를 돌려받았습니다. 메인넷 감사인은 최종 확정 블록을 기준으로 공개 자료를 검증했습니다.
+테스트넷의 별도 공개 거래에서는 HSP로 판매자에게 3 USDC를 직접 지급했습니다. 감사인은 두 테스트넷 거래를 모두 최종 확정 블록을 기준으로 검증했습니다. 메인넷 리허설에서 구매자는 0.8 USDC.e를 제안한 뒤 1 USDC.e 역제안을 수락했으며, 판매자 출금을 통해 1 USDC.e를 돌려받았습니다.
 
 | Network / 네트워크 | Step / 단계 | Transaction / 트랜잭션 |
 | --- | --- | --- |
