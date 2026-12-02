@@ -12,9 +12,10 @@
 | --- | --- |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
-| Hackathon submission / 해커톤 제출 페이지 | `<SUBMISSION_URL>` |
-| Announcement / 공개 게시물 | `<ANNOUNCEMENT_URL>` |
-| Technical write-up / 기술 소개 글 | `<WRITEUP_URL>` |
+| Live site / 서비스 | [suupercuts.vercel.app](https://suupercuts.vercel.app) |
+| Pool explorer / 풀 익스플로러 | [suupercuts.vercel.app/explorer](https://suupercuts.vercel.app/explorer) |
+| Developer docs / 개발자 문서 | [suupercuts.vercel.app/docs](https://suupercuts.vercel.app/docs) |
+| Judge guide / 심사 안내 | [JUDGES.md](JUDGES.md) |
 
 ## Problem
 
