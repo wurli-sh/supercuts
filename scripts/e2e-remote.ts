@@ -13,7 +13,6 @@
 // for the withdraw). The D-25 checks connect to Supabase as each service role (~/.supercuts/hosted/testnet.json).
 // hsp-testnet needs a successful `pnpm hsp:access` first (never retries a blocked HSP endpoint).
 // Writes docs/evidence/e2e-<network>-<date>.json; exits non-zero on any failed check.
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -33,7 +32,7 @@ import { eventsSince, startRemotenet, type RemoteNetwork, type Remotenet } from 
 import { loadSecrets, roleUrl } from "./lib/hosted-secrets.ts";
 import { homedir } from "node:os";
 import { checkLeaks, selfTest, type TxRecord } from "./lib/leak-check.ts";
-import { egressIpv4, openTunnel, type Tunnel } from "./lib/hsp-tunnel.ts";
+import { hspPreflight, type Tunnel } from "./lib/hsp-tunnel.ts";
 import { pendingDir, savePending } from "./lib/deferred-finality.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -82,24 +81,6 @@ const str = (v: unknown) => JSON.parse(JSON.stringify(v ?? null, (_k, x) => (typ
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let hspTunnel: Tunnel | undefined;
-/** Refuses to touch HSP unless `pnpm hsp:access` succeeded from the same egress IP. With HSP_PROXY_SSH (D-38) every
- *  HSP call in this process (and in agents it spawns) goes through the static-IP host via HSP_PROXY_URL. */
-async function hspPreflight() {
-  const f = resolve(root, "build/hsp-access-last.json");
-  const last = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
-  if (last?.ok !== true) throw new Error("run `HSP_ALLOWLISTED_IP=<ip> pnpm hsp:access` successfully first; not calling HSP before access is confirmed");
-  const via = process.env.HSP_PROXY_SSH;
-  if (via) {
-    hspTunnel = await openTunnel(via);
-    process.env.HSP_PROXY_URL = hspTunnel.proxyUrl;
-  } else {
-    let warp = "";
-    try { warp = execFileSync("warp-cli", ["status"], { encoding: "utf8", timeout: 10_000 }); } catch { /* not installed */ }
-    if (/Status update:\s*Connected/i.test(warp)) throw new Error("Cloudflare WARP is connected; HSP would answer 403. Run `warp-cli disconnect`.");
-  }
-  const ip = await egressIpv4(hspTunnel?.proxyUrl);
-  if (ip !== last.egressIpv4) throw new Error(`HSP egress IP is ${ip || "unknown"}, but hsp:access succeeded from ${last.egressIpv4}; not calling HSP`);
-}
 
 let rn: Remotenet | undefined;
 const clients: ToolClient[] = [];
@@ -107,7 +88,7 @@ const homes = mkdtempSync(join(tmpdir(), `sc-e2e-${name}-homes-`));
 let deferred: { id: string; auditorHome: string; packages: { label: string; dealId: string; pkg: unknown }[] } | undefined;
 try {
   rn = await time("boot", () => startRemotenet({ network: name, rail }));
-  if (rn.net.fundingRail === "hsp") await hspPreflight();
+  if (rn.net.fundingRail === "hsp") hspTunnel = await hspPreflight(root);
   const r = rn;
   evidence.rail = r.net.fundingRail;
   evidence.deployment = { pool: r.d.pool, passport: r.d.passport, asset: r.d.asset, relayer: r.d.relayer, chainId: r.net.chainId };

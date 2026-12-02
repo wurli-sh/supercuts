@@ -2,7 +2,8 @@
 // is dynamic, so HSP calls go out through tinyproxy on that host (bound to its 127.0.0.1:8888, reachable only via SSH).
 //   HSP_PROXY_SSH  user@host of the egress host (unset = call HSP directly, the old D-32 path)
 //   HSP_PROXY_KEY  SSH private key (default ~/.ssh/supercuts_hsp_proxy)
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer, connect } from "node:net";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
@@ -45,4 +46,26 @@ export async function egressIpv4(proxyUrl?: string): Promise<string> {
     const ip = (await (await f("https://api.ipify.org", { signal: AbortSignal.timeout(10_000) })).text()).trim();
     return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) ? ip : "";
   } catch { return ""; }
+}
+
+/** Refuses to touch HSP unless `pnpm hsp:access` succeeded from the same egress IP. With HSP_PROXY_SSH (D-38) it opens the
+ *  tunnel and sets HSP_PROXY_URL, so every HSP call in this process (and in agents it spawns) leaves from the static IP.
+ *  Returns the tunnel to close at the end of the run. */
+export async function hspPreflight(root: string): Promise<Tunnel | undefined> {
+  const f = resolve(root, "build/hsp-access-last.json");
+  const last = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
+  if (last?.ok !== true) throw new Error("run `HSP_ALLOWLISTED_IP=<ip> pnpm hsp:access` successfully first; not calling HSP before access is confirmed");
+  let tunnel: Tunnel | undefined;
+  const via = process.env.HSP_PROXY_SSH;
+  if (via) {
+    tunnel = await openTunnel(via);
+    process.env.HSP_PROXY_URL = tunnel.proxyUrl;
+  } else {
+    let warp = "";
+    try { warp = execFileSync("warp-cli", ["status"], { encoding: "utf8", timeout: 10_000 }); } catch { /* not installed */ }
+    if (/Status update:\s*Connected/i.test(warp)) throw new Error("Cloudflare WARP is connected; HSP would answer 403. Run `warp-cli disconnect`.");
+  }
+  const ip = await egressIpv4(tunnel?.proxyUrl);
+  if (ip !== last.egressIpv4) { tunnel?.close(); throw new Error(`HSP egress IP is ${ip || "unknown"}, but hsp:access succeeded from ${last.egressIpv4}; not calling HSP`); }
+  return tunnel;
 }

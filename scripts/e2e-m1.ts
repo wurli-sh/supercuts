@@ -2,6 +2,7 @@
 //
 //   node scripts/e2e.ts hsp-testnet --rail eip3009 --scenario m1 [--no-finality-wait]
 //   node scripts/e2e.ts hsk-mainnet --scenario m1 [--no-finality-wait]
+//   node scripts/e2e.ts hsp-testnet --rail hsp --scenario m1 [--no-finality-wait]   (needs a successful `pnpm hsp:access`)
 //
 // One persistent buyer (its home outlives the run, so its keys, passport and money stay usable): pre-fund 1 through the
 // relayer's EIP-3009 path, negotiate a 1.0 deal with the hosted seller pixel (offer 0.8, pixel counters with its 1.0 list
@@ -19,7 +20,7 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { decodeEventLog, formatEther, isAddressEqual, parseEther, type Address, type Hex } from "viem";
-import { formatUnits, isFixedAmount } from "@supercuts-seoul/core";
+import { formatUnits, isFixedAmount, MAX_HSP_FEE } from "@supercuts-seoul/core";
 import { HttpRelayer, openAgent } from "@supercuts-seoul/coordinator";
 import { NoteWallet } from "@supercuts-seoul/shielded";
 import { Contracts, erc20Abi } from "@supercuts-seoul/evm";
@@ -28,6 +29,7 @@ import * as cli from "../packaging/supercuts-cli/src/commands.ts";
 import { BUYER_POLICY, U } from "./lib/localnet.ts";
 import { eventsSince, startRemotenet, walletAccount, type RemoteNetwork, type Remotenet } from "./lib/remotenet.ts";
 import { pendingDir, savePending } from "./lib/deferred-finality.ts";
+import { hspPreflight, type Tunnel } from "./lib/hsp-tunnel.ts";
 import { loadApprovals } from "./lib/ops.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -36,11 +38,15 @@ const argv = process.argv.slice(3);
 const flag = (f: string) => argv.includes(f);
 const opt = (f: string) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : undefined);
 if (name !== "hsp-testnet" && name !== "hsk-mainnet") throw new Error("M1 runs on hsp-testnet (rehearsal) or hsk-mainnet");
-if ((opt("--rail") ?? "eip3009") !== "eip3009") throw new Error("M1 uses the eip3009 rail (mainnet's only deposit path)");
+const rail = (opt("--rail") ?? "eip3009") as "eip3009" | "hsp";
+if (rail !== "eip3009" && rail !== "hsp") throw new Error("--rail must be eip3009 or hsp");
+// On hsp-testnet the 1 can also arrive through HSP: the buyer pays an HSP order into the vault. HSP's token total carries a
+// small fee on top (<= MAX_HSP_FEE), so the buyer is topped up by that much and ends short of it.
+if (rail === "hsp" && name !== "hsp-testnet") throw new Error("M1 over HSP runs on hsp-testnet only (mainnet's deposit path is eip3009)");
 if (flag("--with-crash")) throw new Error("M1 has no crash runs; use the testnet scenario for crash recovery");
 const mainnet = name === "hsk-mainnet";
 const finalityWaitMin = flag("--no-finality-wait") ? 0 : Number(process.env.E2E_FINALITY_MIN ?? 120);
-const label = `${name}-m1`;
+const label = rail === "hsp" ? `${name}-m1-hsp` : `${name}-m1`;
 
 // scenario (D-43): 1 in, 1.0 deal negotiated from 0.8, 1 back out
 const M1 = { prefund: "1", seller: "pixel" as const, serviceId: "sticker", offer: "0.8", price: "1", minPiece: "1", payback: "1" };
@@ -51,7 +57,7 @@ const MAINNET_RELAYER_MIN_HSK = "2.5";
 const checks: { check: string; pass: boolean; detail?: unknown }[] = [];
 const timings: Record<string, number> = {};
 const str = (v: unknown) => JSON.parse(JSON.stringify(v ?? null, (_k, x) => (typeof x === "bigint" ? x.toString() : x)));
-const evidence: Record<string, unknown> = { network: name, scenario: "m1", rail: "eip3009", date: new Date().toISOString(), amounts: M1, txs: {} as Record<string, unknown> };
+const evidence: Record<string, unknown> = { network: name, scenario: "m1", rail, date: new Date().toISOString(), amounts: M1, txs: {} as Record<string, unknown> };
 const check = (c: string, pass: boolean, detail?: unknown) => { checks.push({ check: c, pass, detail: pass ? undefined : str(detail) }); console.error(`${pass ? "PASS" : "FAIL"}  ${c}${pass ? "" : ` ${JSON.stringify(str(detail))?.slice(0, 300)}`}`); };
 const time = async <T>(k: string, fn: () => Promise<T>) => { const t0 = Date.now(); try { return await fn(); } finally { timings[k] = Date.now() - t0; } };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -69,6 +75,7 @@ function ensureBuyerKeys(home: string) {
 }
 
 let rn: Remotenet | undefined;
+let hspTunnel: Tunnel | undefined;
 const clients: ToolClient[] = [];
 const scratch = mkdtempSync(join(tmpdir(), `sc-e2e-${label}-`));
 let deferred: { id: string; auditorHome: string; packages: { label: string; dealId: string; pkg: unknown }[] } | undefined;
@@ -78,7 +85,8 @@ try {
     if (!ap.ok) throw new Error(`H-0: ${ap.errors.join("; ")}`);
     if (U(M1.price) > U(String(ap.approvals.maxMainnetSpendUsdc))) throw new Error(`M1 deal ${M1.price} exceeds maxMainnetSpendUsdc`);
   }
-  rn = await time("boot", () => startRemotenet({ network: name, rail: "eip3009" }));
+  rn = await time("boot", () => startRemotenet({ network: name, rail }));
+  if (rail === "hsp") hspTunnel = await hspPreflight(root);
   const r = rn;
   evidence.deployment = { pool: r.d.pool, passport: r.d.passport, asset: r.d.asset, relayer: r.d.relayer, chainId: r.net.chainId };
   evidence.endpoints = { relayer: r.relayerUrl, sellers: r.sellersUrl };
@@ -91,13 +99,13 @@ try {
 
   const ownerHome = process.env.SELLER_OWNER_HOME ?? join(homedir(), ".supercuts", "hosted", mainnet ? "mainnet-owner" : "testnet-owner");
   if (!existsSync(join(ownerHome, "keys", "agent.json"))) throw new Error(`no seller owner home at ${ownerHome}; run pnpm provision:render --apply`);
-  const base = { network: name, relayerUrl: r.relayerUrl, fundingRail: "eip3009" as const, pollMs: 1_500 };
+  const base = { network: name, relayerUrl: r.relayerUrl, fundingRail: rail, ...(rail === "hsp" ? { hspUrl: r.hspUrl } : {}), pollMs: 1_500 };
   const pixel = r.handle(M1.seller);
   const sellerUrl = `${r.sellersUrl}/s/${pixel}`;
   const env = { SUPERCUTS_ARTIFACTS_DIR: r.artifactsDir, SUPERCUTS_MCP_APPROVALS: "owner-preauthorized" }; // scripted run = test owner
 
   // 0. the persistent buyer: create, register and tier it once; later runs reuse it as is
-  const buyerHome = process.env.M1_BUYER_HOME ?? join(homedir(), ".supercuts", "hosted", `${name}-m1-buyer`);
+  const buyerHome = process.env.M1_BUYER_HOME ?? join(homedir(), ".supercuts", "hosted", `${label}-buyer`);
   ensureBuyerKeys(buyerHome);
   const init = await cli.init(buyerHome, { ...base, role: "buyer" });
   const buyer = init.wallet as Address;
@@ -119,9 +127,10 @@ try {
   const ctr = new Contracts(r.pub, r.d);
   const privateStart = U(acct.shieldedBalance);
   let pub0 = await ctr.balanceOf(buyer);
-  if (privateStart < U(M1.prefund) && pub0 < U(M1.prefund)) {
+  const need = U(M1.prefund) + (rail === "hsp" ? MAX_HSP_FEE : 0n);
+  if (privateStart < U(M1.prefund) && pub0 < need) {
     if (mainnet) throw new Error(`mainnet buyer ${buyer} holds ${formatUnits(pub0)} USDC.e; the owner sends it ${M1.prefund}`);
-    (evidence.txs as Record<string, unknown>).topUp = { tx: await r.fund(buyer, U(M1.prefund) - pub0), amount: formatUnits(U(M1.prefund) - pub0) };
+    (evidence.txs as Record<string, unknown>).topUp = { tx: await r.fund(buyer, need - pub0), amount: formatUnits(need - pub0) };
     pub0 = await ctr.balanceOf(buyer);
   }
   const startTotal = pub0 + privateStart;
@@ -137,7 +146,7 @@ try {
   // 3. pre-fund 1 (EIP-3009 authorization signed by the buyer, submitted and claimed by the relayer)
   if (privateStart < U(M1.prefund)) {
     const pre = await time("deposit", () => A.call<{ claimTx: Hex; fundingTx: Hex; rail: string; vault: Address }>("prefund", { amount: M1.prefund }));
-    check(`prefund ${M1.prefund} via eip3009: vault funded and claimed`, pre.rail === "eip3009" && Boolean(pre.claimTx), pre);
+    check(`prefund ${M1.prefund} via ${rail}: vault funded and claimed`, pre.rail === rail && Boolean(pre.claimTx), pre);
     evidence.prefund = pre;
   } else evidence.prefund = `skipped: ${formatUnits(privateStart)} already private from an interrupted run`;
 
@@ -164,7 +173,8 @@ try {
   evidence.withdraw = wd;
   const end = await ctr.balanceOf(buyer);
   acct = await A.call("get_my_account");
-  check("buyer ends with what it started with (the 1 recycles)", end + U(acct.shieldedBalance) === startTotal, { start: formatUnits(startTotal), endPublic: formatUnits(end), endPrivate: acct.shieldedBalance });
+  const fee = startTotal - (end + U(acct.shieldedBalance));
+  check(rail === "hsp" ? "buyer ends with what it started with, less HSP's fee (the 1 recycles)" : "buyer ends with what it started with (the 1 recycles)", rail === "hsp" ? fee >= 0n && fee <= MAX_HSP_FEE : fee === 0n, { fee: formatUnits(fee), start: formatUnits(startTotal), endPublic: formatUnits(end), endPrivate: acct.shieldedBalance });
   evidence.buyerEnd = { public: formatUnits(end), private: acct.shieldedBalance };
 
   // 6. disclosure to a fresh auditor: verified now, and at a finalized block (now or later via pnpm e2e:finality)
@@ -217,6 +227,7 @@ try {
 } catch (e) {
   check("scenario ran to completion", false, (e as Error).stack?.split("\n").slice(0, 6).join(" | "));
 } finally {
+  hspTunnel?.close();
   for (const c of clients) await c.close().catch(() => {});
   await rn?.stop().catch(() => {});
   rmSync(scratch, { recursive: true, force: true });
