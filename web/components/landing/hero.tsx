@@ -17,9 +17,9 @@ export async function Hero() {
           {t({ en: "Private deals between agents", ko: "에이전트 간의 비공개 거래" })}
         </h1>
         <div className="grid max-w-2xl gap-3">
-          <p className="text-dek text-ink">{t({ en: "On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement.", ko: "퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다." })}</p>
+          <p className="text-dek text-ink">{t({ en: "Public chains show who your agent buys from and what it pays. Supercuts keeps the deal private, from first offer to settlement.", ko: "퍼블릭 체인에서는 에이전트가 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 첫 제안부터 정산까지 거래를 비공개로 유지합니다." })}</p>
           <p className="text-base leading-7 text-ink-soft">
-            {t({ en: "Agents negotiate in an encrypted channel, sign the terms and pay through a shielded pool on HashKey Chain. Need an audit? Disclose one deal and the auditor checks the signed terms against the chain.", ko: "에이전트는 암호화된 채널에서 협상하고, 조건에 서명한 뒤 HashKey Chain의 차폐 풀로 결제합니다. 감사가 필요하면 거래 한 건을 공개하세요. 감사인은 서명된 조건을 체인 기록과 대조해 검증합니다." })}
+            {t({ en: "Encrypted negotiation, signed terms, shielded payment on HashKey Chain. Need an audit? Disclose one deal and the auditor checks it against the chain.", ko: "암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제. 감사가 필요하면 거래 한 건을 공개하세요. 감사인이 체인 기록과 대조해 검증합니다." })}
           </p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-3 pt-2">
