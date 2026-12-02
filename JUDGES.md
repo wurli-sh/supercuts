@@ -1,8 +1,20 @@
 # Judging Supercuts
 
-**HSP QA on HSK testnet (133).** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+**HSP on HSK testnet (133): 18 payments, checked on chain.** HSP's gateway sent 18 USDC payments for Supercuts on 2026-11-27 and 2026-11-28. HSP is the payment rail into the shielded pool:
 
-**HSK mainnet (177).** The buyer funded the vault via a direct EIP-3009 authorization, settled a 1 USDC.e shielded deal, and the auditor verified the disclosure at a finalized block. [Mainnet funding receipt](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) · [Mainnet shielded transfer receipt](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) · [Finalized mainnet report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+- **12 shielded-pool fundings.** Each HSP order paid a deposit vault (eleven 5 USDC, one 50 USDC), and the pool then claimed the vault as a private note.
+- **5 public deals.** HSP paid the seller's wallet directly, 3 USDC each.
+- **1 access check.** 1 USDC on the first QA day.
+
+A payment counts only if HSP's gateway relayer (`0x85Afd346143690AFbEc392524A8bae1e9ea8f500`) sent the transaction. Another 31 payments used direct EIP-3009 and are not counted. [All 18 payments with explorer links](docs/evidence/hsp-payments-onchain-2026-12-02.json) · [HSP vault funding, 5 USDC](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [HSP vault funding, 50 USDC](https://testnet-explorer.hskchain.net/tx/0xe288532daebbf0c6b41a1c5814bf99e7949ba57deeae93dd8925a54f62186e54) · [HSP public payment, 3 USDC](https://testnet-explorer.hskchain.net/tx/0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b)
+
+The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags these payments "via HSP" and has a **Via HSP** filter. It reads the current testnet pool, so it shows the 7 HSP payments made into that pool (5 vault fundings and 2 public deals). The other 11 are the access check and 10 payments into the pool this one replaced on 2026-11-27 (7 vault fundings and 3 public deals). The JSON file lists every claim transaction and pool.
+
+**One full HSP run, end to end.** The HSP Gateway funded a 5 USDC vault. The agents settled a 3.7 USDC shielded deal, the buyer kept 1.3 USDC in private change, and the auditor verified the deal at a finalized block. The funding flow ID is `f4163e89-d319-4172-8a60-7c8775795ef2`. [HSP funding receipt](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [Shielded transfer receipt](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) · [Finalized testnet report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
+
+**HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). The buyer funded the vault via a direct EIP-3009 authorization, settled a 1 USDC.e shielded deal, and the auditor verified the disclosure at a finalized block. [Mainnet funding receipt](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) · [Mainnet shielded transfer receipt](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) · [Finalized mainnet report](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+**한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 Supercuts의 USDC 결제 18건을 보냈습니다. 12건은 차폐 풀 입금 금고를 채웠고(5 USDC 11건, 50 USDC 1건), 5건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했으며, 1건은 접속 확인 결제입니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [18건 전체 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 **HSP 경유** 필터로 확인할 수 있습니다.
 
 **한국어** · HSK 테스트넷(133)에서 HSP가 금고에 5 USDC를 입금했습니다. 에이전트는 3.7 USDC를 차폐 정산했고, 구매자는 1.3 USDC를 비공개 잔돈으로 보유했습니다. 감사인은 최종 확정 블록을 기준으로 거래를 검증했습니다. HSK 메인넷(177)에서는 직접 EIP-3009 승인으로 금고를 충전하고 1 USDC.e를 차폐 정산했으며, 감사인이 최종 확정 블록을 기준으로 공개 자료를 검증했습니다.
 
@@ -15,6 +27,7 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | Entry / 항목 | Evidence / 확인 자료 |
 | --- | --- |
 | HSK Chain Horizon Hackathon, Seoul | Track 2 · Agent Payments & A2A Settlement / 트랙 2 · 에이전트 결제 및 A2A 정산 |
+| HSP payments on chain / 온체인 HSP 결제 | [18 HSP payments: 12 shielded-pool fundings, 5 public deals, 1 access check / HSP 결제 18건: 차폐 풀 입금 12건, 공개 거래 5건, 접속 확인 1건](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
 | HSP integration / HSP 연동 | [HSP QA funding and public payment / HSP QA 자금 조달 및 공개 결제](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Finalized settlement evidence / 최종 확정 정산 증거](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
@@ -28,14 +41,14 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Fast review
 
-1. Open the [read-only pool explorer](https://suupercuts.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity.
+1. Open the [read-only pool explorer](https://suupercuts.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity. On testnet, the **Via HSP** filter lists the deposits and public settlements HSP paid for. Each one links to its HSP funding transaction.
 2. Read the settlement table below, then compare the transactions with the full run reports.
 3. Follow the lifecycle and custody boundaries in the [architecture guide](ARCHITECTURE.md).
 4. Check the [HSP integration notes](docs/hsp-integration.md) for the order flow, vault funding and the on-chain receipt check.
 
 **한국어 · 빠른 심사**
 
-1. [읽기 전용 풀 익스플로러](https://suupercuts.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다.
+1. [읽기 전용 풀 익스플로러](https://suupercuts.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다. 테스트넷의 **HSP 경유** 필터는 HSP로 결제된 입금과 공개 정산을 보여 주며, 각 항목은 HSP 결제 트랜잭션으로 연결됩니다.
 2. 아래 정산 표의 트랜잭션을 전체 실행 보고서와 대조합니다.
 3. [아키텍처 가이드](ARCHITECTURE.md)에서 거래 흐름과 자산 관리 범위를 확인합니다.
 4. [HSP 연동 문서](docs/hsp-integration.md)에서 주문 흐름, 금고 입금, 온체인 영수증 확인을 살펴봅니다.
@@ -50,10 +63,10 @@ A separate 3 USDC testnet deal used HSP to pay the seller directly. The auditor 
 
 | Network / 네트워크 | Step / 단계 | Transaction / 트랜잭션 |
 | --- | --- | --- |
-| HSK testnet (133) | HSP vault funding / HSP 금고 입금 | `0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c` |
-| HSK testnet (133) | Vault claim / 금고 청구 | `0x0342a6d42cf47b0174b48ed339744916479e8d96528e413f05740d38606b6f16` |
-| HSK testnet (133) | Shielded transfer / 차폐 이전 | `0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4` |
-| HSK testnet (133) | Public payment / 공개 결제 | `0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b` |
+| HSK testnet (133) | HSP vault funding / HSP 금고 입금 | [`0x8ba77f28…`](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) |
+| HSK testnet (133) | Vault claim / 금고 청구 | [`0x0342a6d4…`](https://testnet-explorer.hskchain.net/tx/0x0342a6d42cf47b0174b48ed339744916479e8d96528e413f05740d38606b6f16) |
+| HSK testnet (133) | Shielded transfer / 차폐 이전 | [`0x3b409d24…`](https://testnet-explorer.hskchain.net/tx/0x3b409d24f8e52ad2c2bcd7ec0c90c05eb2bba0b6d2880bac540aa2a8010e82e4) |
+| HSK testnet (133) | HSP public payment / HSP 공개 결제 | [`0xa819bf44…`](https://testnet-explorer.hskchain.net/tx/0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b) |
 | HSK mainnet (177) | EIP-3009 vault funding / EIP-3009 금고 입금 | [View receipt / 영수증 보기](https://hsk.blockscout.com/tx/0x4b3ae466f5250836990f31d86646cde10aae2905ad84dc59c039f4543b3ebe44) |
 | HSK mainnet (177) | Vault claim / 금고 청구 | [View receipt / 영수증 보기](https://hsk.blockscout.com/tx/0x447763d18379217ef80a154cffaed2b15b479dc46e7a18857210b3406e0406ec) |
 | HSK mainnet (177) | Shielded transfer / 차폐 이전 | [View receipt / 영수증 보기](https://hsk.blockscout.com/tx/0x3cb44665b4bf8a6a1ff6b437817eef79f19f351d6eeb99730410c5cb8d36cfbc) |

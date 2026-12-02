@@ -37,14 +37,15 @@ Supercuts는 첫 제안부터 최종 정산까지 거래를 비공개로 유지�
 
 | Run / 실행 | Verified outcome / 검증 결과 | Record / 기록 |
 | --- | --- | --- |
+| HSK testnet (133), all HSP payments | HSP's gateway sent 18 payments: 12 funded shielded-pool deposit vaults, 5 paid sellers in public deals, and 1 was the access check. Each was checked on chain. / HSP 게이트웨이가 결제 18건을 보냄: 차폐 풀 입금 금고 12건, 공개 거래 판매자 지급 5건, 접속 확인 1건. 모두 온체인에서 확인 | [On-chain HSP payment list / 온체인 HSP 결제 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) |
 | HSK testnet (133), HSP QA | Funded a 5 USDC vault, settled a 3.7 USDC shielded deal and a separate 3 USDC public deal / 5 USDC 금고 입금, 3.7 USDC 차폐 거래 및 별도 3 USDC 공개 거래 정산 | [Testnet report / 테스트넷 보고서](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet (177), EIP-3009 | Settled a 1 USDC.e shielded deal, returned 1 USDC.e to the buyer through withdrawal, and verified the disclosure at a finalized block / 1 USDC.e 차폐 거래 정산, 구매자에게 1 USDC.e 출금, 최종 확정 블록에서 공개 자료 검증 | [Mainnet report / 메인넷 보고서](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
 
-The runs were recorded on 2026-11-27. The testnet report also records the HSP order ID and the automated plaintext leak check. See the [judge guide](JUDGES.md#settlement-evidence) for transaction references.
+The runs were recorded on 2026-11-27. The testnet report also records the HSP order ID and the automated plaintext leak check. The HSP payment list was read from the chain on 2026-12-02. On testnet, the explorer's **Via HSP** filter shows the HSP payments made into the current pool. See the [judge guide](JUDGES.md#settlement-evidence) for transaction references.
 
 **한국어 · 정산 증거**
 
-두 실행은 2026년 11월 27일에 기록했습니다. 테스트넷 보고서에는 HSP 주문 식별자와 자동 평문 노출 검사 결과도 포함되어 있습니다. 트랜잭션은 [심사 안내](JUDGES.md#settlement-evidence)에서 확인할 수 있습니다.
+두 실행은 2026년 11월 27일에 기록했습니다. 테스트넷 보고서에는 HSP 주문 식별자와 자동 평문 노출 검사 결과도 포함되어 있습니다. HSP 결제 목록은 2026년 12월 2일에 체인에서 읽었으며, 테스트넷 익스플로러의 **HSP 경유** 필터에서 현재 풀로 들어온 HSP 결제를 확인할 수 있습니다. 트랜잭션은 [심사 안내](JUDGES.md#settlement-evidence)에서 확인할 수 있습니다.
 
 ## Quick start
 

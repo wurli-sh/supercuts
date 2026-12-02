@@ -46,11 +46,24 @@ payment (`docs/evidence/hsp-payment-2026-11-27.json`) through `AgenticClient`, s
 
 ## Verified runs
 
+**All HSP payments, from the chain.** HSP's gateway sent 18 USDC payments for Supercuts on HSK testnet (chain 133) on
+2026-11-27 and 2026-11-28. Of these, 12 funded shielded-pool deposit vaults (eleven 5 USDC, one 50 USDC) and the pool claimed each one. Five paid the
+demo seller in public deals (3 USDC each), and one was the access check. Another 31 payments used direct EIP-3009. A payment counts as HSP only
+when HSP's gateway relayer `0x85Afd346143690AFbEc392524A8bae1e9ea8f500` sent the transaction. `node scripts/hsp-onchain-evidence.ts` rebuilds the list from
+the testnet explorer API. [On-chain HSP payment list](evidence/hsp-payments-onchain-2026-12-02.json)
+
 - The first QA payment reached `payment-safe` on HSK testnet (chain 133) on 2026-11-27. The recorded response
   includes the EIP-712 payload, status timings, and the token fee. [First HSP payment](evidence/hsp-payment-2026-11-27.json)
 - The HSP-funded testnet rehearsal paid a deterministic vault, claimed the deposit into the shielded pool,
   and settled both a shielded deal and a public deal. [Testnet rehearsal](evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
 - HSK mainnet (chain 177) uses EIP-3009 with USDC.e. [Mainnet M1 results](evidence/e2e-hsk-mainnet-m1-2026-11-27.json)
+
+## In the explorer
+
+On `hsp-testnet`, the pool explorer finds the transfer behind each deposit and public settlement. A deposit's transfer goes
+into its vault, and a public settlement's goes from payer to payee. If HSP's gateway sent that transfer, the row is tagged "via HSP" and links to the funding transaction.
+The **Via HSP** filter lists them. The gateway address is `hspGateway` in `config/networks.json`, and the code is `web/lib/rails.ts`.
+The explorer reads only the current pool, so it shows fewer payments than the full list above.
 
 HSP quotes token totals from a live USD rate. `verifyPrepared` requires at least the fixed deposit amount and
 allows surplus only up to `MAX_HSP_FEE`. A quote outside that range fails before signing.
