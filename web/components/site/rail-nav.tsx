@@ -7,12 +7,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { localizedPath, unlocalizedPath } from "@/lib/i18n";
-import { CONNECT_LINKS, NAV_LINKS } from "@/lib/site";
+import { CONNECT_LINKS, NAV_LINKS, SIDEBAR_CONNECT_LINKS } from "@/lib/site";
 import { Wordmark } from "./mark";
 import { LangSwitch } from "./lang-switch";
 import { useLocale, useT } from "@/components/locale-provider";
 
 type LinkId = (typeof NAV_LINKS)[number]["id"];
+type ConnectLink = (typeof CONNECT_LINKS)[number];
 
 /** The landing section currently in the middle of the viewport. */
 function useActiveSection(enabled: boolean): LinkId | null {
@@ -32,7 +33,7 @@ function useActiveSection(enabled: boolean): LinkId | null {
   return enabled ? (active ?? "top") : null;
 }
 
-function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
+function Links({ active, connectLinks, onNavigate }: { active: LinkId | null; connectLinks: readonly ConnectLink[]; onNavigate?: () => void }) {
   const t = useT();
   const locale = useLocale();
   return (
@@ -53,7 +54,7 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
         ))}
       </ul>
       <ul role="list" className="grid gap-0.5">
-        {CONNECT_LINKS.map((link) => {
+        {connectLinks.map((link) => {
           const external = link.href.startsWith("https:");
           return (
             <li key={link.href}>
@@ -104,7 +105,7 @@ export function RailNav() {
             <Wordmark />
           </Link>
           <div className="grid gap-6">
-            <Links active={active} />
+            <Links active={active} connectLinks={SIDEBAR_CONNECT_LINKS} />
           </div>
         </div>
       </nav>
@@ -131,7 +132,7 @@ export function RailNav() {
           className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-rule bg-bg px-5 py-6 shadow-card"
         >
           <div className="grid gap-6">
-            <Links active={active} onNavigate={() => setOpen(false)} />
+            <Links active={active} connectLinks={CONNECT_LINKS} onNavigate={() => setOpen(false)} />
           </div>
         </nav>
       </header>
