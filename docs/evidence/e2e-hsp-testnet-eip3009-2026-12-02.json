@@ -1,0 +1,332 @@
+{
+  "network": "hsp-testnet",
+  "date": "2026-12-02T11:13:24.124Z",
+  "withCrash": false,
+  "scenario": {
+    "aliceFund": "8.2",
+    "bobFund": "5.1",
+    "prefund": "5",
+    "deal1": {
+      "seller": "pixel",
+      "serviceId": "logo-pack",
+      "offer": "3.7",
+      "maxPrice": "3.7"
+    },
+    "dealAmount": "3.7",
+    "change": "1.3",
+    "minPiece": "1",
+    "pieces": "1,1,1",
+    "remainder": "0.7",
+    "payout": "3",
+    "crashFund": "5.1",
+    "crashPrefund": "5",
+    "crashDeal": {
+      "seller": "pixel",
+      "serviceId": "logo-pack",
+      "amount": "3.7"
+    }
+  },
+  "confirmationsLogged": [
+    {
+      "tool": "approve_payment",
+      "dealId": "155766538668575073335567941898985895209",
+      "by": "test owner (scripted run)"
+    }
+  ],
+  "txs": {
+    "fund-alice": {
+      "tx": "0x4da470d617a45a7021e389b9e0496adcc1548d9fc1128a4c253c542b3d3d8e1a",
+      "amount": "8.2"
+    },
+    "fund-bob": {
+      "tx": "0x98472e8168887aa4ae6e1fabfadb93c341f713ff01be3b3793884c0b26934ec1",
+      "amount": "5.1"
+    }
+  },
+  "rail": "eip3009",
+  "deployment": {
+    "pool": "0x6BB40C8486C03BF62F218235f9DFcE333A28886b",
+    "passport": "0x44D87c090Bb1332Be5A639be5CdfB53225Abdf5A",
+    "asset": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+    "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+    "chainId": 133
+  },
+  "endpoints": {
+    "relayer": "https://supercuts-seoul-relayer.onrender.com",
+    "sellers": "https://supercuts-seoul-sellers.onrender.com",
+    "hsp": null
+  },
+  "preRunSweep": {
+    "rounds": [],
+    "remainderPrivate": "8.4"
+  },
+  "prefund": {
+    "commitmentPrefix": "1164725238",
+    "amount": "5",
+    "vault": "0x749a910Af37F45A9A7d2A2CE4b00Ba5B6c68Fe5F",
+    "fundingTx": "0x35113e5a80c49e37981967812e0f5e2690d0d4ad54caa8bc1bf0b4ac4832c2f7",
+    "claimTx": "0x2edcc179e1bba99045820e3d3934ad05784df213b0a843bea114c239a2dfa860",
+    "rail": "eip3009"
+  },
+  "shieldedDeal": {
+    "dealId": "25170077922374461832984652602248268760",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "agreed",
+        "ms": 4628
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 18193
+      }
+    ],
+    "settlement": {
+      "kind": "shielded",
+      "txHash": "0xd6ed4ad02e824e0e338958507bc07be35e256ec9c69a2561928b40cdf0180979",
+      "blockNumber": 36511731,
+      "inlineFunding": false
+    }
+  },
+  "ownerPrivateBefore": "8.4",
+  "withdraw": {
+    "rounds": [
+      {
+        "amount": "1",
+        "txHash": "0x6e512b48e62f10d92d569f3446a474d289e14835873836adf8fc7a07a667683a",
+        "ms": 7610
+      },
+      {
+        "amount": "1",
+        "txHash": "0xd7ada9ace6cc90416ab8d2ff3e15d4a660eb2c3e4eb82f2ede0b964199731d18",
+        "ms": 9333
+      },
+      {
+        "amount": "1",
+        "txHash": "0x7ffe1f898fc9154784e7196014c6ec777afe502ac0ab2f45ef26f5e1162b014d",
+        "ms": 7041
+      }
+    ],
+    "remainderPrivate": "9.1"
+  },
+  "fallbackDeal": {
+    "dealId": "155766538668575073335567941898985895209",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "needs-owner-approval",
+        "ms": 3492
+      },
+      {
+        "tool": "approve_payment",
+        "state": "agreed",
+        "ms": 2705
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 50909
+      }
+    ],
+    "settlement": {
+      "kind": "shielded",
+      "txHash": "0x7e4bf7819548582f2e84fa0a801257cf7d59a17482fc1796792b67e4a6a35157",
+      "blockNumber": 36511790,
+      "inlineFunding": true
+    }
+  },
+  "publicDeal": {
+    "dealId": "276124085625982791812542070670925054119",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "agreed",
+        "ms": 3926
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 13581
+      }
+    ],
+    "settlement": {
+      "kind": "eip3009",
+      "txHash": "0x86c5ff860c5ccfa1c7fc7dbae0af0e210c6ae01541c76f3d948476c30f987799"
+    }
+  },
+  "finality": {
+    "status": "pending",
+    "deferred": "hsp-testnet-eip3009-2026-12-02-475461",
+    "recheck": "pnpm e2e:finality"
+  },
+  "leakCheck": {
+    "scope": [
+      "funding",
+      "claim",
+      "transfer",
+      "withdraw",
+      "withdraw",
+      "withdraw"
+    ],
+    "findings": [],
+    "txs": [
+      {
+        "role": "funding",
+        "tx": "0x35113e5a80c49e37981967812e0f5e2690d0d4ad54caa8bc1bf0b4ac4832c2f7"
+      },
+      {
+        "role": "claim",
+        "tx": "0x2edcc179e1bba99045820e3d3934ad05784df213b0a843bea114c239a2dfa860"
+      },
+      {
+        "role": "transfer",
+        "tx": "0xd6ed4ad02e824e0e338958507bc07be35e256ec9c69a2561928b40cdf0180979"
+      },
+      {
+        "role": "withdraw",
+        "tx": "0x6e512b48e62f10d92d569f3446a474d289e14835873836adf8fc7a07a667683a"
+      },
+      {
+        "role": "withdraw",
+        "tx": "0xd7ada9ace6cc90416ab8d2ff3e15d4a660eb2c3e4eb82f2ede0b964199731d18"
+      },
+      {
+        "role": "withdraw",
+        "tx": "0x7ffe1f898fc9154784e7196014c6ec777afe502ac0ab2f45ef26f5e1162b014d"
+      }
+    ]
+  },
+  "budgetsEnforced": true,
+  "payout": {
+    "to": "0xB3Ae212fC18A0551e64981A873a6AF3eE996E979",
+    "amount": "3"
+  },
+  "explorer": null,
+  "leftoverOnBuyers": {
+    "alice": "0.2",
+    "bob": "0.1"
+  },
+  "pass": true,
+  "checks": [
+    {
+      "check": "relayer health (serves hsp-testnet)",
+      "pass": true
+    },
+    {
+      "check": "owner generated spend secrets locally and uploaded only tags",
+      "pass": true
+    },
+    {
+      "check": "find_agents lists the hosted sellers",
+      "pass": true
+    },
+    {
+      "check": "prefund 5 via eip3009: vault funded and claimed",
+      "pass": true
+    },
+    {
+      "check": "shielded deal delivered (3.7)",
+      "pass": true
+    },
+    {
+      "check": "buyer keeps 1.3 private change",
+      "pass": true
+    },
+    {
+      "check": "owner withdraw 1,1,1 with 0.7 private",
+      "pass": true
+    },
+    {
+      "check": "payout received 3",
+      "pass": true
+    },
+    {
+      "check": "over-limit deal needed approval, then settled with inline funding of 5",
+      "pass": true
+    },
+    {
+      "check": "public deal of 3 delivered (eip3009)",
+      "pass": true
+    },
+    {
+      "check": "ghost refused by buyer policy",
+      "pass": true
+    },
+    {
+      "check": "auditor MCP exposes only verify_disclosure",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the shielded disclosure (latest block)",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the public disclosure (latest block)",
+      "pass": true
+    },
+    {
+      "check": "pool token balance = accountedBalance + unaccounted HSP-fee dust",
+      "pass": true
+    },
+    {
+      "check": "every credited deposit is a fixed amount",
+      "pass": true
+    },
+    {
+      "check": "note states: no reserved or pending-insert notes remain",
+      "pass": true
+    },
+    {
+      "check": "no open or duplicate operations in the buyer journal",
+      "pass": true
+    },
+    {
+      "check": "leak check self-test catches a planted seller address",
+      "pass": true
+    },
+    {
+      "check": "privacy leak check: no price, change or payee in the shielded deal's transactions",
+      "pass": true
+    },
+    {
+      "check": "relayer schema holds no deals, transcripts or notes",
+      "pass": true
+    },
+    {
+      "check": "sellers schema holds no hsp_orders",
+      "pass": true
+    },
+    {
+      "check": "roles cannot read each other's schema",
+      "pass": true
+    },
+    {
+      "check": "relayer module graph has no snarkjs or @supercuts-seoul/prover",
+      "pass": true
+    },
+    {
+      "check": "sellers module graph has no snarkjs or @supercuts-seoul/prover",
+      "pass": true
+    },
+    {
+      "check": "budget: pre-funded deal <= 60 s",
+      "pass": true
+    },
+    {
+      "check": "budget: full seller withdraw <= 60 s",
+      "pass": true
+    }
+  ],
+  "timings": {
+    "boot": 1626,
+    "deposit": 37909,
+    "pre-funded-deal": 23408,
+    "seller-withdraw": 52170,
+    "fallback-deal": 57810,
+    "public-deal": 18118
+  }
+}

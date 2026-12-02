@@ -1,0 +1,174 @@
+{
+  "network": "hsk-mainnet",
+  "scenario": "m1",
+  "rail": "eip3009",
+  "date": "2026-12-02T11:11:53.823Z",
+  "amounts": {
+    "prefund": "1",
+    "seller": "pixel",
+    "serviceId": "sticker",
+    "offer": "0.8",
+    "price": "1",
+    "minPiece": "1",
+    "payback": "1"
+  },
+  "txs": {},
+  "deployment": {
+    "pool": "0x177FDb3db55BEeBb82E57D195DedaE8FD876c123",
+    "passport": "0x0e5f5977Ffb5D51f7e780dd8B9D8D64053948A5e",
+    "asset": "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
+    "relayer": "0x784cEE49987BFC47CEee8ad3AD88A470c29B19C1",
+    "chainId": 177
+  },
+  "endpoints": {
+    "relayer": "https://supercuts-seoul-relayer-mainnet.onrender.com",
+    "sellers": "https://supercuts-seoul-sellers-mainnet.onrender.com"
+  },
+  "buyer": {
+    "wallet": "0xF32f74802D056e3a723370AeD7F24BE391959588",
+    "newHome": false,
+    "handle": "m1-f32f74"
+  },
+  "buyerStart": {
+    "public": "2",
+    "private": "0"
+  },
+  "preRunSweep": {
+    "rounds": [],
+    "remainderPrivate": "0"
+  },
+  "prefund": {
+    "commitmentPrefix": "1827589889",
+    "amount": "1",
+    "vault": "0x5aB90f0e0A1e454Db74d2B8193beF0C5F14ed396",
+    "fundingTx": "0xdb69031023eb9a42dd20b51a73bbecd87a871c62d47118b8ab236a837d5910bc",
+    "claimTx": "0x5fe2073b50f455cac49a0edba112c5cacfdbbf5741c41460fe7bce2f69d1ebe6",
+    "rail": "eip3009"
+  },
+  "deal": {
+    "dealId": "79706173711761622418946282184036742883",
+    "state": "delivered",
+    "steps": [
+      {
+        "tool": "propose_offer",
+        "state": "negotiating",
+        "ms": 1696
+      },
+      {
+        "tool": "accept_offer",
+        "state": "agreed",
+        "ms": 4386
+      },
+      {
+        "tool": "settle_deal",
+        "state": "delivered",
+        "ms": 12061
+      }
+    ],
+    "settlement": {
+      "kind": "shielded",
+      "txHash": "0x1676fc83089179504869c38d7367cd8488fbfb646899cb5e971cc4984b70847e",
+      "blockNumber": 30931405,
+      "inlineFunding": false
+    }
+  },
+  "withdraw": {
+    "rounds": [
+      {
+        "amount": "1",
+        "txHash": "0xeb6cf46cbb7c33253d2c6f568068df6050acbb20f03a3620207bb2afd3defc52",
+        "ms": 8878
+      }
+    ],
+    "remainderPrivate": "0"
+  },
+  "buyerEnd": {
+    "public": "2",
+    "private": "0"
+  },
+  "finality": {
+    "status": "pending",
+    "deferred": "hsk-mainnet-m1-2026-12-02-e5db5a",
+    "recheck": "pnpm e2e:finality"
+  },
+  "relayerGas": {
+    "before": "4.408759387235078828",
+    "after": "2.769452191699735487",
+    "spent": "1.639307195535343341",
+    "note": "includes the pre-run sweep and any first-run passport txs"
+  },
+  "explorer": "https://hsk.blockscout.com",
+  "pass": true,
+  "checks": [
+    {
+      "check": "relayer health (serves hsk-mainnet)",
+      "pass": true
+    },
+    {
+      "check": "buyer passport is registered at tier 1",
+      "pass": true
+    },
+    {
+      "check": "owner generated spend secrets locally and uploaded only tags",
+      "pass": true
+    },
+    {
+      "check": "prefund 1 via eip3009: vault funded and claimed",
+      "pass": true
+    },
+    {
+      "check": "negotiated deal delivered (offer 0.8, counter 1, shielded)",
+      "pass": true
+    },
+    {
+      "check": "buyer has no private balance left",
+      "pass": true
+    },
+    {
+      "check": "owner withdraw 1 to the buyer, nothing left private",
+      "pass": true
+    },
+    {
+      "check": "buyer received 1 back",
+      "pass": true
+    },
+    {
+      "check": "buyer ends with what it started with (the 1 recycles)",
+      "pass": true
+    },
+    {
+      "check": "auditor verified the shielded disclosure (latest block)",
+      "pass": true
+    },
+    {
+      "check": "pool token balance = accountedBalance + unaccounted HSP-fee dust",
+      "pass": true
+    },
+    {
+      "check": "every credited deposit is a fixed amount",
+      "pass": true
+    },
+    {
+      "check": "note states: no reserved or pending-insert notes remain",
+      "pass": true
+    },
+    {
+      "check": "no open or duplicate operations in the buyer journal",
+      "pass": true
+    },
+    {
+      "check": "budget: pre-funded deal <= 60 s",
+      "pass": true
+    },
+    {
+      "check": "budget: full seller withdraw <= 60 s",
+      "pass": true
+    }
+  ],
+  "timings": {
+    "boot": 1651,
+    "deposit": 10157,
+    "pre-funded-deal": 18751,
+    "seller-withdraw": 10895
+  }
+}
