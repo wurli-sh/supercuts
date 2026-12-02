@@ -6,8 +6,9 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { PUBLISHED } from "./release-packages.mjs";
 
-export const PUBLISHED = ["sdk/core", "sdk/store", "sdk/shielded", "sdk/transport", "sdk/evm", "sdk/hsp", "sdk/prover", "sdk/coordinator", "mcp-server", "packaging/supercuts-cli"];
+export { PUBLISHED };
 const root = resolve(import.meta.dirname, "..");
 const env = { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` };
 const work = mkdtempSync(join(tmpdir(), "sc-release-"));
