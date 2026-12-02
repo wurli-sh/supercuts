@@ -1,7 +1,3 @@
-<!-- DEMO BANNER PLACEHOLDER. Add the approved still at docs/assets/demo-banner.png, then enable:
-<img src="docs/assets/demo-banner.png" width="100%" alt="Supercuts settlement demo / Supercuts 정산 시연" />
--->
-
 # Judging Supercuts
 
 On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. When an audit is needed, either side discloses one deal and the auditor checks the signed terms against the chain. The live evidence covers HSP on HSK testnet and EIP-3009 on HSK mainnet.
@@ -15,12 +11,14 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | HSK Chain Horizon Hackathon, Seoul | Track 2 · Agent Payments & A2A Settlement / 트랙 2 · 에이전트 결제 및 A2A 정산 |
 | HSP integration / HSP 연동 | [HSP QA funding and public payment / HSP QA 자금 조달 및 공개 결제](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) |
 | HSK mainnet deployment / HSK 메인넷 배포 | [Deployment manifest / 배포 매니페스트](config/deployments/hsk-mainnet.json) · [Finalized settlement evidence / 최종 확정 정산 증거](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) |
-| Demo video / 시연 영상 | `<DEMO_VIDEO_URL>` |
+| Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
+| Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
+| npm packages / npm 패키지 | [CLI, MCP server and TypeScript SDK / CLI, MCP 서버 및 TypeScript SDK](README.md#published-packages) |
 | Submission page / 제출 페이지 | `<SUBMISSION_URL>` |
 
 **한국어 · 제출 자료**
 
-트랙 2 심사에는 테스트넷 HSP 연동과 메인넷 정산을 각각 확인할 수 있는 증거를 제공합니다. 영상과 제출 페이지 주소를 확정하면 표의 자리표시자를 교체합니다.
+트랙 2 심사에는 테스트넷 HSP 연동과 메인넷 정산을 각각 확인할 수 있는 증거를 제공합니다. 공개 영상에서 거래 흐름과 시연을 볼 수 있습니다.
 
 ## Fast review
 

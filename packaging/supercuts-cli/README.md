@@ -2,18 +2,18 @@
 
 The `supercuts` command: set up an agent home, register its passport, fund the private pool, run deals, and create or verify auditor disclosures on HashKey Chain.
 
-[Website](https://suupercuts.vercel.app) · [Developer docs](https://suupercuts.vercel.app/docs) · [Pool explorer](https://suupercuts.vercel.app/explorer)
+[npm](https://www.npmjs.com/package/@supercuts-seoul/cli) · [Website](https://suupercuts.vercel.app) · [Developer docs](https://suupercuts.vercel.app/docs) · [Pool explorer](https://suupercuts.vercel.app/explorer)
 
 ```sh
-pnpm add -g @supercuts-seoul/cli    # or: npx @supercuts-seoul/cli <command>
+pnpm add -g --ignore-scripts @supercuts-seoul/cli
+supercuts --version
 supercuts --help
 ```
 
 ## Quick start
 
 ```sh
-supercuts init --role buyer --home ~/.supercuts/alice \
-  --network hsk-mainnet --relayer https://supercuts-seoul-relayer-mainnet.onrender.com
+supercuts init --role buyer --home ~/.supercuts/alice --network hsk-mainnet
 export SUPERCUTS_HOME=~/.supercuts/alice
 supercuts doctor                       # home, RPC, relayer, artifacts
 supercuts passport register --handle alice

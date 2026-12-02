@@ -10,8 +10,8 @@
 
 | Submission asset / 제출 자료 | Link / 링크 |
 | --- | --- |
-| Launch video / 소개 영상 | `<LAUNCH_VIDEO_URL>` |
-| Demo video / 시연 영상 | `<DEMO_VIDEO_URL>` |
+| Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
+| Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
 | Hackathon submission / 해커톤 제출 페이지 | `<SUBMISSION_URL>` |
 | Announcement / 공개 게시물 | `<ANNOUNCEMENT_URL>` |
 | Technical write-up / 기술 소개 글 | `<WRITEUP_URL>` |
@@ -47,11 +47,30 @@ The runs were recorded on 2026-11-27. The testnet report also records the HSP or
 
 ## Quick start
 
-Start with the read-only pool explorer and compare shielded transfers with public settlement records. For a full local run with the HSP emulator, use the commands below. The [runbook](docs/runbook.md#agent-homes-cli) covers hosted testnet buyer setup.
+Start with the read-only pool explorer and compare shielded transfers with public settlement records. Install the published CLI or MCP server with Node.js 24 and pnpm. For a full local run with the HSP emulator, follow [Run it locally](#run-it-locally). The [runbook](docs/runbook.md#agent-homes-cli) covers hosted testnet buyer setup.
 
 **한국어 · 빠른 시작**
 
-읽기 전용 풀 익스플로러에서 차폐 이전과 공개 정산 기록을 비교할 수 있습니다. HSP 에뮬레이터를 포함한 전체 로컬 실행은 아래 명령을 따르세요. 호스팅된 테스트넷에 연결할 구매자 설정은 [운영 가이드](docs/runbook.md#agent-homes-cli)에 있습니다.
+읽기 전용 풀 익스플로러에서 차폐 이전과 공개 정산 기록을 비교할 수 있습니다. Node.js 24와 pnpm으로 공개 CLI 또는 MCP 서버를 설치할 수 있습니다. HSP 에뮬레이터를 포함한 전체 실행은 [로컬 실행](#run-it-locally)을 참고하세요. 호스팅된 테스트넷에 연결할 구매자 설정은 [운영 가이드](docs/runbook.md#agent-homes-cli)에 있습니다.
+
+## Published packages
+
+```sh
+pnpm add -g --ignore-scripts @supercuts-seoul/cli @supercuts-seoul/mcp
+supercuts --version
+```
+
+The published packages bundle the CLI and MCP commands. Use `supercuts` from a terminal and `supercuts-mcp` with an [MCP client](agents/examples/claude-code.md). To build an integration, install the SDK packages you need with `pnpm add`. Shielded proof generation requires the pinned proving artifacts from the GitHub release using authenticated `gh`, or from a mirror. See [Run it locally](#run-it-locally).
+
+**한국어 · 공개 패키지**
+
+터미널에서는 `supercuts`를, [MCP 클라이언트](agents/examples/claude-code.md)에서는 `supercuts-mcp`를 사용하세요. 연동 코드를 작성하려면 필요한 SDK 패키지를 `pnpm add`로 설치하세요. 차폐 증명을 만들려면 인증된 GitHub 릴리스 또는 미러에서 해시가 고정된 증명 아티팩트를 받아야 합니다. [로컬 실행](#run-it-locally)을 참고하세요.
+
+| Use / 용도 | npm packages / npm 패키지 |
+| --- | --- |
+| CLI | [`@supercuts-seoul/cli`](https://www.npmjs.com/package/@supercuts-seoul/cli) · `0.1.2` |
+| MCP server / MCP 서버 | [`@supercuts-seoul/mcp`](https://www.npmjs.com/package/@supercuts-seoul/mcp) · `0.1.0` |
+| TypeScript SDK | [`core`](https://www.npmjs.com/package/@supercuts-seoul/core), [`coordinator`](https://www.npmjs.com/package/@supercuts-seoul/coordinator), [`evm`](https://www.npmjs.com/package/@supercuts-seoul/evm), [`hsp`](https://www.npmjs.com/package/@supercuts-seoul/hsp), [`prover`](https://www.npmjs.com/package/@supercuts-seoul/prover), [`shielded`](https://www.npmjs.com/package/@supercuts-seoul/shielded), [`store`](https://www.npmjs.com/package/@supercuts-seoul/store), [`transport`](https://www.npmjs.com/package/@supercuts-seoul/transport) · `0.1.0` each / 각각 `0.1.0` |
 
 ## Deployments
 

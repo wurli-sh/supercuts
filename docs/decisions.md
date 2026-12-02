@@ -489,6 +489,8 @@ disclosure and all four settlement receipts were checked against finalized block
 - **Published set, v0.1.0:** the 8 SDK packages (`core`, `store`, `shielded`, `transport`, `evm`, `hsp`, `prover`,
   `coordinator`), `@supercuts-seoul/mcp` (bin `supercuts-mcp`) and `@supercuts-seoul/cli` (bin `supercuts`). `private`
   is removed from those 10 only; services, agents, circuits, contracts, scripts and web stay private.
+- **2026-12-02:** CLI `0.1.2` is available on npm with the hosted mainnet relayer as the default for `hsk-mainnet`.
+  MCP and the eight SDK packages are at `0.1.0`. [Published packages](../README.md#published-packages)
 - **Build:** `scripts/build-package.ts` (each package's `build` and `prepack`) bundles `src/index.ts`, the bins and the
   prover's `child.ts` with esbuild into ESM `dist/` (dependencies external, `config/*.json` inlined) and emits `.d.ts`
   with tsc. `publishConfig` swaps `exports`/`bin` to `dist`, so the workspace keeps running the TypeScript sources.

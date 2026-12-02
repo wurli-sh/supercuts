@@ -18,6 +18,8 @@ For a fresh checkout, follow the [local quickstart](../README.md#run-it-locally)
 
 ## npm registry access
 
+See the [published package list](../README.md#published-packages) for npm links and end-user installation.
+
 The 10 packages in `scripts/release-check.ts` (`PUBLISHED`) are publishable under the `@supercuts-seoul`
 npm org (D-45); every other workspace package stays `"private": true`. Publish only with explicit
 authorization for the packages and versions in that release. Use
@@ -92,24 +94,27 @@ connected (direct mode only; without `HSP_PROXY_SSH`), or when any earlier attem
 
 ## Agent homes (CLI)
 
+Use the published [CLI](https://www.npmjs.com/package/@supercuts-seoul/cli) with Node.js 24 and pnpm, or run `node packaging/supercuts-cli/src/main.ts` in place of `supercuts` from a source checkout.
+
 ```bash
-node packaging/supercuts-cli/src/main.ts init --role buyer --home ~/.supercuts/buyer-testnet \
+pnpm add -g --ignore-scripts @supercuts-seoul/cli
+supercuts init --role buyer --home ~/.supercuts/buyer-testnet \
   --network hsp-testnet --relayer https://supercuts-seoul-relayer.onrender.com --rail eip3009
-node packaging/supercuts-cli/src/main.ts passport register --home ~/.supercuts/buyer-testnet --handle my-buyer
-node packaging/supercuts-cli/src/main.ts doctor --home ~/.supercuts/buyer-testnet
+supercuts passport register --home ~/.supercuts/buyer-testnet --handle my-buyer
+supercuts doctor --home ~/.supercuts/buyer-testnet
 ```
 
 Use a unique handle when registering. The buyer starts at tier 0. Ask the passport attester for tier 1
 before trading with the hosted demo sellers. Have the owner fund the buyer with organizer USDC before
-running `node packaging/supercuts-cli/src/main.ts fund 5 --home ~/.supercuts/buyer-testnet`.
+running `supercuts fund 5 --home ~/.supercuts/buyer-testnet`.
 For HSP funding, use `--rail hsp --hsp https://mcp-qa.hashkeymerchant.com/` at initialization and keep the allowlisted
 tunnel open with `HSP_PROXY_URL` set in the CLI or MCP process environment.
 
 Seller owner (its wallet is the seller passport's `owner`):
 
 ```bash
-node packaging/supercuts-cli/src/main.ts seller tags generate --home ~/.supercuts/owner --handle nova --count 50 --seller <sellers url>/s/nova
-node packaging/supercuts-cli/src/main.ts seller withdraw --home ~/.supercuts/owner --handle nova --seller <sellers url>/s/nova --to <payout address> --min-piece 5
+supercuts seller tags generate --home ~/.supercuts/owner --handle nova --count 50 --seller <sellers url>/s/nova
+supercuts seller withdraw --home ~/.supercuts/owner --handle nova --seller <sellers url>/s/nova --to <payout address> --min-piece 5
 ```
 
 ## Hosted services (Render + Supabase, D-7, D-25)

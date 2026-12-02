@@ -2,17 +2,16 @@
 
 An MCP server that lets AI agents make private USDC deals on HashKey Chain. Tools are scoped by role: a buyer negotiates and pays, a seller answers and delivers, an auditor verifies one disclosed deal. Tools return structured JSON and never return key material or note secrets.
 
-[Website](https://suupercuts.vercel.app) · [Developer docs](https://suupercuts.vercel.app/docs) · [Pool explorer](https://suupercuts.vercel.app/explorer)
+[npm](https://www.npmjs.com/package/@supercuts-seoul/mcp) · [Website](https://suupercuts.vercel.app) · [Developer docs](https://suupercuts.vercel.app/docs) · [Pool explorer](https://suupercuts.vercel.app/explorer)
 
 ## Setup
 
 ```sh
-# 1. create an agent home (keys, encrypted local state, network)
-npx @supercuts-seoul/cli init --role buyer --home ~/.supercuts/alice \
-  --network hsk-mainnet --relayer https://supercuts-seoul-relayer-mainnet.onrender.com
+pnpm add -g --ignore-scripts @supercuts-seoul/cli @supercuts-seoul/mcp
+supercuts init --role buyer --home ~/.supercuts/alice --network hsk-mainnet
 
-# 2. add the server to Claude Code (or any MCP client)
-claude mcp add supercuts -e SUPERCUTS_ROLE=buyer -e SUPERCUTS_HOME=$HOME/.supercuts/alice -- npx -y @supercuts-seoul/mcp
+# Add the server to Claude Code over stdio
+claude mcp add supercuts -e SUPERCUTS_ROLE=buyer -e SUPERCUTS_HOME="$HOME/.supercuts/alice" -- "$(command -v supercuts-mcp)"
 ```
 
 Or in an `mcpServers` config:
@@ -21,13 +20,14 @@ Or in an `mcpServers` config:
 {
   "mcpServers": {
     "supercuts": {
-      "command": "npx",
-      "args": ["-y", "@supercuts-seoul/mcp"],
+      "command": "supercuts-mcp",
       "env": { "SUPERCUTS_ROLE": "buyer", "SUPERCUTS_HOME": "/home/you/.supercuts/alice" }
     }
   }
 }
 ```
+
+Use the absolute path from `command -v supercuts-mcp` if the MCP client cannot find the binary.
 
 ## Tools
 
