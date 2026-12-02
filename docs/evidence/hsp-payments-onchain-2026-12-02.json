@@ -1,7 +1,7 @@
 {
   "network": "hsp-testnet",
   "chainId": 133,
-  "generatedAt": "2026-12-02T14:43:09.972Z",
+  "generatedAt": "2026-12-02T14:54:15.075Z",
   "method": "Read from the chain via the HSK testnet Blockscout API. A payment is an HSP payment when its transaction sender is HSP's gateway relayer. Recipients are classified as a shielded-pool deposit vault (it released its balance to the current or an earlier hsp-testnet pool; poolClaimTx), the demo seller (public deal) or the deployer (access probe).",
   "hspGateway": "0x85afd346143690afbec392524a8bae1e9ea8f500",
   "payerWallet": "0xb3ae212fc18a0551e64981a873a6af3ee996e979",
@@ -216,6 +216,8 @@
       "time": "2026-11-27T13:35:52.000000Z",
       "poolClaimTx": "0x0342a6d42cf47b0174b48ed339744916479e8d96528e413f05740d38606b6f16",
       "pool": "0x6bb40c8486c03bf62f218235f9dfce333a28886b",
+      "flowId": "f4163e89-d319-4172-8a60-7c8775795ef2",
+      "runReport": "docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json",
       "link": "https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c"
     },
     {
@@ -243,7 +245,7 @@
       "block": 36299997,
       "time": "2026-11-27T13:37:30.000000Z",
       "flowId": "d115b426-b1f2-4add-a6a4-8c16d9c93333",
-      "runReport": "docs/evidence/hsp-payments-onchain-2026-12-02.json",
+      "runReport": "docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json",
       "link": "https://testnet-explorer.hskchain.net/tx/0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b"
     },
     {

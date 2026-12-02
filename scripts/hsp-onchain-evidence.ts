@@ -52,13 +52,14 @@ async function sender(tx: string) {
 function knownFlows(): Map<string, { flowId: string; file: string }> {
   const dir = resolve(root, "docs/evidence");
   const found = new Map<string, { flowId: string; file: string }>();
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+  // Skip this script's own output, so a regenerated report never cites itself.
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("hsp-payments-onchain-"))) {
     const walk = (o: unknown): void => {
       if (Array.isArray(o)) return o.forEach(walk);
       if (!o || typeof o !== "object") return;
       const rec = o as Record<string, unknown>;
       const flowId = (rec.flowId ?? rec.flow_id) as string | undefined;
-      const tx = (rec.tx ?? rec.txHash ?? rec.tx_hash ?? rec.transactionHash) as string | undefined;
+      const tx = (rec.fundingTx ?? rec.tx ?? rec.txHash ?? rec.tx_hash ?? rec.transactionHash) as string | undefined;
       if (typeof flowId === "string" && typeof tx === "string" && /^0x[0-9a-fA-F]{64}$/.test(tx)) found.set(tx.toLowerCase(), { flowId, file });
       Object.values(rec).forEach(walk);
     };
