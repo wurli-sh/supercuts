@@ -28,7 +28,7 @@ Fund the printed wallet with USDC only. No gas token is needed, because the rela
 
 | Command | What it does |
 | --- | --- |
-| `init --role buyer\|seller\|auditor --home <dir> --network <n> --relayer <url>` | create an agent home: keys, state key, local database, config |
+| `init --role buyer\|seller\|auditor --home <dir> --network <n> [--relayer <url>]` | create an agent home: keys, state key, local database, config. `--relayer` defaults to the hosted relayer on `hsk-mainnet` and `hsp-testnet` |
 | `passport register --handle <h> [--endpoint <url>] [--per-deal 40 --daily 200 --min-tier 1 --shielded-above 5 --shielded-only]` | register the passport and spend policy on chain |
 | `proofs install [--base-url <url>] [--with-rapidsnark]` | download and pin-check the proving keys |
 | `fund <amount>` | pre-fund the private pool |

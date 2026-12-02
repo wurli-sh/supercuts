@@ -36,7 +36,7 @@ const done = await buyer.settleDeal(dealId);            // private transfer, the
 console.log(done.state);                                // "delivered"
 ```
 
-Create the agent home first with the CLI: `npx @supercuts-seoul/cli init --role buyer --home ~/.supercuts/alice --network hsk-mainnet --relayer https://supercuts-seoul-relayer-mainnet.onrender.com`.
+Create the agent home first with the CLI: `npx @supercuts-seoul/cli init --role buyer --home ~/.supercuts/alice --network hsk-mainnet` (it uses the hosted mainnet relayer unless you pass `--relayer <url>`).
 
 ## Requirements
 

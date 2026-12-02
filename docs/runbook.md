@@ -56,7 +56,8 @@ and must meet [npm's publishing authentication requirements](https://docs.npmjs.
 
 ### Release procedure
 
-1. Bump `version` in all 10 packages together, then run `pnpm verify` and `pnpm release:check`. Both must pass.
+1. Bump `version` in the packages that changed, then run `pnpm verify`. For a release of all 10, also run `pnpm release:check`
+   (its "versions free on npm" check fails when some packages keep a published version). Both must pass.
 2. Commit the bump to `main`.
 3. Publish in dependency order. `prepack` rebuilds `dist/`, and pnpm rewrites `workspace:*` to the exact version:
 
@@ -67,7 +68,14 @@ for d in sdk/core sdk/store sdk/shielded sdk/transport sdk/evm sdk/hsp sdk/prove
 done
 ```
 
-4. Smoke-test from the registry: `npx -y @supercuts-seoul/cli --version` and `npx -y @supercuts-seoul/cli doctor --home <home>`.
+4. Check that each version is live: `npm view @supercuts-seoul/<pkg> dist-tags --prefer-online`. A token publish can
+   print "Published" and still land in npm staging, where the version stays hidden. The npm account owner approves it
+   with 2FA on npmjs.com under Account Settings → Staged Packages. A staged version number cannot be published again
+   (`409 Cannot publish over previously staged version`), so bump to the next patch instead of retrying. On
+   2026-12-02, CLI 0.1.1 and 0.1.2 carry the same code; 0.1.1 is deprecated.
+5. Smoke-test from the registry with `--prefer-online` (npm caches package lists):
+   `npx -y --prefer-online @supercuts-seoul/cli --version`, then
+   `npx -y @supercuts-seoul/cli init --role auditor --network hsk-mainnet --home <home>` and `... doctor --home <home>`.
 
 ## Owner steps and readiness (plan §0 rule 4)
 
