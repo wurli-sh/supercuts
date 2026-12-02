@@ -46,9 +46,9 @@ payment (`docs/evidence/hsp-payment-2026-11-27.json`) through `AgenticClient`, s
 
 ## Verified runs
 
-**All HSP payments, from the chain.** HSP's gateway sent 18 USDC payments for Supercuts on HSK testnet (chain 133) on
-2026-11-27 and 2026-11-28. Of these, 12 funded shielded-pool deposit vaults (eleven 5 USDC, one 50 USDC) and the pool claimed each one. Five paid the
-demo seller in public deals (3 USDC each), and one was the access check. Another 31 payments used direct EIP-3009. A payment counts as HSP only
+**All HSP payments, from the chain.** HSP's gateway sent 24 USDC payments for Supercuts on HSK testnet (chain 133) between
+2026-11-27 and 2026-12-02. Of these, 16 funded shielded-pool deposit vaults (thirteen 5 USDC, two 10 USDC, one 50 USDC) and the pool claimed each one. Seven paid the
+demo seller in public deals (3 USDC each), and one was the access check. Another 34 payments used direct EIP-3009. A payment counts as HSP only
 when HSP's gateway relayer `0x85Afd346143690AFbEc392524A8bae1e9ea8f500` sent the transaction. `node scripts/hsp-onchain-evidence.ts` rebuilds the list from
 the testnet explorer API. [On-chain HSP payment list](evidence/hsp-payments-onchain-2026-12-02.json)
 
