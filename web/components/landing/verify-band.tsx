@@ -3,7 +3,7 @@ import type { Deployment } from "@/lib/generated/config";
 import { Statement } from "@/components/site/section";
 import { shortHex } from "@/lib/deployments";
 import { GITHUB_URL } from "@/lib/site";
-import { tr, type Text } from "@/lib/i18n";
+import { localizedPath, tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 const FAQ_REST: readonly { q: Text; a: Text }[] = [
@@ -19,7 +19,7 @@ function Ext({ href, children }: { href: string | null; children: React.ReactNod
   const external = /^https?:/.test(href);
   return (
     <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="group inline-flex items-center gap-1 text-night-ink transition-colors duration-200 ease-out hover:text-blue-ice">
-      {children} <ArrowUpRight aria-hidden className="size-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      {children} <ArrowUpRight aria-hidden className="size-3.5 shrink-0 motion-safe:transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
     </a>
   );
 }
@@ -60,7 +60,7 @@ export async function VerifyBand({ deployment }: { deployment: Deployment | null
                 <Ext href={addr(deployment.passport)}>{t({ en: "Passport", ko: "패스포트" })} {shortHex(deployment.passport)}</Ext>
               </>
             ) : null}
-            <Ext href="/explorer">{t({ en: "Watch the pool live", ko: "풀 실시간 보기" })}</Ext>
+            <Ext href={localizedPath("/explorer", lang)}>{t({ en: "Watch the pool live", ko: "풀 실시간 보기" })}</Ext>
             <Ext href={GITHUB_URL}>{t({ en: "Read the source", ko: "소스 코드 보기" })}</Ext>
           </p>
         </div>

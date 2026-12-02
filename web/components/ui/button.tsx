@@ -4,11 +4,13 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Route } from "next";
 import type { ReactNode } from "react";
+import { useLocale } from "@/components/locale-provider";
+import { localizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 
 /**
  * wisp's layered button: colour, gloss and an inset highlight, with a CSS press (scale 0.97). No hover lift: buttons
- * are hovered frequently, so hover changes only the colour. `mono` adds a square icon cell. Colour transitions take 180 ms.
+ * are hovered frequently, so hover changes only the colour. `mono` adds a square icon cell. Colour transitions take 150 ms.
  */
 type Variant = "primary" | "secondary" | "ghost" | "mono" | "mono-outline" | "night";
 type Size = "sm" | "md" | "lg";
@@ -31,7 +33,7 @@ const SIZES: Record<Size, string> = {
 export function buttonClasses({ variant = "primary", size = "md", className }: { variant?: Variant; size?: Size; className?: string }) {
   return cn(
     "group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 font-medium whitespace-nowrap select-none",
-    "transition duration-150 ease-out motion-safe:not-disabled:active:scale-97",
+    "transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:not-disabled:active:scale-97",
     "disabled:cursor-not-allowed disabled:opacity-50",
     VARIANTS[variant],
     SIZES[size],
@@ -53,7 +55,7 @@ export function IconCell({ children, tone = "light" }: { children: ReactNode; to
 export function Arrow({ up = false }: { up?: boolean }) {
   const Icon = up ? ArrowUpRight : ArrowRight;
   return (
-    <Icon aria-hidden className={cn("size-4 shrink-0 transition-transform duration-200 ease-out", up ? "group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" : "group-hover/btn:translate-x-0.5")} />
+    <Icon aria-hidden className={cn("size-4 shrink-0 motion-safe:transition-transform duration-200 ease-out", up ? "motion-safe:group-hover/btn:-translate-y-0.5 motion-safe:group-hover/btn:translate-x-0.5" : "motion-safe:group-hover/btn:translate-x-0.5")} />
   );
 }
 
@@ -69,13 +71,14 @@ export function Button({ type = "button", disabled, onClick, ...p }: Common & { 
 
 /** A link styled as a button. Internal paths use next/link; anything else opens in a new tab. */
 export function ButtonLink({ href, ...p }: Common & { href: string }) {
+  const locale = useLocale();
   const external = /^https?:/.test(href);
   return external ? (
     <a href={href} target="_blank" rel="noreferrer" data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
       {p.children}
     </a>
   ) : (
-    <Link href={href as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
+    <Link href={localizedPath(href, locale) as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
       {p.children}
     </Link>
   );

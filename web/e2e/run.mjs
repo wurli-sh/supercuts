@@ -182,6 +182,18 @@ async function main() {
       assert(bad.length === 0, bad.join(", "));
       return `${internal.length} internal, ${links.length - internal.length} external not fetched`;
     });
+    check("landing: mobile menu Escape restores focus to its trigger", () => {
+      ab("set", "viewport", "390", "900");
+      try {
+        ab("find", "role", "button", "click", "--name", "Menu");
+        ab("press", "Tab");
+        assert(evalJs("document.activeElement.closest('#mobile-nav') !== null"), "Tab should enter the menu");
+        ab("press", "Escape");
+        assert(evalJs("document.getElementById('mobile-nav').hidden && document.activeElement.dataset.testid === 'menu-button'"), "Escape should close the menu and restore focus");
+      } finally {
+        ab("set", "viewport", "1440", "900");
+      }
+    });
     check("landing: the privacy toggle switches views", () => {
       ab("find", "role", "button", "click", "--name", "The agents");
       const agents = evalJs("[document.querySelector('[data-testid=privacy-card]').dataset.viewer, document.querySelectorAll('[data-testid=privacy-card] dd[data-state=hide]').length]");
@@ -341,6 +353,28 @@ async function main() {
       return "testnet live, mainnet live";
     });
 
+    if (fixture) {
+      check("explorer: long activity counts wrap on a phone", () => {
+        ab("set", "viewport", "390", "900");
+        try {
+          evalJs(`(async () => {
+            const fetchActual = window.fetch;
+            const data = await (await fetchActual("/api/pool-activity")).json();
+            data.summary.counts.notes = 999999;
+            data.summary.counts.deals = 999999;
+            window.fetch = (url, ...args) => String(url).startsWith("/api/pool-activity")
+              ? Promise.resolve(Response.json(data))
+              : fetchActual(url, ...args);
+          })()`);
+          ab("find", "role", "button", "click", "--name", "Refresh activity");
+          ab("wait", "--text", "ninety-nine thousand");
+          assert(evalJs("document.documentElement.scrollWidth <= innerWidth"), "long activity counts overflow");
+        } finally {
+          ab("set", "viewport", "1440", "900");
+        }
+      });
+    }
+
     // ---- docs and llms.txt
     pageChecks(base, "/docs", "docs");
     check("docs: sections for quickstart, MCP, CLI and SDK, with all three figures", () => {
@@ -364,19 +398,47 @@ async function main() {
       ab("set", "media", "no-preference");
       assert(a === b, "timeline still changes under reduced motion");
     });
-    check("i18n: the flag switch renders Korean, then English again", () => {
+    check("i18n: language links preserve the page and selected network", () => {
       ab("open", new URL("/", base).href);
-      ab("find", "role", "button", "click", "--name", "한국어");
-      ab("wait", "--fn", "document.documentElement.lang === 'ko' && document.querySelector('h1')?.textContent.includes('에이전트')");
-      const ko = evalJs("[document.querySelector('[data-testid=rail-nav] a[href=\"/\"] ~ div a')?.textContent ?? '', document.querySelector('[aria-label=\"한국어\"]').getAttribute('aria-pressed')]");
-      ab("open", new URL("/explorer", base).href);
-      // a cold production render reads the chain on the server first, which can pass the 25 s default: allow one retry
-      const koSentence = "/숨깁니다/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')";
-      try { ab("wait", "--fn", koSentence); } catch { ab("wait", "--fn", koSentence); }
-      ab("find", "role", "button", "click", "--name", "English");
-      ab("wait", "--fn", "document.documentElement.lang === 'en' && /hides?/.test(document.querySelector('[data-testid=explorer-sentence]')?.textContent ?? '')");
-      assert(ko[1] === "true", `Korean flag pressed: ${ko[1]}`);
-      return "ko -> en";
+      ab("find", "role", "link", "click", "--name", "한국어");
+      ab("wait", "--fn", "location.pathname === '/ko' && document.documentElement.lang === 'ko' && document.querySelector('h1')?.textContent.includes('에이전트')");
+      const current = evalJs("document.querySelector('[data-testid=rail-nav] [hreflang=ko]').getAttribute('aria-current')");
+      assert(current === "page", "Korean link should be current");
+      ab("click", '[data-testid="hero-explorer"]');
+      ab("wait", "--fn", "location.pathname === '/ko/explorer' && document.documentElement.lang === 'ko'");
+      ab("find", "role", "button", "click", "--name", "테스트넷 · 체인 133");
+      ab("wait", "--fn", "location.pathname === '/ko/explorer' && location.search.includes('network=testnet')");
+      ab("find", "role", "link", "click", "--name", "English");
+      ab("wait", "--fn", "location.pathname === '/explorer' && location.search.includes('network=testnet') && document.documentElement.lang === 'en'");
+    });
+    check("SEO: robots, sitemap and localized metadata agree on canonical URLs", () => {
+      const get = (path) => execFileSync("curl", ["-fsS", "-m", "30", "-A", "Googlebot", new URL(path, base).href], { encoding: "utf8" });
+      const sitemapUrl = new URL(get("/robots.txt").match(/^Sitemap: (\S+)/m)?.[1]);
+      assert(sitemapUrl.pathname === "/sitemap.xml", "robots.txt should link to the sitemap");
+      const sitemap = get(sitemapUrl.pathname);
+      const canonicals = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+      assert(canonicals.length === 6, `sitemap contains ${canonicals.length} URLs`);
+      const titles = new Set();
+      for (const [en, ko] of [["/", "/ko"], ["/docs", "/ko/docs"], ["/explorer", "/ko/explorer"]]) {
+        for (const [path, lang] of [[en, "en"], [ko, "ko"]]) {
+          const canonical = new URL(path, sitemapUrl).href;
+          assert(canonicals.includes(canonical), `missing ${path} in sitemap`);
+          const html = get(path === "/explorer" ? "/explorer?network=testnet" : path);
+          const head = html.split("</head>", 1)[0];
+          assert(head.includes(`<html lang="${lang}"`), `wrong HTML language for ${path}`);
+          assert(new URL(head.match(/rel="canonical" href="([^"]+)"/)?.[1]).href === canonical, `wrong canonical for ${path}`);
+          for (const [code, alternate] of [["en", en], ["ko", ko], ["x-default", en]]) {
+            const href = head.match(new RegExp(`hrefLang="${code}" href="([^"]+)"`))?.[1];
+            assert(href && new URL(href).href === new URL(alternate, sitemapUrl).href, `missing ${code} alternate on ${path}`);
+          }
+          const title = head.match(/<title>([^<]+)<\/title>/)?.[1];
+          assert(title?.includes("Supercuts") && !titles.has(title), `missing or duplicate title for ${path}`);
+          titles.add(title);
+          const ogUrl = head.match(/property="og:url" content="([^"]+)"/)?.[1];
+          assert(head.includes('name="description"') && ogUrl && new URL(ogUrl).href === canonical, `incomplete metadata for ${path}`);
+          if (path === "/") assert(html.includes('"@type":"WebSite"'), "homepage is missing WebSite structured data");
+        }
+      }
     });
     check("llms.txt: plain text with the MCP, CLI and SDK sections", () => {
       const body = execFileSync("curl", ["-s", "-m", "30", "-D", "-", new URL("/llms.txt", base).href], { encoding: "utf8" });

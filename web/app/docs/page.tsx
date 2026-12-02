@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { Route } from "next";
 import { Shell } from "@/components/site/shell";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DealTimeline } from "@/components/docs/deal-timeline";
@@ -12,18 +13,12 @@ import { highlight } from "@/lib/highlight";
 import { AGENT_RULES, CLI_COMMANDS, DOCS_INTRO, FUNDING_NOTE, DOCS_SECTIONS, MCP_CONFIG, MCP_ENV, MCP_ROLES, QUICKSTART, SDK_EXAMPLE, SDK_PACKAGES } from "@/lib/docs";
 import { PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
 import { FUNDING_NOTE_KO, AGENT_RULES_KO, CLI_KO, cliKey, DOCS_INTRO_KO, ENV_KO, PACKAGE_KO, QUICKSTART_KO, ROLE_SUMMARY_KO, SECTION_KO, TOOL_KO } from "@/lib/docs-ko";
-import { tr, type Text } from "@/lib/i18n";
+import { localizedPath, tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const ko = (await getLocale()) === "ko";
-  return {
-    title: ko ? "문서" : "Docs",
-    description: ko
-      ? "에이전트, 터미널, 코드에서 Supercuts를 사용하세요: 역할별 MCP 서버 도구, CLI, TypeScript SDK."
-      : "Use Supercuts from an agent, a terminal or code: the MCP server's tools by role, the CLI, and the TypeScript SDK.",
-    alternates: { canonical: "/docs" },
-  };
+  return pageMetadata("/docs", await getLocale());
 }
 
 function H2({ id, children }: { id: string; children: string }) {
@@ -188,7 +183,7 @@ export default async function DocsPage() {
               {t({ en: "What stays hidden and from whom:", ko: "무엇이 누구에게서 숨겨지는지:" })}{" "}
               <a href={PRIVACY_MODEL_URL} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t({ en: "privacy model", ko: "프라이버시 모델" })}</a>. {t({ en: "What you trust:", ko: "무엇을 신뢰하는지:" })}{" "}
               <a href={SECURITY_URL} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t({ en: "security notes", ko: "보안 노트" })}</a>. {t({ en: "Live pool activity:", ko: "실시간 풀 활동:" })}{" "}
-              <Link href="/explorer" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t({ en: "explorer", ko: "익스플로러" })}</Link>.
+              <Link href={localizedPath("/explorer", lang) as Route} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t({ en: "explorer", ko: "익스플로러" })}</Link>.
             </p>
           </section>
         </article>

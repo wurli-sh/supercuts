@@ -9,9 +9,9 @@ export async function CopyCommand({ command, className }: { command: string; cla
   const lang = await getLocale();
   const t = (x: { en: string; ko: string }) => tr(lang, x);
   return (
-    <div className={cn("inline-flex h-10 max-w-full min-w-0 items-center gap-3 border border-line bg-surface pr-1 pl-3 font-mono text-xs text-ink", className)}>
+    <div className={cn("inline-flex min-h-10 max-w-full min-w-0 items-center gap-3 border border-line bg-surface py-1 pr-1 pl-3 font-mono text-xs text-ink", className)}>
       <span aria-hidden className="text-ink-faint">$</span>
-      <code className="code language-bash min-w-0 flex-1 truncate" dangerouslySetInnerHTML={{ __html: highlight(command, "bash") }} />
+      <code className="code language-bash min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: highlight(command, "bash") }} />
       <CopyButton content={command} aria-label={t({ en: "Copy command", ko: "명령어 복사" })} copiedLabel={t({ en: "Command copied", ko: "명령어 복사됨" })} />
     </div>
   );

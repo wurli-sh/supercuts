@@ -4,7 +4,7 @@ import type { Route } from "next";
 import { ButtonLink, Arrow } from "@/components/ui/button";
 import { DOCS_URL, GITHUB_URL, LICENSE_URL, PRIVACY_MODEL_URL, SECURITY_URL } from "@/lib/site";
 import { Wordmark } from "./mark";
-import { tr, type Text } from "@/lib/i18n";
+import { localizedPath, tr, type Text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 const COLUMNS: readonly { title: Text; links: readonly { href: string; label: Text }[] }[] = [
@@ -51,7 +51,7 @@ export async function Footer() {
               <ul role="list" className="grid gap-2">
                 {c.links.map((l) => (
                   <li key={l.href + l.label.en}>
-                    <FooterLink href={l.href} label={t(l.label)} />
+                    <FooterLink href={l.href.startsWith("/") && l.href !== "/llms.txt" ? localizedPath(l.href, lang) : l.href} label={t(l.label)} />
                   </li>
                 ))}
               </ul>

@@ -4,14 +4,13 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { swap } from "@/lib/motion";
+import { localizedPath, unlocalizedPath } from "@/lib/i18n";
 import { GITHUB_URL, NAV_LINKS } from "@/lib/site";
 import { Wordmark } from "./mark";
 import { LangSwitch } from "./lang-switch";
-import { useT } from "@/components/locale-provider";
+import { useLocale, useT } from "@/components/locale-provider";
 
 type LinkId = (typeof NAV_LINKS)[number]["id"];
 
@@ -37,13 +36,14 @@ const EXTERNAL = [{ href: GITHUB_URL, label: "GitHub" }] as const;
 
 function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () => void }) {
   const t = useT();
+  const locale = useLocale();
   return (
     <>
       <ul role="list" className="grid gap-0.5">
         {NAV_LINKS.map((l) => (
           <li key={l.id}>
             <Link
-              href={l.href as Route}
+              href={localizedPath(l.href, locale) as Route}
               onClick={onNavigate}
               aria-current={active === l.id ? (l.id === "explorer" || l.id === "docs" ? "page" : "location") : undefined}
               className={cn("group flex items-center gap-2 py-1 text-sm transition-colors duration-200 ease-out", active === l.id ? "text-ink" : "text-ink-faint hover:text-ink")}
@@ -72,17 +72,25 @@ function Links({ active, onNavigate }: { active: LinkId | null; onNavigate?: () 
 /** Left rail on wide screens and a top bar with a menu below 1024px. */
 export function RailNav() {
   const t = useT();
+  const locale = useLocale();
   const pathname = usePathname();
-  const section = useActiveSection(pathname === "/");
-  const active: LinkId | null = pathname.startsWith("/explorer") ? "explorer" : pathname.startsWith("/docs") ? "docs" : section;
+  const path = unlocalizedPath(pathname);
+  const home = localizedPath("/", locale) as Route;
+  const section = useActiveSection(path === "/");
+  const active: LinkId | null = path === "/explorer" ? "explorer" : path === "/docs" ? "docs" : section;
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [openedOn, setOpenedOn] = useState(pathname);
   // Close the sheet when the route changes (including browser back).
   if (open && openedOn !== pathname) setOpen(false);
   if (openedOn !== pathname) setOpenedOn(pathname);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !menuButton.current?.getClientRects().length) return;
+      setOpen(false);
+      menuButton.current.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -91,7 +99,7 @@ export function RailNav() {
     <>
       <nav aria-label={t({ en: "Site", ko: "사이트" })} data-testid="rail-nav" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col px-10 py-14 lg:flex">
         <div className="grid gap-8">
-          <Link href="/" aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
+          <Link href={home} aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
             <Wordmark />
           </Link>
           <div className="grid gap-6">
@@ -101,34 +109,30 @@ export function RailNav() {
       </nav>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-rule bg-bg/90 px-5 backdrop-blur lg:hidden">
-        <Link href="/" aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
+        <Link href={home} aria-label={t({ en: "Supercuts home", ko: "Supercuts 홈" })}>
           <Wordmark />
         </Link>
         <button
+          ref={menuButton}
           type="button"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((o) => !o)}
           data-testid="menu-button"
-          className="inline-flex h-9 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink"
+          className="inline-flex min-h-10 items-center border border-line px-3 font-mono text-xs tracking-wider text-ink transition-[scale] duration-150 ease-out motion-safe:active:scale-97"
         >
           {open ? t({ en: "Close", ko: "닫기" }) : t({ en: "Menu", ko: "메뉴" })}
         </button>
-        <AnimatePresence>
-          {open ? (
-            <motion.nav
-              id="mobile-nav"
-              aria-label={t({ en: "Site", ko: "사이트" })}
-              initial={{ opacity: 0, filter: "blur(6px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: "blur(6px)" }}
-              transition={swap}
-              className="absolute inset-x-0 top-14 grid gap-6 border-b border-rule bg-bg px-5 py-6 shadow-card"
-            >
-              <Links active={active} onNavigate={() => setOpen(false)} />
-            </motion.nav>
-          ) : null}
-        </AnimatePresence>
+        <nav
+          id="mobile-nav"
+          aria-label={t({ en: "Site", ko: "사이트" })}
+          hidden={!open}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-rule bg-bg px-5 py-6 shadow-card"
+        >
+          <div className="grid gap-6">
+            <Links active={active} onNavigate={() => setOpen(false)} />
+          </div>
+        </nav>
       </header>
     </>
   );

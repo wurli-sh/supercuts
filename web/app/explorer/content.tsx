@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import type { SerializedActivity } from "@/lib/chain";
@@ -10,15 +11,11 @@ import { numberWords } from "@/lib/words";
 import { HighlightedText } from "@/components/ui/highlighted-text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Ledger } from "./ledger";
+import { localizedPath } from "@/lib/i18n";
 import { useLocale, useT } from "@/components/locale-provider";
 
 /** "One note" / "nine notes": a count in words with its noun agreeing; `capital` for the start of a sentence. */
 const words = (n: number, one: string, many: string, capital = true) => `${numberWords(n, capital)} ${n === 1 ? one : many}`;
-
-/** A network switch shows the skeleton for at least this long, so the change reads as a reload rather than a flicker. */
-const SWITCH_SKELETON_MS = 1_000;
-/** When the last network switch started. Module scope, so the remounted page (keyed by network) keeps the skeleton up. */
-let switchStartedAt = 0;
 
 /** Placeholders for the sentence, its sub-line and the ledger, shaped like them so nothing jumps when data arrives. */
 function SwitchSkeleton({ part }: { part: "sentence" | "ledger" }) {
@@ -49,15 +46,6 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   const s = data?.summary;
-  // the skeleton covers the route change (`switching`) and then holds until SWITCH_SKELETON_MS after the click
-  const [holding, setHolding] = useState(() => Date.now() - switchStartedAt < SWITCH_SKELETON_MS);
-  useEffect(() => {
-    if (!holding) return;
-    const t = setTimeout(() => setHolding(false), Math.max(0, SWITCH_SKELETON_MS - (Date.now() - switchStartedAt)));
-    return () => clearTimeout(t);
-  }, [holding]);
-  const loading = switching || holding;
-
   async function refresh() {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -82,7 +70,7 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
   }
 
   return (
-    <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20" aria-busy={loading}>
+    <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20" aria-busy={switching}>
       <header className="grid gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-micro tracking-wider text-blue">{t({ en: "Pool explorer", ko: "풀 익스플로러" })}</p>
@@ -102,20 +90,19 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
               ),
             }))}
             onValueChange={(key) => {
-              if (key !== network.key) switchStartedAt = Date.now();
-              if (key !== network.key) startSwitch(() => router.push(`/explorer?network=${key}`, { scroll: false }));
+              if (key !== network.key) startSwitch(() => router.push(localizedPath(`/explorer?network=${key}`, lang) as Route, { scroll: false }));
             }}
           />
         </div>
 
-        {loading ? (
+        {switching ? (
           <SwitchSkeleton part="sentence" />
         ) : (
         <h1 className="max-w-4xl text-3xl leading-snug font-medium tracking-tight text-balance md:text-statement" data-testid="explorer-sentence">
           {s && lang === "ko" ? (
             <>
               <HighlightedText>{`노트 ${s.counts.notes}개`}</HighlightedText>가{" "}
-              <span className="whitespace-nowrap">
+              <span>
                 <HighlightedText variant="soft" delay={0.12}>
                   {`차폐 거래 ${s.counts.deals}건`}
                 </HighlightedText>
@@ -126,7 +113,7 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
           ) : s ? (
             <>
               <HighlightedText>{words(s.counts.notes, "note", "notes")}</HighlightedText> {s.counts.notes === 1 ? "hides" : "hide"}{" "}
-              <span className="whitespace-nowrap">
+              <span>
                 <HighlightedText variant="soft" delay={0.12}>
                   {words(s.counts.deals, "shielded deal", "shielded deals", false)}
                 </HighlightedText>
@@ -154,7 +141,7 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
         ) : null}
       </header>
 
-      {loading ? (
+      {switching ? (
         <SwitchSkeleton part="ledger" />
       ) : !d ? (
         <div className="grid max-w-2xl gap-3 border-l-2 border-blue bg-surface px-5 py-4 text-sm leading-6 text-ink" data-testid="network-not-deployed">
@@ -162,7 +149,7 @@ export function ExplorerContent({ network, deployment: d, initialData }: { netwo
             {t({ en: `The contracts are not on ${network.label.toLowerCase()} (chain ${network.chainId}) yet. They deploy once the testnet runs pass their checks, and this view then reads the pool live.`, ko: `컨트랙트가 아직 ${netName(network)}(체인 ${network.chainId})에 없습니다. 테스트넷 실행이 검증을 통과하면 배포되고, 이 화면은 그때부터 풀을 실시간으로 읽습니다.` })}
           </p>
           {network.key !== "testnet" ? (
-            <button type="button" onClick={() => startSwitch(() => router.push("/explorer?network=testnet", { scroll: false }))} className="w-fit cursor-pointer font-medium text-blue underline decoration-blue/30 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-blue">
+            <button type="button" onClick={() => startSwitch(() => router.push(localizedPath("/explorer?network=testnet", lang) as Route, { scroll: false }))} className="w-fit cursor-pointer font-medium text-blue underline decoration-blue/30 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-blue">
               {t({ en: "Watch the testnet pool", ko: "테스트넷 풀 보기" })}
             </button>
           ) : null}

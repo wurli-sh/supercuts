@@ -1,32 +1,31 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useInView } from "motion/react";
+import { useRef } from "react";
 import { cn } from "@/lib/cn";
 
-/**
- * wisp's highlighted text: a solid block slides up behind the words when they scroll into view. `blue` is the accent
- * block with white text; `soft` a pale blue block with ink text.
- */
 const VARIANTS = {
-  blue: { block: "bg-blue", text: "text-white" },
-  soft: { block: "bg-blue-mist", text: "text-ink" },
+  blue: "bg-blue text-white",
+  soft: "bg-blue-mist text-ink",
 } as const;
 
-export function HighlightedText({ children, variant = "blue", delay = 0, className }: { children: ReactNode; variant?: keyof typeof VARIANTS; delay?: number; className?: string }) {
+/** Reveal the background and its matching text color together so the words stay legible. */
+export function HighlightedText({ children, variant = "blue", delay = 0 }: { children: string; variant?: keyof typeof VARIANTS; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.4 });
-  const v = VARIANTS[variant];
   return (
-    <span ref={ref} className={cn("relative inline-flex overflow-hidden align-baseline", className)}>
-      <motion.span
+    <span ref={ref} className="relative inline-flex max-w-full align-baseline">
+      <span className="px-1.5">{children}</span>
+      <span
         aria-hidden
-        className={cn("absolute inset-0 z-0", v.block)}
-        initial={{ y: "100%" }}
-        animate={seen ? { y: "0%" } : { y: "100%" }}
-        transition={{ type: "spring", damping: 30, stiffness: 300, delay: seen ? delay : 0 }}
+        data-text={children}
+        className={cn(
+          "pointer-events-none absolute inset-0 px-1.5 after:content-[attr(data-text)] motion-safe:transition-[clip-path] motion-safe:duration-250 ease-out motion-reduce:[clip-path:inset(0)]",
+          seen ? "[clip-path:inset(0)]" : "[clip-path:inset(100%_0_0_0)]",
+          VARIANTS[variant],
+        )}
+        style={{ transitionDelay: `${delay}s` }}
       />
-      <span className={cn("relative z-10 px-1.5", seen ? v.text : "text-inherit")}>{children}</span>
     </span>
   );
 }

@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import type { Route } from "next";
 import { useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Eyebrow } from "@/components/site/section";
 import { Redacted } from "@/components/ui/redacted";
 import { UsdcAmount } from "@/components/ui/usdc-amount";
 import { cn } from "@/lib/cn";
-import { EASE, swap } from "@/lib/motion";
-import type { Text } from "@/lib/i18n";
-import { useT } from "@/components/locale-provider";
+import { localizedPath, type Text } from "@/lib/i18n";
+import { useLocale, useT } from "@/components/locale-provider";
 
 type Viewer = "agents" | "competitor" | "auditor";
 type Cell = { state: "show" | "partial" | "hide"; text: ReactNode };
@@ -49,8 +48,7 @@ function Tx(x: Text) {
 /** How many of the five fields each viewer can read, shielded next to a public settlement. */
 const VISIBLE: Record<Viewer, number> = { agents: 5, competitor: 1, auditor: 5 };
 
-function Bar({ label, note, value, blue }: { label: string; note: string; value: number; blue?: boolean }) {
-  const reduce = useReducedMotion();
+function Bar({ label, note, value, blue, animate = false }: { label: string; note: string; value: number; blue?: boolean; animate?: boolean }) {
   return (
     <div className="grid gap-1.5">
       <p className="flex items-baseline gap-2 text-sm">
@@ -59,11 +57,10 @@ function Bar({ label, note, value, blue }: { label: string; note: string; value:
       </p>
       <div className="flex items-center gap-3">
         <div className="h-7 flex-1">
-          <motion.div
-            className={cn("h-full origin-left", blue ? "bg-blue-strong" : "hatch bg-surface-3")}
-            initial={false}
-            animate={{ scaleX: Math.max(value, 0.15) / 5 }}
-            transition={reduce ? { duration: 0 } : { duration: 0.6, ease: EASE }}
+          <div
+            aria-hidden
+            className={cn("h-full origin-left", animate && "motion-safe:transition-transform duration-200 ease-out", blue ? "bg-blue-strong" : "hatch bg-surface-3")}
+            style={{ transform: `scaleX(${value / 5})` }}
           />
         </div>
         <span className={cn("w-14 text-right font-mono text-sm tabular-nums", blue ? "text-blue" : "text-ink")}>{value} / 5</span>
@@ -75,7 +72,9 @@ function Bar({ label, note, value, blue }: { label: string; note: string; value:
 /** Proof panel with blue tabs and a grey details column. */
 export function ProofPanel() {
   const t = useT();
-  const [viewer, setViewer] = useState<Viewer>("competitor");
+  const locale = useLocale();
+  const [selection, setSelection] = useState<{ viewer: Viewer; pointer: boolean }>({ viewer: "competitor", pointer: false });
+  const { viewer, pointer } = selection;
   const current = VIEWERS.find((v) => v.value === viewer) ?? VIEWERS[1]!;
   return (
     <section id="privacy" aria-labelledby="privacy-title" className="wrap pt-24">
@@ -87,31 +86,33 @@ export function ProofPanel() {
             </h2>
             <p className="text-sm leading-6 text-white/80">{t({ en: "The same deal, three ways. Pick who is looking and see exactly what they get.", ko: "같은 거래를 세 가지 시선으로. 누가 보는지 고르면 정확히 무엇이 보이는지 알 수 있습니다." })}</p>
           </div>
-          <ul role="list" aria-label={t({ en: "Who is looking", ko: "보는 사람" })} className="grid gap-1">
-            {VIEWERS.map((v) => {
-              const on = v.value === viewer;
-              return (
-                <li key={v.value}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setViewer(v.value)}
-                    className={cn("grid w-full gap-1 border-l-2 py-2 pl-4 text-left transition-colors duration-200 ease-out", on ? "border-white text-white" : "border-transparent text-white/75 hover:text-white")}
-                  >
-                    <span className="text-lg">{t(v.label)}</span>
-                    <motion.span initial={false} animate={{ opacity: on ? 1 : 0, height: on ? "auto" : 0 }} transition={swap} className="overflow-hidden text-sm leading-6 text-white/80" aria-hidden={!on}>
-                      {t(v.line)}
-                    </motion.span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <Link href="/explorer" className="group flex items-center gap-4 bg-white/10 p-3 ring-1 ring-white/20 transition-colors duration-200 ease-out hover:bg-white/15">
+          <div className="grid gap-3">
+            <ul role="list" aria-label={t({ en: "Who is looking", ko: "보는 사람" })} className="grid gap-1">
+              {VIEWERS.map((v) => {
+                const on = v.value === viewer;
+                return (
+                  <li key={v.value}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={(event) => setSelection({ viewer: v.value, pointer: event.detail > 0 })}
+                      className={cn("w-full border-l-2 py-2 pl-4 text-left text-lg motion-safe:active:scale-[0.99]", on ? "border-white text-white" : "border-transparent text-white/75 hover:text-white")}
+                    >
+                      {t(v.label)}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="stack-cell pl-4 text-sm leading-6 text-white/80">
+              {VIEWERS.map((v) => <p key={v.value} className={cn(v.value !== viewer && "invisible")}>{t(v.line)}</p>)}
+            </div>
+          </div>
+          <Link href={localizedPath("/explorer", locale) as Route} className="group flex items-center gap-4 bg-white/10 p-3 ring-1 ring-white/20 transition-colors duration-200 ease-out hover:bg-white/15">
             <span className="grid size-12 shrink-0 place-items-center bg-white font-mono text-xs text-blue">{t({ en: "Live", ko: "실시간" })}</span>
             <span className="grid gap-0.5">
               <span className="text-xs text-white/70">{t({ en: "Every event, decoded", ko: "모든 이벤트를 해독해서" })}</span>
-              <span className="text-sm font-medium">{t({ en: "See the live pool", ko: "실시간 풀 보기" })} <ArrowRight aria-hidden className="inline-block size-4 align-middle transition-transform duration-200 group-hover:translate-x-0.5" /></span>
+              <span className="text-sm font-medium">{t({ en: "See the live pool", ko: "실시간 풀 보기" })} <ArrowRight aria-hidden className="inline-block size-4 align-middle motion-safe:transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" /></span>
             </span>
           </Link>
         </div>
@@ -119,9 +120,9 @@ export function ProofPanel() {
         <div className="grid content-start gap-8 bg-surface-2 p-6 md:p-8 lg:col-span-7">
           <div className="stack-cell">
             {VIEWERS.map((v) => (
-              <motion.p key={v.value} initial={false} animate={{ opacity: v.value === viewer ? 1 : 0 }} transition={swap} aria-hidden={v.value !== viewer} className="text-2xl font-medium tracking-tight text-balance text-ink">
+              <p key={v.value} className={cn("text-2xl font-medium tracking-tight text-balance text-ink", v.value !== viewer && "invisible")}>
                 {t(v.headline)}
-              </motion.p>
+              </p>
             ))}
           </div>
 
@@ -135,9 +136,9 @@ export function ProofPanel() {
                     {VIEWERS.map((v) => {
                       const cell = f.by[v.value];
                       return (
-                        <motion.span key={v.value} initial={false} animate={{ opacity: v.value === viewer ? 1 : 0 }} transition={swap} aria-hidden={v.value !== viewer}>
+                        <span key={v.value} className={cn(v.value !== viewer && "invisible")}>
                           {cell.state === "hide" ? <Redacted width="w-24" /> : <span className={cell.state === "partial" ? "text-ink-faint" : "text-ink"}>{cell.text}</span>}
-                        </motion.span>
+                        </span>
                       );
                     })}
                   </dd>
@@ -148,7 +149,7 @@ export function ProofPanel() {
 
           <div className="grid gap-4">
             <Eyebrow>{t({ en: "Fields this viewer can read", ko: "이 사람이 읽을 수 있는 항목" })}</Eyebrow>
-            <Bar label={t({ en: "Supercuts, shielded", ko: "Supercuts 차폐 결제" })} note={t({ en: "This deal", ko: "이 거래" })} value={VISIBLE[viewer]} blue />
+            <Bar label={t({ en: "Supercuts, shielded", ko: "Supercuts 차폐 결제" })} note={t({ en: "This deal", ko: "이 거래" })} value={VISIBLE[viewer]} animate={pointer} blue />
             <Bar label={t({ en: "Plain transfer", ko: "일반 전송" })} note={t({ en: "Any chain, public", ko: "모든 체인, 공개" })} value={5} />
           </div>
 

@@ -24,22 +24,11 @@ const geistMono = localFont({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const ko = (await getLocale()) === "ko";
-  const title = ko ? "Supercuts | 에이전트 간의 비공개 거래" : "Supercuts | Private deals between agents";
-  const description = ko
-    ? "퍼블릭 체인에서는 에이전트가 결제할 때마다 누구에게서 구매하고 얼마를 지불하는지 드러납니다. Supercuts는 암호화된 협상, 서명된 조건, HashKey Chain의 차폐 결제로 첫 제안부터 최종 정산까지 거래를 비공개로 유지합니다."
-    : "On a public chain, every agent payment shows who you buy from and what you pay. Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms and shielded payment on HashKey Chain.";
-  return {
-    title: { default: title, template: "%s | Supercuts" },
-    description,
-    applicationName: "Supercuts",
-    metadataBase: new URL(SITE_URL),
-    robots: { index: true, follow: true },
-    openGraph: { title, description, siteName: "Supercuts", type: "website", locale: ko ? "ko_KR" : "en_US" },
-    twitter: { card: "summary_large_image", title, description },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Supercuts",
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+};
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
