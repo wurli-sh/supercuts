@@ -1,20 +1,20 @@
 # Judging Supercuts
 
-HSP on HSK testnet (133): 18 payments, checked on chain. HSP's gateway sent 18 USDC payments for Supercuts on 2026-11-27 and 2026-11-28. HSP is the payment rail into the shielded pool:
+**HSP on HSK testnet (133): 18 payments, checked on chain.** HSP's gateway sent 18 USDC payments for Supercuts on 2026-11-27 and 2026-11-28. HSP is the payment rail into the shielded pool:
 
-- 12 shielded-pool fundings. Each HSP order paid a deposit vault (eleven 5 USDC, one 50 USDC), and the pool then claimed the vault as a private note.
-- 5 public deals. HSP paid the seller's wallet directly, 3 USDC each.
-- 1 access check. 1 USDC on the first QA day.
+- **12 shielded-pool fundings.** Each HSP order paid a deposit vault (eleven 5 USDC, one 50 USDC), and the pool then claimed the vault as a private note.
+- **5 public deals.** HSP paid the seller's wallet directly, 3 USDC each.
+- **1 access check.** 1 USDC on the first QA day.
 
 A payment counts only if HSP's gateway relayer (`0x85Afd346143690AFbEc392524A8bae1e9ea8f500`) sent the transaction. Another 31 payments used direct EIP-3009 and are not counted. [All 18 payments with explorer links](docs/evidence/hsp-payments-onchain-2026-12-02.json) · [HSP vault funding, 5 USDC](https://testnet-explorer.hskchain.net/tx/0x8ba77f28cd7d96bfd9e55b1584c6c95705c0a9a8a8e91857985167e3773d104c) · [HSP vault funding, 50 USDC](https://testnet-explorer.hskchain.net/tx/0xe288532daebbf0c6b41a1c5814bf99e7949ba57deeae93dd8925a54f62186e54) · [HSP public payment, 3 USDC](https://testnet-explorer.hskchain.net/tx/0xa819bf4431dd7f2c3be804d6ce1ce3036e115cf3463b4a6d6ed44513a0f8111b)
 
-The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags these payments "via HSP" and has a Via HSP filter. It reads the current testnet pool, so it shows the 7 HSP payments made into that pool (5 vault fundings and 2 public deals). The other 11 are the access check and 10 payments into the pool this one replaced on 2026-11-27 (7 vault fundings and 3 public deals). The JSON file lists every claim transaction and pool.
+The [pool explorer](https://suupercuts.vercel.app/explorer?network=testnet) tags these payments "via HSP" and has a **Via HSP** filter. It reads the current testnet pool, so it shows the 7 HSP payments made into that pool (5 vault fundings and 2 public deals). The other 11 are the access check and 10 payments into the pool this one replaced on 2026-11-27 (7 vault fundings and 3 public deals). The JSON file lists every claim transaction and pool.
 
 The auditor verified the HSP-funded shielded and public deals at finalized blocks. [Finalized HSP run report](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json)
 
-HSK mainnet (177). Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). On chain, the mainnet pool holds 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal, all in USDC.e over EIP-3009. Three recorded runs each negotiated a deal (offer 0.8, counteroffer 1), settled it in the pool and withdrew 1 USDC.e. A fourth record is a 1 USDC.e public deal. The auditor verified the 2026-11-27 run's disclosure at a finalized block. One 2026-12-02 report is marked failed only on its balance check, because the buyer ended with 1 USDC.e more than it started with. Its settlement checks passed. [2026-11-27 run, finalized](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02-111313821.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02.json) · [Public deal](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) · [Mainnet explorer](https://suupercuts.vercel.app/explorer?network=mainnet)
+**HSK mainnet (177).** Our HSP access is HSP QA on testnet, and the organisers said testnet is enough for submission. So mainnet runs the same vault flow over EIP-3009. Changing the rail is a config change (`fundingRail` in `config/networks.json`). On chain, the mainnet pool holds 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal, all in USDC.e over EIP-3009. Three recorded runs each negotiated a deal (offer 0.8, counteroffer 1), settled it in the pool and withdrew 1 USDC.e. A fourth record is a 1 USDC.e public deal. The auditor verified the 2026-11-27 run's disclosure at a finalized block. One 2026-12-02 report is marked failed only on its balance check, because the buyer ended with 1 USDC.e more than it started with. Its settlement checks passed. [2026-11-27 run, finalized](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02-111313821.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02.json) · [Public deal](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) · [Mainnet explorer](https://suupercuts.vercel.app/explorer?network=mainnet)
 
-**한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 Supercuts의 USDC 결제 18건을 보냈습니다. 12건은 차폐 풀 입금 금고를 채웠고(5 USDC 11건, 50 USDC 1건), 5건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했으며, 1건은 접속 확인 결제입니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [18건 전체 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 HSP 경유 필터로 확인할 수 있습니다.
+**한국어** · HSK 테스트넷(133)에서 HSP 게이트웨이가 Supercuts의 USDC 결제 18건을 보냈습니다. 12건은 차폐 풀 입금 금고를 채웠고(5 USDC 11건, 50 USDC 1건), 5건은 공개 거래로 판매자에게 직접 3 USDC씩 지급했으며, 1건은 접속 확인 결제입니다. HSP 게이트웨이 릴레이어가 보낸 트랜잭션만 집계했습니다. [18건 전체 목록](docs/evidence/hsp-payments-onchain-2026-12-02.json) · 풀 익스플로러의 테스트넷 화면에서 **HSP 경유** 필터로 확인할 수 있습니다.
 
 **한국어** · 감사인은 HSP로 결제된 차폐 거래와 공개 거래를 최종 확정 블록에서 검증했습니다. HSK 메인넷(177)은 같은 금고 흐름을 EIP-3009로 실행합니다. 온체인 메인넷 풀에는 USDC.e EIP-3009로 처리된 입금 4건, 차폐 거래 4건, 출금 4건, 공개 거래 1건이 있습니다. 기록된 실행 3건은 각각 협상(제안 0.8, 역제안 1), 풀 내 정산, 1 USDC.e 출금을 완료했고, 별도 기록 1건은 1 USDC.e 공개 거래입니다. 감사인은 2026-11-27 실행의 공개 자료를 최종 확정 블록에서 검증했습니다. 2026-12-02 보고서 1건은 잔액 검사에서만 실패로 표시됩니다. 구매자가 시작 때보다 1 USDC.e를 더 보유하고 끝났기 때문이며, 정산 검사는 통과했습니다.
 
@@ -41,14 +41,14 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 ## Fast review
 
-1. Open the [read-only pool explorer](https://suupercuts.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity. On testnet, the Via HSP filter lists the deposits and public settlements HSP paid for. Each one links to its HSP funding transaction.
+1. Open the [read-only pool explorer](https://suupercuts.vercel.app/explorer). Switch between mainnet and testnet to compare the visible events for shielded and public activity. On testnet, the **Via HSP** filter lists the deposits and public settlements HSP paid for. Each one links to its HSP funding transaction.
 2. Read the settlement table below, then compare the transactions with the full run reports.
 3. Follow the lifecycle and custody boundaries in the [architecture guide](ARCHITECTURE.md).
 4. Check the [HSP integration notes](docs/hsp-integration.md) for the order flow, vault funding and the on-chain receipt check.
 
 **한국어 · 빠른 심사**
 
-1. [읽기 전용 풀 익스플로러](https://suupercuts.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다. 테스트넷의 HSP 경유 필터는 HSP로 결제된 입금과 공개 정산을 보여 주며, 각 항목은 HSP 결제 트랜잭션으로 연결됩니다.
+1. [읽기 전용 풀 익스플로러](https://suupercuts.vercel.app/explorer)를 열고 메인넷과 테스트넷을 전환해 차폐 모드와 공개 모드의 이벤트를 비교합니다. 테스트넷의 **HSP 경유** 필터는 HSP로 결제된 입금과 공개 정산을 보여 주며, 각 항목은 HSP 결제 트랜잭션으로 연결됩니다.
 2. 아래 정산 표의 트랜잭션을 전체 실행 보고서와 대조합니다.
 3. [아키텍처 가이드](ARCHITECTURE.md)에서 거래 흐름과 자산 관리 범위를 확인합니다.
 4. [HSP 연동 문서](docs/hsp-integration.md)에서 주문 흐름, 금고 입금, 온체인 영수증 확인을 살펴봅니다.
