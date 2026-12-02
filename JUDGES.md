@@ -14,7 +14,7 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 | Launch video / 소개 영상 | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Demo video / 시연 영상 | [Demo](https://youtu.be/r32sSnzxFCE) |
 | npm packages / npm 패키지 | [CLI, MCP server and TypeScript SDK / CLI, MCP 서버 및 TypeScript SDK](README.md#published-packages) |
-| Submission page / 제출 페이지 | `<SUBMISSION_URL>` |
+| Submission page / 제출 페이지 | [dorahacks.io/build/52506](https://dorahacks.io/build/52506/) |
 
 **한국어 · 제출 자료**
 
