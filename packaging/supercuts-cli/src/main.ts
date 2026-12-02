@@ -6,6 +6,7 @@ import { initCrypto, parseUnits, type Role } from "@supercuts-seoul/core";
 import { BuyerCoordinator, openAgent, readConfig } from "@supercuts-seoul/coordinator";
 import { createProver, ensureArtifacts } from "@supercuts-seoul/prover";
 import * as cmd from "./commands.ts";
+import { relayerFor } from "./relayers.ts";
 import { formatError, formatHelp, formatJson, paintFor, type UsageLine } from "./format.ts";
 import pkg from "../package.json" with { type: "json" };
 
@@ -18,7 +19,7 @@ const policy = () => ({
   shieldedAbove: parseUnits(flag("shielded-above", "5")!), allowPublic: !has("shielded-only"),
 });
 const USAGE: UsageLine[] = [
-  { cmd: "init", args: "--role buyer|seller|auditor --home <dir> --network <n> --relayer <url> [--hsp <url>] [--handle <h>]" },
+  { cmd: "init", args: "--role buyer|seller|auditor --home <dir> --network <n> [--relayer <url>] [--hsp <url>] [--handle <h>]" },
   { cmd: "passport register", args: "--handle <h> [--endpoint <url>] [--owner <addr>] [--per-deal 40 --daily 200 --min-tier 1 --shielded-above 5 --shielded-only]" },
   { cmd: "fund", args: "<fixedAmount>" },
   { cmd: "deal", args: "open|offer|counter|accept|approve|settle|status ..." },
@@ -42,7 +43,8 @@ async function main(): Promise<unknown> {
     case "init": {
       const role = flag("role") as Role;
       if (!cmd.roles.includes(role)) throw new Error("--role buyer|seller|auditor");
-      return cmd.init(home(), { role, handle: flag("handle"), network: flag("network", "local")!, rpc: flag("rpc"), relayerUrl: flag("relayer")!, hspUrl: flag("hsp"), deploymentFile: flag("deployment"), fundingRail: flag("rail") as "hsp" });
+      const network = flag("network", "local")!;
+      return cmd.init(home(), { role, handle: flag("handle"), network, rpc: flag("rpc"), relayerUrl: relayerFor(network, flag("relayer")), hspUrl: flag("hsp"), deploymentFile: flag("deployment"), fundingRail: flag("rail") as "hsp" });
     }
     case "passport": return cmd.passportRegister(home(), { handle: flag("handle") ?? readConfig(home()).handle!, owner: flag("owner") ? getAddress(flag("owner")!) : undefined, endpoint: flag("endpoint"), policy: policy() });
     case "fund": return cmd.fund(home(), sub);
