@@ -89,7 +89,7 @@ export function SegmentedTabs<T extends string>({
                 layoutId={`${layoutId}-panel`}
                 initial={false}
                 transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-                className="absolute inset-0 border border-blue-stroke bg-blue-mist"
+                className="pointer-events-none absolute inset-0 border border-blue-stroke bg-blue-mist"
               >
                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-ice" />
               </motion.span>
