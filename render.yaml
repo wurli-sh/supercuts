@@ -1,6 +1,6 @@
 # Render Blueprint (D-7): two free Docker web services from main, auto-deployed on every
 # commit. Both build the root Dockerfile and pick their entry point with SERVICE. They serve the hsp-testnet deployment
-# (HSK testnet 133, organizer USDC); the relayer also serves the eip3009 rail on it.
+# (HSK testnet 133, HSP QA USDC); the relayer also serves the eip3009 rail on it.
 # The Render CLI cannot create a Blueprint, so `pnpm provision:render --apply` creates these exact services with
 # `render services create` and sets the sync:false secrets from
 # ~/.supercuts/hosted/testnet.json. Nothing secret is in this file. Migrations run from `pnpm provision:supabase`,

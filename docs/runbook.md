@@ -92,7 +92,6 @@ can trigger a deployment. Recording and packaging commands write local artifacts
 | wake both services before a demo or e2e run; `--redeploy` if one never starts | `pnpm hosting:warm` |
 | re-check every tx hash in `docs/evidence/` on its chain | `pnpm evidence:verify` |
 | demo footage and stills into git-ignored `demo/` | `pnpm demo:record [--url <site>]` |
-| DoraHacks text and evidence tables into `build/submission/submission.md`; lists what is still missing (exit 1) | `pnpm submission:pack` |
 
 `hsp:access` refuses to call HSP when the egress IPv4 HSP would see differs from `HSP_ALLOWLISTED_IP`, when WARP is
 connected (direct mode only; without `HSP_PROXY_SSH`), or when any earlier attempt got a 403 (state in `build/hsp-access-last.json`). After HSP confirms the allowlist, pass
@@ -113,7 +112,7 @@ supercuts doctor --home ~/.supercuts/buyer-testnet
 ```
 
 Use a unique handle when registering. The buyer starts at tier 0. Ask the passport attester for tier 1
-before trading with the hosted demo sellers. Have the owner fund the buyer with organizer USDC before
+before trading with the hosted demo sellers. Have the owner fund the buyer with HSP QA USDC before
 running `supercuts fund 5 --home ~/.supercuts/buyer-testnet`.
 For HSP funding, use `--rail hsp --hsp https://mcp-qa.hashkeymerchant.com/` at initialization and keep the allowlisted
 tunnel open with `HSP_PROXY_URL` set in the CLI or MCP process environment.
@@ -133,7 +132,7 @@ supercuts seller withdraw --home ~/.supercuts/owner --handle nova --seller <sell
   reads. Role passwords, state keys and the hosted seller keys live in `~/.supercuts/hosted/testnet.json` (0600, never committed).
 - **Services:** `render.yaml` defines two pairs of free Docker web services in Singapore. Each builds from `main` using
   the root `Dockerfile` and selects its entry point with `SERVICE`. The unsuffixed pair serves `hsp-testnet`
-  (HSK testnet 133, organizer USDC) with both rails. The `-mainnet` pair serves `hsk-mainnet` using EIP-3009.
+  (HSK testnet 133, HSP QA USDC) with both rails. The `-mainnet` pair serves `hsk-mainnet` using EIP-3009.
 - **Provisioning:** push `main`, then
   `pnpm provision:render --apply`. It creates missing services with `render services create` and the Blueprint's env vars and
   secrets, deploys HEAD with `render deploys create --wait`, then registers the hosted sellers `nova`, `pixel` (tier 1) and
@@ -229,8 +228,7 @@ The project operator runs `node scripts/demo-setup.ts` to prepare the agent home
   (about 3 MB) is uploaded. Then `node web/e2e/run.mjs --url <url> --no-screenshots` and `pnpm gate g3`.
 - The site carries its network facts from `config/` through `web/scripts/sync-config.mjs` (runs before dev, build and
   typecheck). The explorer shows `hsk-mainnet` and `hsp-testnet`, with mainnet selected by default.
-- **Docs (D-39):** maintain English and Korean developer docs in `web/lib/docs.ts` and `web/lib/docs-ko.ts`.
-  `/llms.txt` is generated from the English content.
+- **Docs (D-39):** maintain developer docs in `web/lib/docs.ts`, which also generates `/llms.txt`.
   Every entry must exist in `mcp-server`, `packaging/supercuts-cli` or `sdk/` (`mcp-server/test/tools.test.ts` pins the
   MCP tool list).
 - `SC_EXPLORER_FIXTURE=1` makes the explorer serve labelled fixture logs. Never set it on a deployment.

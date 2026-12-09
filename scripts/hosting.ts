@@ -14,7 +14,7 @@ const SUFFIX = process.env.HOSTED_ENV === "mainnet" ? "-mainnet" : "";
 const NAMES = { relayer: `supercuts-seoul-relayer${SUFFIX}`, sellers: `supercuts-seoul-sellers${SUFFIX}` } as const;
 type Svc = { id: string; name: string; repo: string; branch: string; url: string; suspended: string };
 
-// Identify services by repository as well as by name. Use the Seoul repository as the fallback when origin is unavailable.
+// Identify services by repository as well as by name. Use the project repository as the fallback when origin is unavailable.
 function repoSlug(): string {
   if (process.env.HOSTING_REPO) return process.env.HOSTING_REPO;
   try {
@@ -51,8 +51,8 @@ async function supabase(): Promise<Record<string, unknown>> {
     const r = await fetch("https://api.supabase.com/v1/projects", { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return { ok: false, httpStatus: r.status };
     const projects = (await r.json()) as { name: string; status?: string; region?: string }[];
-    const seoul = projects.filter((p) => /supercuts/i.test(p.name));
-    return { ok: true, projectCount: projects.length, supercutsProjects: seoul.map((p) => ({ name: p.name, status: p.status, region: p.region })) };
+    const supercutsProjects = projects.filter((p) => /supercuts/i.test(p.name));
+    return { ok: true, projectCount: projects.length, supercutsProjects: supercutsProjects.map((p) => ({ name: p.name, status: p.status, region: p.region })) };
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
 

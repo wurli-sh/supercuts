@@ -32,7 +32,7 @@ const gates = {
   ],
   g2: [
     ["pnpm verify (typecheck, check-deps, ABIs, fast tests)", () => sh("node", ["scripts/verify.ts"])],
-    ["scripts unit tests (approvals, funding, evidence, submission)", () => sh("node", ["--test", "ops.test.mjs", "submission.test.mjs"], resolve(root, "scripts"))],
+    ["scripts unit tests", () => sh("pnpm", ["--filter", "@supercuts-seoul/scripts", "test"])],
     ["evidence re-verified on chain (scripts/evidence-verify.ts)", () => sh("node", ["scripts/evidence-verify.ts"])],
     ...["sdk/core", "sdk/store", "sdk/coordinator", "services/relayer"].map((d) => [`coverage >= 80% lines: ${d}`, () => coverage(d)]),
     ...["sdk/shielded", "sdk/prover", "sdk/evm", "sdk/hsp", "sdk/transport", "services/sellers"].map((d) => [`tests: ${d}`, () => sh(resolve(root, "node_modules/.bin/vitest"), ["run"], resolve(root, d))]),

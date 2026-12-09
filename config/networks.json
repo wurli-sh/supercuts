@@ -36,7 +36,7 @@
       "fundingRail": "hsp",
       "hspGateway": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500",
       "SELLER_CONFIRMATIONS": 3,
-      "note": "HSK testnet 133 with organizer-provided USDC, confirmed by live HSP QA get_chain_config on 2026-11-27. Shares chain 133 with hsk-testnet and uses a separate pool bound to this asset. The HSP client checks the configured token against the deployed pool before funding."
+      "note": "HSK testnet 133 with HSP QA USDC, confirmed by live HSP QA get_chain_config on 2026-11-27. Shares chain 133 with hsk-testnet and uses a separate pool bound to this asset. The HSP client checks the configured token against the deployed pool before funding."
     },
     "hsk-mainnet": {
       "chainId": 177,

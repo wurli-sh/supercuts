@@ -1,5 +1,5 @@
 // pnpm demo:setup (H-7): prepares one live demo run for the video.
-// hsp-testnet (HSK testnet 133, organizer USDC): creates ~/.supercuts/demo/<run>/{buyer,auditor}, registers the buyer
+// hsp-testnet (HSK testnet 133, HSP QA USDC): creates ~/.supercuts/demo/<run>/{buyer,auditor}, registers the buyer
 // passport through the hosted relayer (tier 1 by the attester), funds the buyer from the HSP payer with real testnet
 // USDC, has the seller owner upload fresh spend tags, and writes a Claude Code MCP config for the buyer. With --rail hsp
 // the buyer deposits through an HSP order; its MCP server reaches HSP through the D-38 tunnel at --hsp-proxy (default

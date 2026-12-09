@@ -1,4 +1,4 @@
-// Remote e2e runners (P2.8): `pnpm e2e:testnet` (hsp-testnet = HSK testnet 133 with the organizer USDC, real HSP) and `pnpm e2e:mainnet`
+// Remote e2e runners (P2.8): `pnpm e2e:testnet` (hsp-testnet = HSK testnet 133 with HSP QA USDC, real HSP) and `pnpm e2e:mainnet`
 // (USDC.e, eip3009 rail, small amounts). `node scripts/e2e.ts hsk-testnet` (mock token) still works but D-40 dropped it. Same scenario as e2e:local on the real chain, minus what only anvil can do
 // (the reorg rehearsal). Real-token networks use small amounts (pre-fund 5 -> shielded deal 3.7 -> withdraw 1,1,1 with
 // 0.7 private) and send withdraw payouts back to the funder.
