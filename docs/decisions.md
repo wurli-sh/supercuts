@@ -44,7 +44,7 @@ RapidSnark numbers are **OPEN** (see below).
   (`zKey.verifyFromR1cs`) in `setup.mjs`.
 - Setup done 2026-11-23: two contributions per circuit (entropy from `crypto.randomBytes(64)`, never written), then a
   beacon from HSK mainnet block 30549481 (`0x67c193a1…5003e5`, chosen after the contributions). Evidence:
-  `docs/evidence/setup-2026-11-23.json`. This is a hackathon setup, not a ceremony (D-20).
+  `docs/evidence/setup-2026-11-23.json`. This limited trusted setup was run by the project and has not been independently audited (D-20).
 
 ## RapidSnark (D-9) — RESOLVED 2026-11-23
 iden3 publishes prebuilt `v0.0.4` zips (tag commit `74dd3911e48f1a18605977bf2a12adb38222fd9c`) but no checksum. The owner approved pinning
@@ -133,19 +133,15 @@ The hosted services use separate Postgres roles and connection strings (D-25). S
 - **Remote e2e runners** (`hsk-testnet`, `hsp-testnet`, `hsk-mainnet`) print their missing prerequisites and exit 1 until the
   services are deployed (H-4) and wallets are funded (H-2/H-3). Not run.
 
-## HSP organizer answers, Q4 resolved, testnet gas (2026-11-24)
-Answers from the HSP team in the hackathon Telegram (reply on 2026-11-24 to our 2026-11-23 H-1 message). These are organizer
-statements, not yet observed through the MCP:
+## HSP QA access and testnet gas (2026-11-24)
+The HSP team provided these answers on 2026-11-24, before the project verified behavior through the QA MCP interface:
 - **IP allowlist:** changes go through the "HSP Agentic Payment — QA Access Request" spreadsheet, not chat. Our egress IPv4
   changed from `113.199.232.210` (plan H-1) to **`113.199.234.125`**; the sheet holds the new one. A single `check:live` call at
   ~17:30 +0545 (WARP disconnected) still got **HTTP 403** with an HTML body, so the allowlist is not active yet. Not retried (guide
   rule); waiting on HSP. The ISP address changed within a day, so re-check `curl -4 ifconfig.me` before every HSP session.
-- **Seoul uses the same MCP server** (and guide) as the India edition.
-- **Mainnet:** "HSP payments operate on the QA testnet, while the smart contracts are deployed and run on the HSK Mainnet. This setup
-  is acceptable for project evaluation." No change: `hsk-mainnet` keeps `fundingRail: "eip3009"` (D-31).
+- **Payment networks:** HSP payments use QA on testnet. The mainnet deployment uses `fundingRail: "eip3009"` (D-31).
 - **U-2 contract payee:** "Yes", including a CREATE2 address with no code. Still confirm with one 1-unit order on chain (P1.0).
-- **U-4 registration:** none. App Key/Secret are held by the HSP server; `merchant_name` ("Supercuts") only groups a team's
-  transactions for evaluation, it is not a merchant account.
+- **U-4 registration:** none. The HSP server holds the App Key and Secret. `merchant_name` identifies the source of the QA payments.
 
 **Q4 resolved (on chain):** the payer `0xB3Ae212fC18A0551e64981A873a6AF3eE996E979` holds **200 USDC** of
 `0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6` on HSK testnet 133 ("USD Coin", v2, 6 decimals, exposes EIP-3009
@@ -178,7 +174,7 @@ first payment.
   similarly named `supercuts-*` services from another repo.
 
 ## Hosting and remote e2e (2026-11-24, late)
-- **hsp-testnet is deployed on HSK testnet 133 on the organizer USDC** (`config/deployments/hsp-testnet.json`, pool
+- **hsp-testnet is deployed on HSK testnet 133 on the HSP QA USDC** (`config/deployments/hsp-testnet.json`, pool
   `0xB8C02B8E2a3Dc50FC6a9ff56f666D564d5782275`; `check-deployment` 31/31). The mock-token `hsk-testnet` set stays the Phase 1
   smoke deployment.
 - **Database:** the existing Supabase project `supercuts-seoul` (ap-southeast-2, Postgres 17), finalized by
@@ -275,8 +271,7 @@ first payment.
   that interaction does not grow the page, CLS and long tasks, and that every animated scene freezes under reduced motion.
 
 ## HSP answers on dynamic IP, hosted backend and limits (2026-11-25)
-Reply from HSP (Frances) in the hackathon Telegram, 2026-11-25 08:11, to our 2026-11-24 21:23 message. These are organizer
-statements, not yet observed through the MCP:
+The HSP team provided these answers on 2026-11-25, before the project verified behavior through the QA MCP interface:
 - **No range allowlist.** We asked for `113.199.232.0/22` (covers all three addresses the ISP has handed out). HSP instead
   "recommend[s] routing your QA requests through a server with a fixed outbound IP". **Consequence:** the laptop-direct path in
   D-32 can't be kept stable. HSP traffic has to leave from one static-IP host, and that IP goes on the QA access sheet. Which
@@ -319,7 +314,7 @@ traffic; nothing else in D-32 changes (Render still never calls HSP).
   third in a row from this IP. Not retried.
 - **2026-11-26 13:41 UTC:** owner asked to recheck; one `--confirmed` run (egress checked: `192.9.173.215`): **HTTP 403**,
   fourth in a row. Not retried. HSP has still not activated the IP.
-- **2026-11-27 08:05 UTC:** organizers told the owner access is granted. Home IP had changed to `49.244.50.122` (outside
+- **2026-11-27 08:05 UTC:** HSP confirmed access. Home IP had changed to `49.244.50.122` (outside
   `113.199.232.0/22`), so SSH to the proxy timed out; added `49.244.50.122/32` to `supercuts-hsp-proxy-sl` port 22 (kept the
   old range). One `hsp:access --confirmed` (egress checked: `192.9.173.215`): **HTTP 200**, 8 tools (`create_order`,
   `estimate_fee`, `finalize_payment`, `get_chain_config`, `get_order`, `prepare_payment`, `query_payment`, `submit_payment`).

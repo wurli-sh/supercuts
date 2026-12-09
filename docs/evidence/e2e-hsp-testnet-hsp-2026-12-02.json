@@ -71,7 +71,7 @@
     {
       "check": "scenario ran to completion",
       "pass": false,
-      "detail": "Error: prefund: vault not funded in time; op stays pending (run recover) |     at Object.call (file:///home/probin-sir/Documents/hackathons/supercuts-seoul/agents/src/mcp.ts:21:28) |     at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |     at async time (file:///home/probin-sir/Documents/hackathons/supercuts-seoul/scripts/e2e-remote.ts:80:98) |     at async file:///home/probin-sir/Documents/hackathons/supercuts-seoul/scripts/e2e-remote.ts:163:15"
+      "detail": "Error: prefund: vault not funded in time; op stays pending (run recover) |     at Object.call (agents/src/mcp.ts:21:28) |     at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |     at async time (scripts/e2e-remote.ts:80:98) |     at async scripts/e2e-remote.ts:163:15"
     }
   ],
   "timings": {

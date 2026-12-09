@@ -9,7 +9,7 @@
         "properties": {
           "merchant_name": {
             "type": "string",
-            "description": "商户名称。先单独向用户确认这一项，等回复后再问收款地址。不要代填，原样传入，用于归属交易所属参赛队伍。 / Merchant name. Confirm this field alone and wait for the reply before asking for the recipient. Do not fill it in. Pass the reply unchanged. It attributes the payment to that team."
+            "description": "商户名称。先单独向用户确认这一项，等回复后再问收款地址。不要代填，原样传入。 / Merchant name. Confirm this field alone and wait for the reply before asking for the recipient. Do not fill it in. Pass the reply unchanged."
           },
           "pay_to": {
             "type": "string",

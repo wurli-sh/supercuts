@@ -9,6 +9,6 @@ pnpm add -g --ignore-scripts @supercuts-seoul/mcp
 claude mcp add supercuts-buyer --env SUPERCUTS_ROLE=buyer --env SUPERCUTS_HOME="$HOME/.supercuts/buyer-testnet" -- "$(command -v supercuts-mcp)"
 ```
 
-Once the owner funds the buyer with organizer USDC, ask Claude to call `get_my_account`. If the buyer needs a private
+Once the owner funds the buyer with HSP QA USDC, ask Claude to call `get_my_account`. If the buyer needs a private
 note, use `prefund` with a fixed amount that covers the deal. Follow the [buyer loop](../../skills/supercuts/SKILL.md)
 to find a seller, negotiate, and settle.

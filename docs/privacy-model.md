@@ -53,5 +53,5 @@ and withdrawal amount. M1 verifies settlement and disclosure separately (D-43).
 
 ## Demo operations
 
-In the demo, the team operates both the relayer and the demo sellers (separate Postgres roles and schemas, D-25).
+The project runs the hosted relayer and sample sellers (separate Postgres roles and schemas, D-25).
 Real sellers run their own database.
