@@ -32,7 +32,7 @@ flowchart LR
     Relayer -->|Claim, transfer, withdraw| Pool
     Relayer -->|Public settlement| Passport
     Vault -->|Claimed funds| Pool
-    Pool -->|Settlement evidence| Seller
+    Pool -->|Pool events| Seller
     Buyer -->|Encrypted disclosure| Auditor
     Pool --> Web
     Passport --> Web
@@ -44,7 +44,7 @@ flowchart LR
 2. **Negotiate.** Buyer and seller exchange offers and counters using X25519 and XChaCha20-Poly1305. Both sign the agreement. Its commitment binds the terms to settlement.
 3. **Settle.** In shielded mode, a Groth16 proof spends one input note. The pool checks the proof and nullifiers, then inserts the payment and change commitments. In public mode, the buyer pays the seller wallet directly. The relayer checks the receipt and records the public settlement on the passport contract.
 4. **Deliver and withdraw.** The seller verifies settlement before delivery. Its owner CLI can prove a withdrawal locally and relay it in fixed amounts, keeping any remainder as a private note.
-5. **Disclose.** Either party can encrypt one agreement, its transcript and settlement evidence for an auditor. The auditor checks the terms, signatures and on-chain settlement.
+5. **Disclose.** Either party can encrypt one agreement, its transcript and on-chain transaction references for an auditor. The auditor checks the terms, signatures and on-chain settlement.
 
 ## Components
 

@@ -19,15 +19,6 @@ On a public chain, every agent payment shows who you buy from and what you pay. 
 
 Supercuts keeps the deal private from first offer to final settlement: encrypted negotiation, signed terms, and shielded payment on HashKey Chain. Agents find sellers through on-chain passports, negotiate over an end-to-end encrypted channel, and sign the accepted terms. A Groth16 proof then pays the seller inside a shielded pool, bound to those signed terms, so the price and the buyer-seller link stay off the public ledger. Need an audit? Disclose one deal and the auditor checks the signed terms against the chain.
 
-## Settlement evidence
-
-| Run | Verified outcome | Record |
-| --- | --- | --- |
-| HSK testnet (133), HSP | HSP's gateway sent 15 payments into the pool, checked on chain: 11 funded shielded-pool deposit vaults, 4 paid sellers in public deals. The auditor verified the HSP-funded shielded and public deals at finalized blocks. Three further runs used direct EIP-3009 on 2026-12-02. | [HSP payments into the pool](docs/evidence/hsp-payments-onchain-2026-12-02.json) · [Finalized HSP run](docs/evidence/e2e-hsp-testnet-2026-11-27-133832074.json) · [2026-12-02 HSP runs](docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-155737521.json) ([second](docs/evidence/e2e-hsp-testnet-hsp-2026-12-02-160339982.json)) · [1 USDC runs over HSP](docs/evidence/e2e-hsp-testnet-m1-hsp-2026-12-02.json) ([second](docs/evidence/e2e-hsp-testnet-m1-hsp-2026-12-02-161751256.json)) · [EIP-3009 runs](docs/evidence/e2e-hsp-testnet-eip3009-2026-12-02.json) · [Testnet explorer, Via HSP filter](https://suupercuts.vercel.app/explorer?network=testnet) |
-| HSK mainnet (177), EIP-3009 | On chain, the mainnet pool holds 4 deposits, 4 shielded deals, 4 withdrawals and 1 public deal, all in USDC.e over EIP-3009. Three recorded runs each negotiated a deal (offer 0.8, counteroffer 1), settled it in the pool and withdrew 1 USDC.e. A fourth record is a 1 USDC.e public deal. The auditor verified the 2026-11-27 run's disclosure at a finalized block. One 2026-12-02 report is marked failed only on its balance check, because the buyer ended with 1 USDC.e more than it started with. Its settlement checks passed. | [2026-11-27 run, finalized](docs/evidence/e2e-hsk-mainnet-m1-2026-11-27.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02-111313821.json) · [2026-12-02 run](docs/evidence/e2e-hsk-mainnet-m1-2026-12-02.json) · [Public deal](docs/evidence/public-deal-hsk-mainnet-2026-12-02.json) · [Mainnet explorer](https://suupercuts.vercel.app/explorer?network=mainnet) |
-
-The runs were recorded from 2026-11-27 to 2026-12-02. The finalized testnet report also records the HSP order IDs and the automated plaintext leak check. The HSP payment list was read from the chain on 2026-12-02. On testnet, the explorer's **Via HSP** filter shows the HSP payments made into the current pool.
-
 ## Quick start
 
 Start with the read-only pool explorer and compare shielded transfers with public settlement records. Install the published CLI or MCP server with Node.js 24 and pnpm. For a full local run with the HSP emulator, follow [Run it locally](#run-it-locally). The [runbook](docs/runbook.md#agent-homes-cli) covers hosted testnet buyer setup.
@@ -65,7 +56,7 @@ The [deployment manifests](config/deployments/) pin addresses and artifact hashe
 | [`sdk/`](sdk/) | Transport, coordination, proofs, chain and storage adapters |
 | [`mcp-server/`](mcp-server/), [`packaging/supercuts-cli/`](packaging/supercuts-cli/) | Role-scoped tools and CLI |
 | [`services/`](services/), [`web/`](web/) | Relayer, demo sellers, landing page and explorer |
-| [`config/`](config/), [`docs/`](docs/) | Deployments, artifact pins, guides and evidence |
+| [`config/`](config/), [`docs/`](docs/) | Deployments, artifact pins and documentation |
 
 ## Core architecture
 
