@@ -153,14 +153,12 @@ async function main() {
       }
       assert(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable"), "missing 512px maskable app icon");
     });
-    check("landing: Open Graph and X link to the same share banner", () => {
+    check("landing: Open Graph includes the share banner", () => {
       const meta = evalJs(`({
         og: document.querySelector('meta[property="og:image"]')?.content,
         alt: document.querySelector('meta[property="og:image:alt"]')?.content,
-        twitter: document.querySelector('meta[name="twitter:image"]')?.content,
-        card: document.querySelector('meta[name="twitter:card"]')?.content,
       })`);
-      assert(meta.og && meta.og === meta.twitter && meta.card === "summary_large_image", "missing or mismatched share banner metadata");
+      assert(meta.og, "missing share banner metadata");
       assert(meta.alt?.includes("end-to-end encrypted"), "missing share banner description");
       const { pathname, search } = new URL(meta.og);
       assertPng(new URL(pathname + search, base), 1200, 630);
@@ -186,11 +184,10 @@ async function main() {
       assert(bad.length === 0, bad.join(", "));
       return `${internal.length} internal, ${links.length - internal.length} external not fetched`;
     });
-    check("landing: the desktop rail shows GitHub and X and the mobile menu and footer show all contact links", () => {
+    check("landing: the rail, mobile menu and footer show their contact links", () => {
       const expected = [
         { href: "https://github.com/wurli-sh/supercuts-seoul", target: "_blank" },
         { href: "https://www.youtube.com/@supercutslab", target: "_blank" },
-        { href: "https://x.com/supercutslab", target: "_blank" },
         { href: "mailto:supercuts.seoul@gmail.com", target: "" },
       ];
       function checkLinks(selector, expectedLinks) {
@@ -202,7 +199,7 @@ async function main() {
         })()`);
         assert(JSON.stringify(links) === JSON.stringify(expectedLinks), `wrong contact links in ${selector}`);
       }
-      checkLinks('[data-testid="rail-nav"]', [expected[0], expected[2]]);
+      checkLinks('[data-testid="rail-nav"]', [expected[0]]);
       checkLinks("footer", [...expected, { href: "https://github.com/wurli-sh/supercuts-seoul/blob/main/LICENSE", target: "_blank" }]);
       ab("set", "viewport", "390", "900");
       try {

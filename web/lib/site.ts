@@ -5,14 +5,12 @@ export const PRIVACY_MODEL_URL = `${GITHUB_URL}/blob/main/docs/privacy-model.md`
 export const SECURITY_URL = `${GITHUB_URL}/blob/main/docs/security.md`;
 
 const GITHUB_LINK = { href: GITHUB_URL, label: "GitHub" } as const;
-const X_LINK = { href: "https://x.com/supercutslab", label: "X" } as const;
 
-export const SIDEBAR_CONNECT_LINKS = [GITHUB_LINK, X_LINK] as const;
+export const SIDEBAR_CONNECT_LINKS = [GITHUB_LINK] as const;
 
 export const CONNECT_LINKS = [
   GITHUB_LINK,
   { href: "https://www.youtube.com/@supercutslab", label: "YouTube" },
-  X_LINK,
   { href: "mailto:supercuts.seoul@gmail.com", label: "Contact" },
 ] as const;
 

@@ -236,14 +236,6 @@ first payment.
   fixed height and interactive states never resize them. No logo or placeholder: the name is plain text until a logo exists.
 - `web/scripts/check-tokens.mjs` checked colour tokens against the new `@theme` values.
 
-## X visuals pipeline (D-36), 2026-11-24 (removed by D-37)
-- The owner requested visuals for an X account in the style of Toolcraft's polar-signals bars.
-  `brand/x/` held native polar-signals PNG exports (cobalt, light and charcoal variants) plus HTML
-  templates rendered to exact sizes by agent-browser (`node brand/x/render.mjs`).
-- **First set:** a 1500×500 header and three 1600×900 posts (launch, shielded vs public, live explorer totals read from the
-  API at render time). No avatar until the logo exists. Nothing is posted.
-- **Limits:** polar-signals has no seed, so the exported PNGs are the record; see `brand/x/README.md`.
-
 ## Web revamp (D-37), 2026-11-25
 - The owner chose a new layout for `web/` with a sticky left rail
   nav, a statement hero over an animated isometric showcase, three feature cards, a blue/grey proof panel, a dark verify
@@ -257,7 +249,7 @@ first payment.
   values, blur-in entrances and Bézier curves. SMIL runs only on screen and
   freezes under reduced motion. Buttons, hovers and skeletons follow wisp (outer spring shell, inner glossed face).
 - **Retired:** the token parity check (D-35, `web/scripts/check-tokens.mjs`), the static `og.png` and its scripts
-  (replaced by `web/app/opengraph-image.tsx`), the chain logo icons, `brand/x/` (D-36) and the logo concepts. Gate g3
+  (replaced by `web/app/opengraph-image.tsx`), the chain logo icons and the logo concepts. Gate g3
   now checks that no web source uses Onest instead of token parity.
 - **Explorer:** shows the real testnet deployment only; the mock-USDC smoke run is no longer selectable on the page or
   through `/api/pool-activity`.
