@@ -4,8 +4,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Route } from "next";
 import type { ReactNode } from "react";
-import { useLocale } from "@/components/locale-provider";
-import { localizedPath } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 
 /**
@@ -71,14 +69,13 @@ export function Button({ type = "button", disabled, onClick, ...p }: Common & { 
 
 /** A link styled as a button. Internal paths use next/link; anything else opens in a new tab. */
 export function ButtonLink({ href, ...p }: Common & { href: string }) {
-  const locale = useLocale();
   const external = /^https?:/.test(href);
   return external ? (
     <a href={href} target="_blank" rel="noreferrer" data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
       {p.children}
     </a>
   ) : (
-    <Link href={localizedPath(href, locale) as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
+    <Link href={href as Route} data-testid={p["data-testid"]} aria-label={p["aria-label"]} className={buttonClasses(p)}>
       {p.children}
     </Link>
   );

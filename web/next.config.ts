@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
   // The root AGENTS.md also covers web/.
   agentRules: false,
   images: { remotePatterns: [] },
+  async redirects() {
+    return [
+      { source: "/ko", destination: "/", permanent: true },
+      { source: "/ko/docs", destination: "/docs", permanent: true },
+      { source: "/ko/explorer", destination: "/explorer", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

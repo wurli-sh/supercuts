@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
-import { useT } from "@/components/locale-provider";
 import { useReducedAfterMount } from "@/lib/use-reduced";
 import { type Pt, pts } from "./geometry";
 
@@ -118,7 +117,6 @@ function Chip({ x, y, text, blue = false, from }: { x: number; y: number; text: 
 }
 
 export function DealPipeline() {
-  const t = useT();
   const ref = useRef<SVGSVGElement>(null);
   const reduce = useReducedAfterMount();
 
@@ -144,10 +142,7 @@ export function DealPipeline() {
     <figure className="relative w-full min-w-160 sm:min-w-0" data-testid="deal-pipeline" data-static={reduce ? "true" : "false"}>
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-labelledby="pipeline-title">
         <title id="pipeline-title">
-          {t({
-            en: "A buyer agent and a seller agent agree a price in an encrypted channel. A fixed public deposit enters the shielded pool, one note is spent and two new notes are created, a Groth16 proof is verified, and the chain shows only redacted settlements while an auditor sees the one deal disclosed to them.",
-            ko: "구매자 에이전트와 판매자 에이전트가 암호화된 채널에서 가격에 합의합니다. 고정 금액의 공개 입금이 차폐 풀로 들어가고, 노트 하나가 사용되어 새 노트 두 개가 만들어지며, Groth16 증명이 검증됩니다. 체인에는 가려진 정산만 보이고, 감사인은 자신에게 공개된 거래 하나만 봅니다.",
-          })}
+          A buyer agent and a seller agent agree a price in an encrypted channel. A fixed public deposit enters the shielded pool, one note is spent and two new notes are created, a Groth16 proof is verified, and the chain shows only redacted settlements while an auditor sees the one deal disclosed to them.
         </title>
         <defs>
           <pattern id="dp-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -165,8 +160,8 @@ export function DealPipeline() {
         </defs>
 
         {/* agents and their encrypted channel */}
-        <Agent iso={BUYER} name={t({ en: "Buyer agent", ko: "구매자 에이전트" })} />
-        <Agent iso={SELLER} name={t({ en: "Seller agent", ko: "판매자 에이전트" })} />
+        <Agent iso={BUYER} name="Buyer agent" />
+        <Agent iso={SELLER} name="Seller agent" />
         <line x1={f(CH_X)} y1={f(CH_TOP)} x2={f(CH_X)} y2={f(CH_BOT)} className="stroke-ink" strokeWidth="1" strokeDasharray="2 3" />
         {[
           { blue: false, begin: "0s" },
@@ -180,7 +175,7 @@ export function DealPipeline() {
         <g transform={`translate(${f(CH_X + 14)} ${f(CH_MID - 12)})`} className="text-ink-faint">
           <text className="fill-current font-mono" fontSize="9">40</text>
           <ArrowRight x="15" y="-8" width="10" height="10" aria-hidden />
-          <text x="29" className="fill-current font-mono" fontSize="9">{t({ en: "37, signed", ko: "37, 서명됨" })}</text>
+          <text x="29" className="fill-current font-mono" fontSize="9">37, signed</text>
         </g>
 
         {/* signed terms travel to the pool */}
@@ -216,7 +211,7 @@ export function DealPipeline() {
           })}
           {/* the spent note: an empty, dashed slot */}
           <polygon points={spentTop} className="fill-none stroke-ink" strokeWidth="0.9" strokeDasharray="2 2" />
-          <Chip x={sx + 14} y={sy + 30} text={t({ en: "Spent note", ko: "사용된 노트" })} from={[sx, sy]} />
+          <Chip x={sx + 14} y={sy + 30} text="Spent note" from={[sx, sy]} />
         </g>
 
         {/* two new notes lift out and wire into the verifier */}
@@ -239,12 +234,12 @@ export function DealPipeline() {
             </g>
           );
         })}
-        <Chip x={POOL(5.5, 1.5, 118)[0] + 22} y={POOL(5.5, 1.5, 118)[1] - 18} text={t({ en: "2 new notes", ko: "새 노트 2개" })} blue />
+        <Chip x={POOL(5.5, 1.5, 118)[0] + 22} y={POOL(5.5, 1.5, 118)[1] - 18} text="2 new notes" blue />
 
         {/* HSP deposit: a fixed, public amount drops in */}
         <line x1={f(dx)} y1={f(dy - 104)} x2={f(dx)} y2={f(dy - 10)} className="stroke-ink-faint" strokeWidth="0.8" strokeDasharray="2 3" />
         <text x={f(dx - 40)} y={f(dy - 112)} className="fill-ink-faint font-mono" fontSize="9">
-          {t({ en: "HSP deposit, 50.00 public", ko: "HSP 입금, 50.00 공개" })}
+          HSP deposit, 50.00 public
         </text>
         <g>
           <animateTransform attributeName="transform" type="translate" values="0 -90; 0 -90; 0 0; 0 0" keyTimes="0; 0.25; 0.55; 1" dur="4s" repeatCount="indefinite" />
@@ -300,17 +295,17 @@ export function DealPipeline() {
           </rect>
         </g>
         <text x={GATE.x + GATE.w + 14} y={LANE_PUBLIC - 14} className="fill-ink-faint font-mono" fontSize="9">
-          {t({ en: "Public chain: price and who paid whom hidden", ko: "공개 체인: 가격과 거래 상대 숨김" })}
+          Public chain: price and who paid whom hidden
         </text>
         <text x={GATE.x + GATE.w + 14} y={LANE_AUDIT - 14} className="fill-blue font-mono" fontSize="9">
-          {t({ en: "Auditor: one deal, disclosed", ko: "감사인: 공개된 거래 하나" })}
+          Auditor: one deal, disclosed
         </text>
 
         {/* stage labels */}
         <g className="fill-ink-faint font-mono" fontSize="10" letterSpacing="0.4">
-          <text x="40" y={H - 8}>{t({ en: "Agents, encrypted channel", ko: "에이전트, 암호화 채널" })}</text>
-          <text x={f(POOL(-0.3, -0.3, 0)[0])} y={H - 8}>{t({ en: "Shielded pool, 1 in and 2 out", ko: "차폐 풀, 입력 1 출력 2" })}</text>
-          <text x={GATE.x - 8} y={H - 8}>{t({ en: "Groth16 proof, on chain", ko: "Groth16 증명, 온체인" })}</text>
+          <text x="40" y={H - 8}>Agents, encrypted channel</text>
+          <text x={f(POOL(-0.3, -0.3, 0)[0])} y={H - 8}>Shielded pool, 1 in and 2 out</text>
+          <text x={GATE.x - 8} y={H - 8}>Groth16 proof, on chain</text>
         </g>
       </svg>
     </figure>

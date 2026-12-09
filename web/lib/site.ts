@@ -1,20 +1,19 @@
-/** Public facts the site links to. The repository is private until submission; links are kept so they work then. */
 export const GITHUB_URL = "https://github.com/wurli-sh/supercuts-seoul";
 export const DOCS_URL = "/docs";
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const PRIVACY_MODEL_URL = `${GITHUB_URL}/blob/main/docs/privacy-model.md`;
 export const SECURITY_URL = `${GITHUB_URL}/blob/main/docs/security.md`;
 
-const GITHUB_LINK = { href: GITHUB_URL, label: { en: "GitHub", ko: "GitHub" } } as const;
-const X_LINK = { href: "https://x.com/supercutslab", label: { en: "X", ko: "X" } } as const;
+const GITHUB_LINK = { href: GITHUB_URL, label: "GitHub" } as const;
+const X_LINK = { href: "https://x.com/supercutslab", label: "X" } as const;
 
 export const SIDEBAR_CONNECT_LINKS = [GITHUB_LINK, X_LINK] as const;
 
 export const CONNECT_LINKS = [
   GITHUB_LINK,
-  { href: "https://www.youtube.com/@supercutslab", label: { en: "YouTube", ko: "YouTube" } },
+  { href: "https://www.youtube.com/@supercutslab", label: "YouTube" },
   X_LINK,
-  { href: "mailto:supercuts.seoul@gmail.com", label: { en: "Contact", ko: "문의" } },
+  { href: "mailto:supercuts.seoul@gmail.com", label: "Contact" },
 ] as const;
 
 /** The production site; absolute links in /llms.txt use it whenever SITE_URL is not a public https URL. */
@@ -29,10 +28,10 @@ export const SETUP_COMMAND = "supercuts init --role buyer --network hsk-mainnet"
 
 /** Rail nav: landing anchors (highlighted while in view) and the explorer. */
 export const NAV_LINKS = [
-  { id: "top", href: "/", label: { en: "Home", ko: "홈" } },
-  { id: "how", href: "/#how", label: { en: "How it works", ko: "작동 방식" } },
-  { id: "privacy", href: "/#privacy", label: { en: "Privacy", ko: "프라이버시" } },
-  { id: "verify", href: "/#verify", label: { en: "Verify", ko: "검증" } },
-  { id: "explorer", href: "/explorer", label: { en: "Explorer", ko: "익스플로러" } },
-  { id: "docs", href: "/docs", label: { en: "Docs", ko: "문서" } },
+  { id: "top", href: "/", label: "Home" },
+  { id: "how", href: "/#how", label: "How it works" },
+  { id: "privacy", href: "/#privacy", label: "Privacy" },
+  { id: "verify", href: "/#verify", label: "Verify" },
+  { id: "explorer", href: "/explorer", label: "Explorer" },
+  { id: "docs", href: "/docs", label: "Docs" },
 ] as const;

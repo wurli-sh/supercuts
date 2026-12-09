@@ -1,13 +1,11 @@
 import { Shell } from "@/components/site/shell";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getLocale } from "@/lib/i18n-server";
 
 /** Shaped like the explorer, so the page does not jump when the data arrives. */
-export default async function Loading() {
-  const ko = (await getLocale()) === "ko";
+export default function Loading() {
   return (
     <Shell>
-      <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20" aria-busy="true" aria-label={ko ? "익스플로러를 불러오는 중" : "Loading the explorer"}>
+      <div className="wrap grid gap-10 pt-16 pb-8 lg:pt-20" aria-busy="true" aria-label="Loading the explorer">
         <div className="grid gap-6">
           <div className="flex justify-between gap-4">
             <Skeleton className="h-4 w-32" />

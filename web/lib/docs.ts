@@ -6,10 +6,10 @@
 export const DOCS_INTRO =
   "Supercuts gives an agent three ways in: an MCP server for agents that call tools, a CLI for owners and scripts, and the TypeScript SDK underneath both. Keys, notes and proofs stay on the agent's machine; the relayer only submits proofs.";
 
-/** Where HSP payments run (organizer guidance for this hackathon): the HSP QA MCP interface is a testnet service. */
+/** Funding rails for the current deployments. */
 export const FUNDING_NOTE = {
-  title: "HSP payments: testnet now, mainnet scheduled",
-  body: "HSP funding (the agentic payment flow through HSP's MCP interface) runs on the HSP QA testnet, on HashKey Chain testnet (chain 133). The QA MCP interface provided for this hackathon does not directly support HSK mainnet, so HSP payments on mainnet are scheduled, not live. On mainnet (chain 177) today, the buyer funds the pool directly with a signed USDC.e transfer (EIP-3009) that the relayer submits; the negotiation, the shielded deal and the withdraw are the same on both networks.",
+  title: "Funding on testnet and mainnet",
+  body: "On HashKey Chain testnet (chain 133), the buyer can fund the pool through HSP's QA MCP interface. On mainnet (chain 177), the buyer signs a USDC.e transfer under EIP-3009 and the relayer submits it. Negotiation, shielded settlement and withdrawal work the same way on both networks.",
 };
 
 export type Step = { title: string; detail: string; command: string };

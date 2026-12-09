@@ -1,6 +1,5 @@
 "use client";
 
-import { useT } from "@/components/locale-provider";
 import { Check, Copy, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -26,10 +25,9 @@ type Props = {
  * Copy button after shadcn.io's copy-button: the icon cross-fades to show success or failure, then resets. Square, mono and blue per the site rules.
  */
 export function CopyButton({ content, children, "aria-label": ariaLabelProp, copiedLabel: copiedProp, failedLabel: failedProp, resetDelay = 3000, onCopiedChange, onCopyError, className }: Props) {
-  const t = useT();
-  const ariaLabel = ariaLabelProp ?? t({ en: "Copy", ko: "복사" });
-  const copiedLabel = copiedProp ?? t({ en: "Copied", ko: "복사됨" });
-  const failedLabel = failedProp ?? t({ en: "Couldn't copy", ko: "복사하지 못했습니다" });
+  const ariaLabel = ariaLabelProp ?? "Copy";
+  const copiedLabel = copiedProp ?? "Copied";
+  const failedLabel = failedProp ?? "Couldn't copy";
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copied = state === "copied";
   useEffect(() => {

@@ -13,26 +13,18 @@ export function buildLlmsTxt(site = /^https:\/\//.test(SITE_URL) ? SITE_URL : PU
     "",
     DOCS_INTRO,
     "",
-    `Status: ${d?.mainnet ? "HashKey Chain mainnet (chain 177)" : "HashKey Chain testnet (chain 133); mainnet (chain 177) is next"}, unaudited. Amounts are USDC (bridged USDC.e on mainnet); deposits and withdrawals are fixed amounts (1, 5, 10, 50, 100).`,
+    `Status: ${d ? `HashKey Chain ${d.label.toLowerCase()} (chain ${d.chainId})` : "no deployment configured"}, unaudited. Amounts are USDC (bridged USDC.e on mainnet); deposits and withdrawals are fixed amounts (1, 5, 10, 50, 100).`,
     "",
     "## Docs",
     "",
     `- [Developer docs](${site}/docs): MCP server, CLI and SDK`,
     `- [Pool explorer](${site}/explorer): live, read-only view of the shielded pool; \`?network=mainnet\` or \`?network=testnet\` (testnet tags payments made through HSP)`,
     `- [Privacy model](${PRIVACY_MODEL_URL}): what is hidden and from whom`,
+    `- [HSP integration](${GITHUB_URL}/blob/main/docs/hsp-integration.md)`,
     `- [Security notes](${SECURITY_URL}): trusted components and limits`,
     `- [Source](${GITHUB_URL})`,
     "",
   ];
-  lines.push(
-    "## HSP payments, checked on chain",
-    "",
-    "HSP (HashKey's payment rail) funds the shielded pool on HSK testnet (chain 133). An HSP order pays the pool's deposit vault, and the pool claims it as a private note. Public deals pay the seller through HSP directly. Checked on chain: HSP's gateway sent 15 payments into the pool: 11 funded shielded-pool vaults and 4 paid sellers in public deals.",
-    "",
-    `- [On-chain HSP payment list](${GITHUB_URL}/blob/main/docs/evidence/hsp-payments-onchain-2026-12-02.json)`,
-    `- [HSP integration](${GITHUB_URL}/blob/main/docs/hsp-integration.md)`,
-    "",
-  );
   if (d) lines.push("## Deployment", "", `- Network: ${d.label}`, `- Pool: ${d.pool}`, `- Passport: ${d.passport}`, "");
   lines.push(`## ${FUNDING_NOTE.title}`, "", FUNDING_NOTE.body, "");
   lines.push("## Quickstart (CLI)", "");

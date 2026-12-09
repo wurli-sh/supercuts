@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/motion-provider";
-import { LocaleProvider } from "@/components/locale-provider";
-import { getLocale } from "@/lib/i18n-server";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -32,17 +30,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const locale = await getLocale();
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={locale} className={`${spaceGrotesk.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${geistMono.variable}`}>
       <body className="font-sans antialiased">
         <a className="skip-link" href="#main">
-          {locale === "ko" ? "본문으로 건너뛰기" : "Skip to content"}
+          Skip to content
         </a>
-        <LocaleProvider locale={locale}>
-          <MotionProvider>{children}</MotionProvider>
-        </LocaleProvider>
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

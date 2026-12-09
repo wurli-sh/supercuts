@@ -79,11 +79,15 @@ function clearLogs() {
   ab("console", "--clear");
 }
 
+function waitForPage() {
+  ab("wait", "--fn", "document.readyState !== 'loading' && document.fonts.status === 'loaded' && !!document.querySelector('main h1')");
+}
+
 function open(url) {
   ab("open", url);
   clearLogs();
   ab("reload");
-  ab("wait", "--load", "networkidle");
+  waitForPage();
 }
 
 function pageChecks(base, path, label) {
@@ -106,7 +110,7 @@ function pageChecks(base, path, label) {
   for (const w of WIDTHS) {
     ab("set", "viewport", String(w), "900");
     ab("reload");
-    ab("wait", "--load", "networkidle");
+    waitForPage();
     check(`${label}: no horizontal scroll at ${w}px`, () => {
       const [sw, iw] = evalJs("[document.documentElement.scrollWidth, innerWidth]");
       assert(sw <= iw, `scrollWidth ${sw} > innerWidth ${iw}`);
@@ -256,7 +260,7 @@ async function main() {
     });
     check("landing: no layout shift and no long tasks while the hero animates", () => {
       ab("reload");
-      ab("wait", "--load", "networkidle");
+      waitForPage();
       const long = evalJs("new Promise(r => { const n = []; new PerformanceObserver(l => n.push(...l.getEntries().map(e => Math.round(e.duration)))).observe({ type: 'longtask', buffered: true }); setTimeout(() => r(n), 4500); })");
       const cls = ab("vitals").cls.score;
       assert(cls < 0.01, `CLS ${cls}`);
@@ -267,7 +271,7 @@ async function main() {
       ab("set", "media", "reduced-motion");
       clearLogs();
       ab("reload");
-      ab("wait", "--load", "networkidle");
+      waitForPage();
       ab("wait", "2000");
       const errs = ab("errors").errors;
       assert(errs.length === 0, `page errors with reduced motion (hydration?): ${JSON.stringify(errs).slice(0, 200)}`);
@@ -475,54 +479,44 @@ async function main() {
     check("docs: figures freeze under reduced motion", () => {
       ab("set", "media", "reduced-motion");
       ab("reload");
-      ab("wait", "--load", "networkidle");
+      waitForPage();
       const a = evalJs("document.querySelector('[data-testid=docs-deal-timeline]').textContent");
       ab("wait", "1500");
       const b = evalJs("document.querySelector('[data-testid=docs-deal-timeline]').textContent");
       ab("set", "media", "no-preference");
       assert(a === b, "timeline still changes under reduced motion");
     });
-    check("i18n: language links preserve the page and selected network", () => {
-      ab("open", new URL("/", base).href);
-      ab("find", "role", "link", "click", "--name", "한국어");
-      ab("wait", "--fn", "location.pathname === '/ko' && document.documentElement.lang === 'ko' && document.querySelector('h1')?.textContent.includes('에이전트')");
-      const current = evalJs("document.querySelector('[data-testid=rail-nav] [hreflang=ko]').getAttribute('aria-current')");
-      assert(current === "page", "Korean link should be current");
-      ab("click", '[data-testid="hero-explorer"]');
-      // the URL changes before the server-rendered explorer (a fresh chain read) arrives: wait for its network switch
-      ab("wait", "--fn", "location.pathname === '/ko/explorer' && document.documentElement.lang === 'ko' && [...document.querySelectorAll('button')].some((b) => b.textContent.includes('체인 133'))");
-      ab("find", "role", "button", "click", "--name", "테스트넷 · 체인 133");
-      ab("wait", "--fn", "location.pathname === '/ko/explorer' && location.search.includes('network=testnet')");
-      ab("find", "role", "link", "click", "--name", "English");
-      ab("wait", "--fn", "location.pathname === '/explorer' && location.search.includes('network=testnet') && document.documentElement.lang === 'en'");
+    check("retired routes redirect to their canonical pages", () => {
+      for (const path of ["/", "/docs", "/explorer?network=testnet"]) {
+        const oldPath = path === "/" ? "/ko" : `/ko${path}`;
+        const headers = execFileSync("curl", ["-fsSI", "-m", "15", new URL(oldPath, base).href], { encoding: "utf8" });
+        assert(/^HTTP\/\S+ 308\b/m.test(headers), `expected permanent redirect for ${oldPath}`);
+        const location = headers.match(/^location: (\S+)/im)?.[1];
+        assert(location === path, `wrong redirect for ${oldPath}: ${location}`);
+      }
     });
-    check("SEO: robots, sitemap and localized metadata agree on canonical URLs", () => {
+    check("SEO: robots, sitemap and metadata agree on canonical URLs", () => {
       const get = (path) => execFileSync("curl", ["-fsS", "-m", "30", "-A", "Googlebot", new URL(path, base).href], { encoding: "utf8" });
       const sitemapUrl = new URL(get("/robots.txt").match(/^Sitemap: (\S+)/m)?.[1]);
       assert(sitemapUrl.pathname === "/sitemap.xml", "robots.txt should link to the sitemap");
       const sitemap = get(sitemapUrl.pathname);
       const canonicals = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-      assert(canonicals.length === 6, `sitemap contains ${canonicals.length} URLs`);
+      assert(canonicals.length === 3, `sitemap contains ${canonicals.length} URLs`);
       const titles = new Set();
-      for (const [en, ko] of [["/", "/ko"], ["/docs", "/ko/docs"], ["/explorer", "/ko/explorer"]]) {
-        for (const [path, lang] of [[en, "en"], [ko, "ko"]]) {
-          const canonical = new URL(path, sitemapUrl).href;
-          assert(canonicals.includes(canonical), `missing ${path} in sitemap`);
-          const html = get(path === "/explorer" ? "/explorer?network=testnet" : path);
-          const head = html.split("</head>", 1)[0];
-          assert(head.includes(`<html lang="${lang}"`), `wrong HTML language for ${path}`);
-          assert(new URL(head.match(/rel="canonical" href="([^"]+)"/)?.[1]).href === canonical, `wrong canonical for ${path}`);
-          for (const [code, alternate] of [["en", en], ["ko", ko], ["x-default", en]]) {
-            const href = head.match(new RegExp(`hrefLang="${code}" href="([^"]+)"`))?.[1];
-            assert(href && new URL(href).href === new URL(alternate, sitemapUrl).href, `missing ${code} alternate on ${path}`);
-          }
-          const title = head.match(/<title>([^<]+)<\/title>/)?.[1];
-          assert(title?.includes("Supercuts") && !titles.has(title), `missing or duplicate title for ${path}`);
-          titles.add(title);
-          const ogUrl = head.match(/property="og:url" content="([^"]+)"/)?.[1];
-          assert(head.includes('name="description"') && ogUrl && new URL(ogUrl).href === canonical, `incomplete metadata for ${path}`);
-          if (path === "/") assert(html.includes('"@type":"WebSite"'), "homepage is missing WebSite structured data");
-        }
+      for (const path of ["/", "/docs", "/explorer"]) {
+        const canonical = new URL(path, sitemapUrl).href;
+        assert(canonicals.includes(canonical), `missing ${path} in sitemap`);
+        const html = get(path === "/explorer" ? "/explorer?network=testnet" : path);
+        const head = html.split("</head>", 1)[0];
+        assert(head.includes('<html lang="en"'), `wrong HTML language for ${path}`);
+        assert(new URL(head.match(/rel="canonical" href="([^"]+)"/)?.[1]).href === canonical, `wrong canonical for ${path}`);
+        assert(!head.includes("hrefLang="), `unexpected language alternates for ${path}`);
+        const title = head.match(/<title>([^<]+)<\/title>/)?.[1];
+        assert(title?.includes("Supercuts") && !titles.has(title), `missing or duplicate title for ${path}`);
+        titles.add(title);
+        const ogUrl = head.match(/property="og:url" content="([^"]+)"/)?.[1];
+        assert(head.includes('name="description"') && ogUrl && new URL(ogUrl).href === canonical, `incomplete metadata for ${path}`);
+        if (path === "/") assert(html.includes('"@type":"WebSite"'), "homepage is missing WebSite structured data");
       }
     });
     check("llms.txt: plain text with the MCP, CLI and SDK sections", () => {

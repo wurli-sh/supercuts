@@ -6,12 +6,11 @@ import { ProofPanel } from "@/components/landing/proof-panel";
 import { VerifyBand } from "@/components/landing/verify-band";
 import { Close } from "@/components/landing/close";
 import { primaryDeployment } from "@/lib/deployments";
-import { getLocale } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/", await getLocale());
+export function generateMetadata(): Metadata {
+  return pageMetadata("/");
 }
 
 const WEBSITE = JSON.stringify({
@@ -22,10 +21,9 @@ const WEBSITE = JSON.stringify({
 }).replace(/</g, "\\u003c");
 
 export default async function Landing() {
-  const locale = await getLocale();
   return (
     <Shell>
-      {locale === "en" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: WEBSITE }} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: WEBSITE }} />
       <Hero />
       <Features />
       <ProofPanel />

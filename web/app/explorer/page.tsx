@@ -4,11 +4,10 @@ import { Shell } from "@/components/site/shell";
 import { EXPLORER_NETWORKS, explorerNetwork, findDeployment } from "@/lib/deployments";
 import { activityUrl } from "@/lib/explorer-activity";
 import { ExplorerContent } from "./content";
-import { getLocale } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("/explorer", await getLocale());
+export function generateMetadata(): Metadata {
+  return pageMetadata("/explorer");
 }
 
 export const dynamic = "force-dynamic";
