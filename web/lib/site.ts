@@ -10,7 +10,6 @@ export const SIDEBAR_CONNECT_LINKS = [GITHUB_LINK] as const;
 
 export const CONNECT_LINKS = [
   GITHUB_LINK,
-  { href: "https://www.youtube.com/@supercutslab", label: "YouTube" },
   { href: "mailto:supercuts.seoul@gmail.com", label: "Contact" },
 ] as const;
 

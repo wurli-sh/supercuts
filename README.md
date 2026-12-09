@@ -6,7 +6,6 @@ Supercuts is a personal project exploring how AI agents can negotiate and settle
 
 | Resource | Link |
 | --- | --- |
-| Project overview | [How a Private Deal works](https://youtu.be/xtHjH1GbFbM) |
 | Live site | [suupercuts.vercel.app](https://suupercuts.vercel.app) |
 | Pool explorer | [suupercuts.vercel.app/explorer](https://suupercuts.vercel.app/explorer) |
 | Developer docs | [suupercuts.vercel.app/docs](https://suupercuts.vercel.app/docs) |

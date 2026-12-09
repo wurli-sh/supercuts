@@ -187,7 +187,6 @@ async function main() {
     check("landing: the rail, mobile menu and footer show their contact links", () => {
       const expected = [
         { href: "https://github.com/wurli-sh/supercuts-seoul", target: "_blank" },
-        { href: "https://www.youtube.com/@supercutslab", target: "_blank" },
         { href: "mailto:supercuts.seoul@gmail.com", target: "" },
       ];
       function checkLinks(selector, expectedLinks) {
