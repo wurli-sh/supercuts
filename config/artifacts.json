@@ -43,7 +43,7 @@
     "blake2b": "3010cec42bdd1583bb4477dfa1b11853a67e8611feaa39cd7b3311a353b3e1d8b3f318509d75208078dc6887500b61f3f46bc72c61abbb624bec3bad5ef16012"
   },
   "setup": {
-    "kind": "hackathon-2-contributions+beacon",
+    "kind": "2-contributions+beacon",
     "beacon": {
       "chain": "hsk-mainnet",
       "rpc": "https://mainnet.hsk.xyz",

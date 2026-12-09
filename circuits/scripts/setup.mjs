@@ -1,6 +1,6 @@
 // Trusted setup (P1.2): ptau download+verify, groth16 setup, two random contributions,
 // final beacon from an HSK mainnet block chosen AFTER the contributions, export vkey + verifier.
-// Hackathon setup, NOT a production ceremony (D-20 names it as a trusted piece).
+// Limited trusted setup run by the project (D-20).
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -98,7 +98,7 @@ for (const name of CIRCUITS) {
 }
 rmSync(tmp, { recursive: true, force: true }); // delete intermediate zkeys (toxic waste)
 artifacts.ptau = { url: PTAU_URL, power: PTAU_POWER, blake2b: ptauHash };
-artifacts.setup = { kind: "hackathon-2-contributions+beacon", beacon, date: evidence.date };
+artifacts.setup = { kind: "2-contributions+beacon", beacon, date: evidence.date };
 writeArtifacts(artifacts);
 evidence.beacon = beacon;
 const out = resolve(repoRoot, `docs/evidence/setup-${evidence.date.slice(0, 10)}.json`);

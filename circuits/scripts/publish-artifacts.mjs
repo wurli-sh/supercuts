@@ -35,7 +35,7 @@ let exists = true;
 try { gh(["release", "view", tag], { stdio: "pipe" }); } catch { exists = false; }
 if (!exists) {
   gh(["release", "create", tag, "--title", `Circuit artifacts v${VERIFIER_VERSION}`, "--notes",
-    `Proving artifacts (wasm, zkey, vkey) for deposit/transfer/withdraw, verifierVersion ${VERIFIER_VERSION}. Hackathon trusted setup; see docs/security.md. Verify every file against manifest.json / config/artifacts.json.`]);
+    `Proving artifacts (wasm, zkey, vkey) for deposit/transfer/withdraw, verifierVersion ${VERIFIER_VERSION}. Limited trusted setup; see docs/security.md. Verify every file against manifest.json / config/artifacts.json.`]);
 }
 const upload = [...files.map((f) => resolve(stage, f.name)), resolve(stage, "manifest.json")];
 gh(["release", "upload", tag, "--clobber", ...upload]);
